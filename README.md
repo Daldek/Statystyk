@@ -51,7 +51,7 @@ them.
 Python 3.12 or newer. Nothing is released yet: the first release will be `v0.1.0`;
 until it is tagged, install from the branch `develop` (`@develop` for `@v0.1.0`
 below). Statystyk is not on PyPI; it depends on Szkarpawa by its tag
-(`szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.2.0`, Nogat REL-5.1).
+(`szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.3.0`, Nogat REL-5.1).
 
 ```sh
 uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.1.0"                    # CLI: statystyk

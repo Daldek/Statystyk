@@ -6,7 +6,7 @@ released): the general statistics cut from Hydrolog `0.12.0`, step S1 of Nogat's
 [`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md);
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependency:** Szkarpawa `v0.2.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependency:** Szkarpawa `v0.3.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `statystyk-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
 `szkarpawa.testing` (corpus, formulas). NumPy and SciPy for the computations.

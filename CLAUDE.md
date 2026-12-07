@@ -3,7 +3,7 @@
 Statystyk computes the general statistics of a series (frequency of annual maxima,
 trend, homogeneity, harmonics, seasonality, threshold events, duration curves, daily
 and monthly statistics). Profile `tool` (DEV-1.1), on the framework Szkarpawa (pinned
-by its tag `v0.2.0`): Statystyk declares `statystyk.tool.TOOL` and Szkarpawa makes its
+by its tag `v0.3.0`): Statystyk declares `statystyk.tool.TOOL` and Szkarpawa makes its
 Python API, CLI (`statystyk`), MCP server (`statystyk mcp`), REST server
 (`statystyk server`) and agent guides. It computes offline and keeps no store. It was
 cut from Hydrolog `0.12.0` with its git history (ADR-001). User documentation:
