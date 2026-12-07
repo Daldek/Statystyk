@@ -5172,7 +5172,8 @@
           }
         ]
       },
-      "sha256": "0441b666b92fd6286e7b682ac2999598f3cff7116f1ab446e82dc293e2b477bb"
+      "sha256": "0441b666b92fd6286e7b682ac2999598f3cff7116f1ab446e82dc293e2b477bb",
+      "iterative": "scipy.optimize.brentq of the GEV shape of the moments (the GEV and the Weibull fitted as a reversed GEV)"
     },
     {
       "name": "fit-method-least-squares",

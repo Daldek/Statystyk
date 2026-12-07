@@ -48,7 +48,7 @@ its results equal Hydrolog `0.12.0`'s.
   `series homogeneity` and `series seasonality`; a dated series is read by
   hydrological years (1 November to 31 October).
 - The reference corpus `tests/reference/<group>/<verb>.json`, which guards the
-  computation versions (`szkarpawa.testing.corpus`, Nogat CMP-2.9): 96 cases, five of
+  computation versions (`szkarpawa.testing.corpus`, Nogat CMP-2.9): 96 cases, six of
   `series frequency` flagged `iterative` (their fits call an iterative optimizer, so
   their floats are compared within 1e-6 across machines, the others within 1e-12).
 - `AGENTS.md`, `llms.txt` and the block for a consumer's `AGENTS.md`, generated from the

@@ -18,7 +18,7 @@ author's delegation (question 4, option A; [ADR-001](decisions/001-the-cut-from-
 | Tests | done | 3,172 passed, 8 skipped (declared reference discrepancies), coverage 96.65 %; Hydrolog's tests of the moved code adapted, those of Hydrolog-only code deleted |
 | Generated files | done | `AGENTS.md`, `llms.txt`, `docs/FORMULAS.md`, `formulas/*.toml`, the nine result schemas, each from its generator |
 | Docs | done | README, SPEC, USAGE, DECISIONS (ADR-001 and the inherited records), CHANGELOG, CLAUDE, SECURITY, `.env.example` |
-| Gate and CI | done | gate green on Szkarpawa `v0.2.0` (3,172 passed); on GitHub the corpus failed on other CPUs for five `series frequency` cases of iterative fits (relative 2e-8), now flagged `iterative` (Fable's rule of 2026-12-07, Szkarpawa `v0.3.0`: 1e-6 for such a case, 1e-12 otherwise), recorded values kept |
+| Gate and CI | done | gate green on Szkarpawa `v0.2.0` (3,172 passed); on GitHub the corpus failed on other CPUs for six `series frequency` cases of iterative fits (Nelder-Mead, brentq; relative up to 2e-8), now flagged `iterative` (Fable's rule of 2026-12-07, Szkarpawa `v0.3.0`: 1e-6 for such a case, 1e-12 otherwise), recorded values kept |
 
 ## Next
 
