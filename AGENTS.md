@@ -74,6 +74,9 @@ One line per command: name, `operation_id`, summary.
 - `series frequency` (`statystyk_series_frequency`): Compute flood quantiles for return periods from annual maxima
 - `series harmonics` (`statystyk_series_harmonics`): Fit harmonics of the annual cycle of a daily series (mean, amplitude, day of maximum)
 - `series homogeneity` (`statystyk_series_homogeneity`): Test annual maxima for homogeneity (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt)
+- `series joint-frequency` (`statystyk_series_joint_frequency`): Count the joint frequency table of two magnitudes by class
+- `series mean-vector` (`statystyk_series_mean_vector`): Compute the mean vector of directions and its steadiness
+- `series rose` (`statystyk_series_rose`): Count a direction rose: pairs of direction and magnitude by sector
 - `series seasonality` (`statystyk_series_seasonality`): Compute the mean date and concentration of the annual maxima or minima
 - `series threshold-events` (`statystyk_series_threshold_events`): Find the events and days above or below a threshold in a daily series
 - `series trend` (`statystyk_series_trend`): Test a series for a monotonic trend (Mann–Kendall) and estimate Sen's slope
@@ -102,6 +105,10 @@ Obserwator exports IMGW-PIB's half-year characteristics (`pl.imgw.hydro_semiannu
 1. `obserwator series export --dataset pl.imgw.hydro_semiannual --station CODE --format csv --output /data/statystyk/q_half_years.csv` - Obserwator: export the half-years of one station.
 2. `statystyk series seasonality --half-year-file /data/statystyk/q_half_years.csv --parameter Q` - the mean date and concentration of the annual maxima (`mean_date`, `concentration`).
 3. `statystyk series trend --values 312,287.5,401.2,355.9,298.4,420.7,389.1,450.3,433.8,470.2` - a monotonic trend of a series of annual values with Sen's slope (`trend_detected`, `sen_slope`).
+### 3. A wind rose and the mean wind of one month
+An hourly series of wind direction (where it blows from) and speed; the caller cuts the period (a month, a season) and calls once per period.
+1. `statystyk series rose --input-file /data/statystyk/wind_hourly.csv --direction-column wind_direction --magnitude-column wind_speed --bounds 0.5,2,4,6,8,10 --calm 0.5` - the shares of the hours by sector and speed class, calms below 0.5 m/s apart (`shares`, `calm_share`, `prevailing_direction`).
+2. `statystyk series mean-vector --input-file /data/statystyk/wind_hourly.csv --direction-column wind_direction --magnitude-column wind_speed` - the resultant wind and its steadiness (`resultant_direction`, `steadiness`, in the `convention` of the directions).
 
 ## Things not to do
 

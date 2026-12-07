@@ -16,6 +16,7 @@ under the author's delegation (question 4, option A;
 | The cut from Hydrolog `0.12.0` | done | `git filter-repo` from `v0.12.0` (`cf9e0e1`), 197 commits of history; `b18e1a1` the first own commit, renames only |
 | Port to Szkarpawa | done | `statystyk.tool.TOOL` on Szkarpawa `v0.3.0`; the framework's modules removed, imports on `szkarpawa` |
 | Nine commands | done | `series frequency|trend|homogeneity|harmonics|seasonality|threshold-events|duration-curve`, `aggregate daily|monthly`; `computation_version` 1 each |
+| Roses, mean vector, joint table (ADR-002) | done | `series rose|mean-vector|joint-frequency` for Meteorolog (W1) and Oceanolog (W2, W4), agreed with both on 2026-12-07; the Tier A `resultant_vector` (oracle only), 22 corpus cases |
 | Reference corpus (C2) | done | `tests/reference/<group>/<verb>.json`: 96 cases (the catalog examples, Hydrolog's F2 cases of the same commands, branch cases), each equal to Hydrolog `0.12.0`'s canonical result |
 | Equality with Hydrolog `0.12.0` | done | 52 cases run by both programs and the 65 cases of Hydrolog's corpus (F2): all equal (canonical result, notices, errors; attribution too); the human CLI output of the 21 examples equal |
 | Tests | done | 3,172 passed, 8 skipped (declared reference discrepancies), coverage 96.65 %; Hydrolog's tests of the moved code adapted, those of Hydrolog-only code deleted |
@@ -28,8 +29,10 @@ under the author's delegation (question 4, option A;
 - [ ] H1 (Hydrolog `0.14.0`): Hydrolog depends on Statystyk; `hydrolog stats <old>` for
   the nine commands become aliases with the notice `deprecated` through `0.14.x`,
   removed in `0.15.0`; its GUI on Statystyk's library.
-- [ ] M1 (Meteorolog `0.1.0`): the meteorological statistics on Statystyk.
-- [ ] X1 (Oceanolog `0.1.0`): its general analyses on Statystyk `v0.1.0`.
+- [ ] M1 (Meteorolog `0.1.0`): the meteorological statistics and the wind rose on
+  Statystyk `v0.2.0`.
+- [ ] X1 (Oceanolog `0.1.0`): its general analyses, the current and wave roses on
+  Statystyk `v0.2.0`.
 - [ ] O1 (Obserwator): its registry calls `statystyk series ...` and fingerprints results
   by `(program, command, computation_version)` (C3).
 - [ ] R1 (Retman, Latarnik): the routes of Statystyk.

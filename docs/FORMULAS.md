@@ -31,6 +31,7 @@
 | [Median annual flow-duration curve and its confidence interval by order statistics (binomial coverage, the years independent)](#duration_curve_annual_median_interval) | `statystyk.duration.annual_median_interval` | referenced | 1 | not measured |
 | [Mean direction and concentration of times on the circles of their years (Bayliss and Jones)](#circular_mean) | `statystyk.seasonality.circular_mean` | oracle only | 1 | not measured |
 | [Least squares fit of the mean and the harmonics of the annual cycle](#harmonic_fit) | `statystyk.harmonics.harmonic_fit` | oracle only | 1 | not measured |
+| [Resultant vector of directions with magnitudes and its steadiness](#resultant_vector) | `statystyk.directions.resultant_vector` | oracle only | 1 | not measured |
 | [Standard deviation of a sample, with the divisor n - 1](#sample_standard_deviation) | `statystyk.aggregates.sample_standard_deviation` | referenced | 1 | not measured |
 | [Coefficient of variation of a sample of a quantity with a true zero](#coefficient_of_variation) | `statystyk.aggregates.coefficient_of_variation` | oracle only | 1 | not measured |
 | [Fisher-Pearson coefficient of skewness g1 of a sample](#fisher_pearson_skewness) | `statystyk.aggregates.fisher_pearson_skewness` | oracle only | 1 | not measured |
@@ -2169,6 +2170,91 @@ None.
 
 **Tests by class (CMP §6):** oracles (CMP-6.2); generated ranges and types (CMP-6.5); properties (CMP-6.5); numerical traps (CMP-6.6); statistical procedures (CMP-6.7).
 
+<a id="resultant_vector"></a>
+### Resultant vector of directions with magnitudes and its steadiness
+
+`statystyk.directions.resultant_vector` · family `statistic` · formula_version 1 · status **oracle only** · mutation score not measured
+
+$$
+\bar{e} = \frac{1}{n}\sum_i m_i \sin\theta_i,\quad \bar{v} = \frac{1}{n}\sum_i m_i \cos\theta_i,\quad \theta_R = \operatorname{atan2}(\bar{e}, \bar{v}) \bmod 360^\circ,\quad V = \sqrt{\bar{e}^2 + \bar{v}^2},\quad \bar{m} = \frac{1}{n}\sum_i m_i,\quad s = \frac{V}{\bar{m}}
+$$
+
+Plain text: `e = sum(m_i sin theta_i) / n, v = sum(m_i cos theta_i) / n; theta_R = atan2(e, v) mod 360; V = sqrt(e^2 + v^2); mbar = sum(m_i) / n; s = V / mbar`
+
+**Sources**
+
+- U.S. EPA (2000). Meteorological Monitoring Guidance for Regulatory Modeling Applications, EPA-454/R-99-005. Office of Air Quality Planning and Standards, Research Triangle Park, NC, section 6.2.2, Vector computations: eqs. 6.2.13 and 6.2.14, Ve = (1/N) sum u_i sin(theta_i) and Vn = (1/N) sum u_i cos(theta_i); eq. 6.2.15, U_RV = (Ve^2 + Vn^2)^(1/2); eq. 6.2.16, the direction by ArcTan(Ve/Vn) or ATAN2(Ve, Vn) over the full 360 degrees; eqs. 6.2.17 and 6.2.18, the unit vectors' components (open) <https://www.epa.gov/sites/default/files/2020-10/documents/mmgrma_0.pdf>
+- American Meteorological Society. Glossary of Meteorology, entry persistence, the sense also called constancy or steadiness: with respect to the long-term nature of the wind at a given location, the ratio of the magnitude of the mean wind vector to the average speed of the wind without regard to direction (open) <https://glossary.ametsoc.org/wiki/Persistence>
+- WMO (2018). Guide to Climatological Practices, WMO-No. 100, 2018 edition. World Meteorological Organization, Geneva, section 4.3: wind roses; section 4.4.2: the resultant vector from the means of the eastward and northward components, of zero magnitude for opposing directions of equal speed, and the prevailing direction, the modal value, for directions; section 4.5.1: the joint frequency of wind speed and direction as a contingency table (open) <https://library.wmo.int/viewer/60113>
+- CF Standard Name Table, version 95. Climate and Forecast (CF) metadata conventions, wind_from_direction and sea_surface_wave_from_direction: 'from_direction' is the direction from which the velocity vector comes; sea_water_velocity_to_direction (alias direction_of_sea_water_velocity): 'to_direction' the direction towards which it is headed; both a bearing in the usual geographical sense, measured positive clockwise from due north (open) <https://cfconventions.org/Data/cf-standard-names/current/build/cf-standard-name-table.html>
+
+**Variables**
+
+| Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
+|---|---|---|---|---|---|---|
+| `directions` | $theta_i$ | degree | real_array | [0.0, 360.0] | unstated | [0.0, 360.0]: CF Standard Name Table, version 95. Climate and Forecast (CF) metadata conventions, wind_from_direction and sea_surface_wave_from_direction: 'from_direction' is the direction from which the velocity vector comes; sea_water_velocity_to_direction (alias direction_of_sea_water_velocity): 'to_direction' the direction towards which it is headed; both a bearing in the usual geographical sense, measured positive clockwise from due north |
+| `magnitudes` | $m_i$ | m/s | real_array | [0.0, inf), test bound high 10000.0 (no wind, current or wave on Earth reaches 10,000 m/s: the bound leaves room for magnitudes in any unit of speed) | unstated | [0.0, 33.0]: Met Office. Beaufort wind force scale, the table of the scale: force 0, calm, below 1 knot, to force 12, hurricane, 64 knots or 33 m/s and more |
+
+**Constraints**
+
+| Constraint | Class | Condition | Source |
+|---|---|---|---|
+| `same_length` | physical | one magnitude per direction | U.S. EPA (2000). Meteorological Monitoring Guidance for Regulatory Modeling Applications, EPA-454/R-99-005. Office of Air Quality Planning and Standards, Research Triangle Park, NC, section 6.2.2, Vector computations: eqs. 6.2.13 and 6.2.14, Ve = (1/N) sum u_i sin(theta_i) and Vn = (1/N) sum u_i cos(theta_i); eq. 6.2.15, U_RV = (Ve^2 + Vn^2)^(1/2); eq. 6.2.16, the direction by ArcTan(Ve/Vn) or ATAN2(Ve, Vn) over the full 360 degrees; eqs. 6.2.17 and 6.2.18, the unit vectors' components |
+| `some_magnitude` | precondition | some magnitude above 0: the mean magnitude divides the steadiness | American Meteorological Society. Glossary of Meteorology, entry persistence, the sense also called constancy or steadiness: with respect to the long-term nature of the wind at a given location, the ratio of the magnitude of the mean wind vector to the average speed of the wind without regard to direction |
+
+**Outputs**
+
+| Output | Unit | Kind | Physical range | Boundary tolerance |
+|---|---|---|---|---|
+| `mean_east` | m/s | real | (-inf, inf) | 4 ulp of the bound |
+| `mean_north` | m/s | real | (-inf, inf) | 4 ulp of the bound |
+| `resultant_direction` | degree | real | [0.0, 360.0) | 4 ulp of the bound |
+| `resultant_magnitude` | m/s | real | [0.0, inf) | 4 ulp of the bound |
+| `mean_magnitude` | m/s | real | (0.0, inf) | 4 ulp of the bound |
+| `steadiness` | - | real | [0.0, 1.0] | 1e-13 |
+
+**Conventions (CMP-2.3)**
+
+- bearings in degrees clockwise from north, 0 to 360, 360 north as 0; the components are those of vectors that point to the directions as given, so the resultant direction is in their convention, from or to (CF): for winds given from where they blow it is where the mean wind blows from
+- EPA's eq. 6.2.16 turns ArcTan(Ve/Vn) by 180 degrees (FLOW); atan2 over the full circle, which EPA recommends, needs no turn for directions taken as they are given
+- the direction atan2(e, v) taken into [0, 360); at e = v = 0 it has none and the formula gives 0, as scipy.stats.circmean does
+- near V = 0 the direction is ill-conditioned: a rounding moves it; read it with the steadiness
+- the unit vector mean of EPA's eqs. 6.2.17 and 6.2.18 is this formula with every magnitude 1
+
+**Assumptions**
+
+- the vectors are samples of equal weight: a regular series, one value per interval
+
+**Validation:** none: a description of a series of vectors; EPA (2000) prescribes it for the hourly winds of regulatory monitoring, WMO-No. 100 for climate summaries
+
+**Notices:** none
+
+**Numerical traps (CMP-6.6)**
+
+- `singular_at_bound`: atan2 at e = v = 0 has no direction: limit opposite_vectors and test_cancelling_vectors_point_north
+- `gap_propagation`: type cases directions-nan_element and magnitudes-nan_element: a gap is refused
+- `many_small_terms`: test_many_vectors_keep_their_sums: 100,000 vectors against math.fsum of the components
+
+**Properties (CMP-6.5)**
+
+- units: homogeneous
+- scaling `magnitudes_in_another_unit`: inputs times 2^e (`magnitudes` e = 1.0) give outputs times 2^e (`mean_east` e = 1.0, `mean_north` e = 1.0, `resultant_magnitude` e = 1.0, `mean_magnitude` e = 1.0)
+- limit `one_vector`: a single vector is its own mean, with a steadiness of 1
+- limit `opposite_vectors`: two equal vectors in opposite directions cancel: V = 0 and s = 0 (WMO-No. 100, section 4.4.2)
+- limit `exact_sums`: the components, length and direction equal EPA's eqs. 6.2.13 to 6.2.16 with sums by math.fsum
+- symmetry `reversed_order`: the vectors in reverse order give the same steadiness
+
+**Reference cases (CMP-6.1)**
+
+None.
+
+**Oracles (CMP-6.2 to CMP-6.4)**
+
+- algorithm: EPA's (2000) eqs. 6.2.13 to 6.2.16 with sums by math.fsum (`tests/unit/test_formulas_directions.py (limit exact_sums)`)
+- established: scipy.stats.circmean of the unit vectors' angles (SciPy 1.18) (`tests/unit/test_formulas_directions.py (test_the_unit_vector_direction_is_scipys)`)
+
+**Tests by class (CMP §6):** oracles (CMP-6.2); established implementations (CMP-6.3); generated ranges and types (CMP-6.5); properties (CMP-6.5); numerical traps (CMP-6.6); statistical procedures (CMP-6.7).
+
 <a id="sample_standard_deviation"></a>
 ### Standard deviation of a sample, with the divisor n - 1
 
@@ -2488,6 +2574,11 @@ Plain text: `h = t(1 - alpha/2, k - 1) s / sqrt(k) with alpha = 1 - c and s = sq
 | `extremes_of_half_years` | `statystyk.seasonality.half_year_extremes` | IMGW-PIB's annual maximum, the larger of the half-year maxima (the winter one when they are equal), or minimum, the smaller of the minima, with the date of that half-year's extreme | – | a year without both half-years has no extreme; one whose extreme has no date is left out and named | IMGW-PIB, Rocznik Hydrologiczny 2022 and hydrologia_info_ogolne.txt of the public data, the winter half-year 1 November to 30 April, the summer one 1 May to 31 October; the hydrological year named after the year of its end; no characteristic for a period with a break in the observations |
 | `seasonality_of_extremes` | `statystyk.seasonality.extreme_seasonality` | The circular mean date and concentration of the dated annual extremes and their shares in the winter (November to April) and the summer (May to October) half-year | – | IMGW-PIB's half-years by the calendar month of each date | IMGW-PIB, Rocznik Hydrologiczny 2022 and hydrologia_info_ogolne.txt of the public data, the winter half-year 1 November to 30 April, the summer one 1 May to 31 October; the hydrological year named after the year of its end; no characteristic for a period with a break in the observations |
 | `annual_cycle_of_a_daily_series` | `statystyk.harmonics.annual_cycle` | The day of the hydrological year of each date (1 = 1 November); the harmonic_fit of every day of the period, the mean annual cycle, and of each hydrological year with at least 300 days with a value that meet its preconditions | min_year_values = 300 day (Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 3: each hydrological year with at least 300 values has a fit of its own) | a hydrological year runs from November to October and is named after the year of its end (IMGW-PIB); a year whose values the fit refuses (all equal, or a gap too long for the harmonics) has no fit of its own | Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 3: the result of series harmonics |
+| `direction_sectors` | `statystyk.directions.sector_indices` | The sector i of a bearing theta among n equal sectors of width w = 360 / n centred on i w: theta in [i w - w / 2, i w + w / 2) around the circle; with 2 n theta = 720 q + r, 0 <= r < 720, i = (q + [r >= 360]) mod n | – | sector 0 centred on north; a sector closed on its anticlockwise edge and open on its clockwise one; 360 is north, as 0 | WMO (2018). Guide to Climatological Practices, WMO-No. 100, 2018 edition. World Meteorological Organization, Geneva, section 4.3: wind roses; section 4.4.2: the resultant vector from the means of the eastward and northward components, of zero magnitude for opposing directions of equal speed, and the prevailing direction, the modal value, for directions; section 4.5.1: the joint frequency of wind speed and direction as a contingency table |
+| `direction_rose` | `statystyk.directions.rose` | The number of pairs of direction and magnitude in each direction sector and magnitude class (statystyk.joint.class_indices), the calms apart, their shares of the pairs counted, the sums per sector and per class and the prevailing sector, the one with the most pairs | – | a magnitude below the calm threshold is a calm whatever its direction; any other pair with a missing value is left out and counted; the shares are fractions of the pairs counted, calms included; a tie of sectors goes to the first; from or to names the result and changes no count | WMO (2018). Guide to Climatological Practices, WMO-No. 100, 2018 edition. World Meteorological Organization, Geneva, section 4.3: wind roses; section 4.4.2: the resultant vector from the means of the eastward and northward components, of zero magnitude for opposing directions of equal speed, and the prevailing direction, the modal value, for directions; section 4.5.1: the joint frequency of wind speed and direction as a contingency table |
+| `mean_vector_of_a_series` | `statystyk.directions.mean_vector` | The resultant vector of the pairs of a series that have both values, unit vectors without magnitudes; a zero vector without direction or steadiness when every magnitude is 0 | – | a pair with a missing value in either list is left out and counted; the unit vector mean of EPA's eqs. 6.2.17 and 6.2.18 without magnitudes | U.S. EPA (2000). Meteorological Monitoring Guidance for Regulatory Modeling Applications, EPA-454/R-99-005. Office of Air Quality Planning and Standards, Research Triangle Park, NC, section 6.2.2, Vector computations: eqs. 6.2.13 and 6.2.14, Ve = (1/N) sum u_i sin(theta_i) and Vn = (1/N) sum u_i cos(theta_i); eq. 6.2.15, U_RV = (Ve^2 + Vn^2)^(1/2); eq. 6.2.16, the direction by ArcTan(Ve/Vn) or ATAN2(Ve, Vn) over the full 360 degrees; eqs. 6.2.17 and 6.2.18, the unit vectors' components |
+| `magnitude_classes` | `statystyk.joint.class_indices` | The class k of a magnitude x among the strictly increasing bounds b_0 < ... < b_n: b_k <= x < b_(k+1), the last class [b_n, inf) open | – | classes closed below and open above, as a scatter diagram counts; a value below b_0 has no class and is refused, never put in the first | WMO (1998). Guide to Wave Analysis and Forecasting, second edition, WMO-No. 702. World Meteorological Organization, Geneva, section 9.3.3, Plotting the joint distribution of height and period: the joint frequency table or scatter table, data counted into bins of height and period and the totals divided by the grand total; the grand total given with it |
+| `joint_frequency` | `statystyk.joint.joint_frequency` | The number of pairs (x, y) in each class of x and class of y, their shares of the pairs counted and the margins | – | a pair with a missing value in either magnitude is left out and counted as missing; the shares are fractions of the pairs counted | WMO (1998). Guide to Wave Analysis and Forecasting, second edition, WMO-No. 702. World Meteorological Organization, Geneva, section 9.3.3, Plotting the joint distribution of height and period: the joint frequency table or scatter table, data counted into bins of height and period and the totals divided by the grand total; the grand total given with it |
 | `daily_statistics` | `statystyk.aggregates.calculate_daily_statistics` | The maximum, mean, median, minimum and number of the values of each day of the hydrological year over the years. | – | Days counted from 1 November (TIER_B hydrological_day_of_year): after 28 February a day pools two adjacent calendar dates of leap and common years (day 121: 29 February and 1 March) and day 366 holds leap years only; every value counts, a NaN makes its day's statistics NaN. | IMGW-PIB (2023). Rocznik Hydrologiczny 2022, pp. 5-8: WQ, SQ, NQ the largest, mean and smallest value of a month, of the half-years Zima XI-IV and Lato V-X and of the year Rok XI-X; WWQ, SWQ, SSQ, SNQ, NNQ of a period; 'Wartości ekstremalne opracowane zostały na podstawie wszystkich dostępnych pomiarów i obserwacji' (p. 7) |
 | `monthly_statistics` | `statystyk.aggregates.calculate_monthly_statistics` | The maximum, mean, median and minimum of all values of each calendar month; their standard deviation, coefficient of variation and skewness by the specs; the interval of the month's long-term mean, its mean +- the half-width of spec mean_interval_half_width on its yearly means. | – | Calendar months and years; an estimate whose spec refuses the month's values is NaN; the interval is centred on the mean of all values of the month (ADR-0049) and not clipped. | Hydrolog, ADR-0049: exact small-sample p-values and intervals on independent values, docs/decisions/0049-exact-small-sample-p-values-and-intervals-of-independent-values.md, decision 5: the interval on the means of the month in the separate years |
 | `half_year_annual_extremes` | `statystyk.half_years.annual_extremes_from_half_years` | The annual maxima (minima) of IMGW-PIB's half-year characteristics: the larger (smaller) of the winter and the summer value of each year that has both. | – | The winter value on a tie, dated from its half-year; a year with one half-year only is left out and named in incomplete_years. | IMGW-PIB, public hydrological data: POLR_publiczne_format.txt (file of 2026-04-29), PLWSKP 13 winter half-year XI-IV, 14 summer half-year V-X, 15 year; PLWSKEX 1 minimum, 2 mean, 3 maximum; a value 99999.999 or NULL is a break in observations |

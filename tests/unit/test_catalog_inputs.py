@@ -7,7 +7,13 @@ import numpy as np
 import pytest
 from szkarpawa.exceptions import InputDataError, InvalidParameterError, NotFoundError
 
-from statystyk.catalog.inputs import Series, Table, load_series, read_table
+from statystyk.catalog.inputs import (
+    Series,
+    Table,
+    load_columns,
+    load_series,
+    read_table,
+)
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 OBSERWATOR_EXPORT = FIXTURES / "obserwator_series_export.csv"
@@ -954,3 +960,134 @@ class TestSeriesDocuments:
             "invalid_value",
             "year_type",
         )
+
+
+# --- several columns: load_columns ----------------------------------------------------
+
+_PAIRS = {
+    "directions": ("direction_column", None),
+    "magnitudes": ("magnitude_column", None),
+}
+
+
+def test_columns_inline_keep_their_options_and_missing_values():
+    loaded = load_columns(
+        inline={"directions": [10, None], "magnitudes": [1.5, 2.0]},
+        input_file=None,
+        columns=_PAIRS,
+    )
+
+    assert loaded.source == "inline"
+    assert loaded.columns == {}
+    assert loaded.values["directions"][0] == 10.0
+    assert np.isnan(loaded.values["directions"][1])
+
+
+def test_columns_from_a_file_by_their_names_without_units(tmp_path):
+    path = tmp_path / "wind.csv"
+    path.write_text("dir [deg],speed [m/s]\n350,3.5\n,0.0\n", encoding="utf-8")
+    loaded = load_columns(
+        inline={"directions": None, "magnitudes": None},
+        input_file=path,
+        columns={
+            "directions": ("direction_column", "dir"),
+            "magnitudes": ("magnitude_column", "speed"),
+        },
+    )
+
+    assert loaded.columns == {"directions": "dir [deg]", "magnitudes": "speed [m/s]"}
+    assert loaded.values["magnitudes"].tolist() == [3.5, 0.0]
+    assert np.isnan(loaded.values["directions"][1])
+
+
+def test_an_optional_column_may_be_left_out(tmp_path):
+    path = tmp_path / "wind.csv"
+    path.write_text("dir\n350\n", encoding="utf-8")
+    loaded = load_columns(
+        inline={"directions": None, "magnitudes": None},
+        input_file=path,
+        columns={
+            "directions": ("direction_column", "dir"),
+            "magnitudes": ("magnitude_column", None),
+        },
+        optional=("magnitudes",),
+    )
+
+    assert list(loaded.values) == ["directions"]
+
+
+@pytest.mark.parametrize(
+    ("inline", "input_file", "columns", "option", "reason"),
+    [
+        (
+            {"directions": None, "magnitudes": None},
+            None,
+            _PAIRS,
+            "directions",
+            "one_of",
+        ),
+        (
+            {"directions": [1.0], "magnitudes": [1.0]},
+            "x.csv",
+            _PAIRS,
+            "input_file",
+            "one_of",
+        ),
+        (
+            {"directions": [1.0], "magnitudes": [1.0]},
+            None,
+            {**_PAIRS, "directions": ("direction_column", "dir")},
+            "direction_column",
+            "conflict",
+        ),
+        (
+            {"directions": [1.0], "magnitudes": None},
+            None,
+            _PAIRS,
+            "magnitudes",
+            "required",
+        ),
+        (
+            {"directions": [1.0, 2.0], "magnitudes": [1.0]},
+            None,
+            _PAIRS,
+            "magnitudes",
+            "length_mismatch",
+        ),
+        ({"directions": [], "magnitudes": []}, None, _PAIRS, "directions", "empty"),
+        (
+            {"directions": ["n"], "magnitudes": [1.0]},
+            None,
+            _PAIRS,
+            "directions",
+            "type",
+        ),
+    ],
+)
+def test_columns_refuse_inconsistent_sources(
+    inline, input_file, columns, option, reason
+):
+    with pytest.raises(InvalidParameterError) as error:
+        load_columns(inline=inline, input_file=input_file, columns=columns)
+
+    assert (error.value.details["option"], error.value.details["reason"]) == (
+        option,
+        reason,
+    )
+
+
+def test_a_file_column_option_is_required(tmp_path):
+    path = tmp_path / "wind.csv"
+    path.write_text("dir,speed\n350,3.5\n", encoding="utf-8")
+    with pytest.raises(InvalidParameterError) as error:
+        load_columns(
+            inline={"directions": None, "magnitudes": None},
+            input_file=path,
+            columns={
+                "directions": ("direction_column", "dir"),
+                "magnitudes": ("magnitude_column", None),
+            },
+        )
+
+    assert error.value.details["option"] == "magnitude_column"
+    assert error.value.details["available"] == ["dir", "speed"]

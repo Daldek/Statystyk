@@ -33,12 +33,14 @@ TOOL: Final = Tool(
     summary=(
         "General statistics of a series: frequency of annual maxima, trend, "
         "homogeneity, harmonics, seasonality, threshold events, duration curves, "
-        "daily and monthly statistics."
+        "daily and monthly statistics, direction roses, mean vectors and joint "
+        "frequency tables."
     ),
     summary_pl=(
         "Statystyka ogólna szeregu: częstość maksimów rocznych, trend, jednorodność, "
         "harmoniki, sezonowość, epizody progowe, krzywe czasu trwania, statystyki "
-        "dobowe i miesięczne."
+        "dobowe i miesięczne, róże kierunków, wektory średnie i tablice częstości "
+        "łącznej."
     ),
     groups=(
         "statystyk.catalog.series",

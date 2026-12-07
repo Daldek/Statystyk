@@ -202,6 +202,46 @@ complete years, Hydrolog's ADR-0074).
 statystyk series duration-curve --input-file /data/q_daily.csv --value-column Q --date-column date --bin-method log --json
 ```
 
+### Direction rose: `series rose`
+
+Pairs of a direction (degrees clockwise from north, 0 to 360, 360 north) and a
+magnitude (a speed, a wave height) counted by `sectors` equal sectors (16 by default,
+sector 0 centred on north, each closed on its anticlockwise edge) and by the classes
+`[b_k, b_k+1)` of `bounds` (the last class open; Statystyk has no default bounds, the
+Beaufort scale or 0.1 m/s steps are the caller's). A magnitude below `calm` is a calm,
+counted apart whatever its direction (an empty cell, 0 or a code); any other pair with
+a missing value is left out with `missing_values_removed`. `shares` are fractions of
+all pairs counted, calms included. `convention` says whether the directions are where
+the quantity comes `from` (wind, waves) or goes `to` (currents); it names the result
+and changes no count. A period (a month, a season, a depth) is one call
+([ADR-002](decisions/002-direction-rose-mean-vector-joint-frequency.md)).
+
+```bash
+statystyk series rose --input-file /data/wind.csv --direction-column wind_direction --magnitude-column wind_speed --bounds 0.5,2,4,6,8,10 --calm 0.5 --json
+```
+
+### Mean vector: `series mean-vector`
+
+The means of the east and north components of the vectors, the resultant direction
+(in the convention of the directions) and magnitude, the mean magnitude and the
+steadiness (persistence), their ratio: 1 when every vector points one way, 0 when they
+cancel. Without `magnitudes` (or `magnitude_column`) the vectors are unit vectors.
+When every magnitude is 0 the direction and the steadiness are `null`.
+
+```bash
+statystyk series mean-vector --input-file /data/current.csv --direction-column HCDT --magnitude-column HCSP --convention to --json
+```
+
+### Joint frequency table: `series joint-frequency`
+
+The pairs of two magnitudes by the classes of `x_bounds` (rows) and `y_bounds`
+(columns), with their shares and the margins: the scatter table of the significant
+wave height and the peak period, for instance (WMO-No. 702, 9.3.3).
+
+```bash
+statystyk series joint-frequency --input-file /data/waves.csv --x-column VHM0 --y-column VTPK --x-bounds 0,0.5,1,1.5,2 --y-bounds 0,2,4,6,8,10 --json
+```
+
 ## 4. The daily and monthly statistics
 
 `aggregate daily` gives the minimum, mean, median, maximum and count of every day of
@@ -244,7 +284,7 @@ reference corpus `tests/reference/<group>/<verb>.json` guards it.
 
 `statystyk.run_command` and the other catalog functions are the stable entry points;
 `statystyk.operations` has one typed function per command (`series_frequency`,
-`series_trend`, ..., `aggregate_monthly`). The computations behind them:
+`series_trend`, ..., `series_rose`, `aggregate_monthly`). The computations behind them:
 
 | Module | Contents |
 |---|---|
@@ -256,10 +296,12 @@ reference corpus `tests/reference/<group>/<verb>.json` guards it.
 | `statystyk.harmonics` | `harmonic_fit`, `annual_cycle` |
 | `statystyk.seasonality` | `circular_mean`, `extreme_seasonality`, `daily_extremes`, `half_year_extremes` |
 | `statystyk.events` | `threshold_events`, `threshold_runs` |
+| `statystyk.directions` | `rose`, `mean_vector`, `resultant_vector`, `sector_indices` |
+| `statystyk.joint` | `joint_frequency`, `class_indices`, `check_bounds` |
 | `statystyk.duration` | `duration_curve`, `exceedance_values`, `annual_median_interval` |
 | `statystyk.aggregates` | `calculate_daily_statistics`, `calculate_monthly_statistics`, `sample_standard_deviation`, `coefficient_of_variation`, `fisher_pearson_skewness`, `mean_interval_half_width` |
 | `statystyk.half_years` | `HalfYearValues`, `annual_extremes_from_half_years`, `has_values` |
-| `statystyk.catalog.inputs` | `load_series`, `read_table`, `load_half_years` |
+| `statystyk.catalog.inputs` | `load_series`, `load_columns`, `read_table`, `load_half_years` |
 
 Each formula is declared by its spec (Nogat's computation standard) in the `SPECS` or
 `TIER_B` of its module; [FORMULAS.md](FORMULAS.md) is generated from them.

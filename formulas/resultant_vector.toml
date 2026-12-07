@@ -1,0 +1,256 @@
+schema = "nogat-formula-card/1"
+name = "resultant_vector"
+title = "Resultant vector of directions with magnitudes and its steadiness"
+function = "statystyk.directions.resultant_vector"
+family = "statistic"
+formula_version = 1
+status = "oracle only"
+equation = "e = sum(m_i sin theta_i) / n, v = sum(m_i cos theta_i) / n; theta_R = atan2(e, v) mod 360; V = sqrt(e^2 + v^2); mbar = sum(m_i) / n; s = V / mbar"
+latex = "\\bar{e} = \\frac{1}{n}\\sum_i m_i \\sin\\theta_i,\\quad \\bar{v} = \\frac{1}{n}\\sum_i m_i \\cos\\theta_i,\\quad \\theta_R = \\operatorname{atan2}(\\bar{e}, \\bar{v}) \\bmod 360^\\circ,\\quad V = \\sqrt{\\bar{e}^2 + \\bar{v}^2},\\quad \\bar{m} = \\frac{1}{n}\\sum_i m_i,\\quad s = \\frac{V}{\\bar{m}}"
+validation = "none: a description of a series of vectors; EPA (2000) prescribes it for the hourly winds of regulatory monitoring, WMO-No. 100 for climate summaries"
+conventions = ["bearings in degrees clockwise from north, 0 to 360, 360 north as 0; the components are those of vectors that point to the directions as given, so the resultant direction is in their convention, from or to (CF): for winds given from where they blow it is where the mean wind blows from", "EPA's eq. 6.2.16 turns ArcTan(Ve/Vn) by 180 degrees (FLOW); atan2 over the full circle, which EPA recommends, needs no turn for directions taken as they are given", "the direction atan2(e, v) taken into [0, 360); at e = v = 0 it has none and the formula gives 0, as scipy.stats.circmean does", "near V = 0 the direction is ill-conditioned: a rounding moves it; read it with the steadiness", "the unit vector mean of EPA's eqs. 6.2.17 and 6.2.18 is this formula with every magnitude 1"]
+assumptions = ["the vectors are samples of equal weight: a regular series, one value per interval"]
+notices = []
+reference_cases = []
+constants = []
+tables = []
+
+[properties]
+units = "homogeneous"
+conservation = []
+
+[properties.monotonic]
+
+[[properties.scalings]]
+name = "magnitudes_in_another_unit"
+
+[properties.scalings.inputs]
+magnitudes = 1.0
+
+[properties.scalings.outputs]
+mean_east = 1.0
+mean_north = 1.0
+resultant_magnitude = 1.0
+mean_magnitude = 1.0
+
+[properties.scalings.tolerance]
+reason = "doubling the magnitudes doubles every product and sum exactly in binary"
+rel = 1e-15
+
+[[properties.limits]]
+name = "one_vector"
+text = "a single vector is its own mean, with a steadiness of 1"
+
+[[properties.limits]]
+name = "opposite_vectors"
+text = "two equal vectors in opposite directions cancel: V = 0 and s = 0 (WMO-No. 100, section 4.4.2)"
+
+[[properties.limits]]
+name = "exact_sums"
+text = "the components, length and direction equal EPA's eqs. 6.2.13 to 6.2.16 with sums by math.fsum"
+
+[[properties.symmetries]]
+name = "reversed_order"
+text = "the vectors in reverse order give the same steadiness"
+
+[properties.symmetries.tolerance]
+reason = "the same terms summed in another order: a few ulps of the largest magnitude over the mean magnitude, per term"
+abs = 1e-12
+
+[[sources]]
+citation = "U.S. EPA (2000). Meteorological Monitoring Guidance for Regulatory Modeling Applications, EPA-454/R-99-005. Office of Air Quality Planning and Standards, Research Triangle Park, NC"
+access = "open"
+locator = "section 6.2.2, Vector computations: eqs. 6.2.13 and 6.2.14, Ve = (1/N) sum u_i sin(theta_i) and Vn = (1/N) sum u_i cos(theta_i); eq. 6.2.15, U_RV = (Ve^2 + Vn^2)^(1/2); eq. 6.2.16, the direction by ArcTan(Ve/Vn) or ATAN2(Ve, Vn) over the full 360 degrees; eqs. 6.2.17 and 6.2.18, the unit vectors' components"
+url = "https://www.epa.gov/sites/default/files/2020-10/documents/mmgrma_0.pdf"
+
+[[sources]]
+citation = "American Meteorological Society. Glossary of Meteorology"
+access = "open"
+locator = "entry persistence, the sense also called constancy or steadiness: with respect to the long-term nature of the wind at a given location, the ratio of the magnitude of the mean wind vector to the average speed of the wind without regard to direction"
+url = "https://glossary.ametsoc.org/wiki/Persistence"
+
+[[sources]]
+citation = "WMO (2018). Guide to Climatological Practices, WMO-No. 100, 2018 edition. World Meteorological Organization, Geneva"
+access = "open"
+locator = "section 4.3: wind roses; section 4.4.2: the resultant vector from the means of the eastward and northward components, of zero magnitude for opposing directions of equal speed, and the prevailing direction, the modal value, for directions; section 4.5.1: the joint frequency of wind speed and direction as a contingency table"
+url = "https://library.wmo.int/viewer/60113"
+
+[[sources]]
+citation = "CF Standard Name Table, version 95. Climate and Forecast (CF) metadata conventions"
+access = "open"
+locator = "wind_from_direction and sea_surface_wave_from_direction: 'from_direction' is the direction from which the velocity vector comes; sea_water_velocity_to_direction (alias direction_of_sea_water_velocity): 'to_direction' the direction towards which it is headed; both a bearing in the usual geographical sense, measured positive clockwise from due north"
+url = "https://cfconventions.org/Data/cf-standard-names/current/build/cf-standard-name-table.html"
+
+[[variables]]
+name = "directions"
+symbol = "theta_i"
+unit = "degree"
+kind = "real_array"
+description = "The bearing of each vector, clockwise from north; 360 is north."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 1
+
+[variables.physical]
+low = 0.0
+low_inclusive = true
+high = 360.0
+high_inclusive = true
+
+[variables.typical]
+low = 0.0
+low_inclusive = true
+high = 360.0
+high_inclusive = true
+
+[variables.typical.source]
+citation = "CF Standard Name Table, version 95. Climate and Forecast (CF) metadata conventions"
+access = "open"
+locator = "wind_from_direction and sea_surface_wave_from_direction: 'from_direction' is the direction from which the velocity vector comes; sea_water_velocity_to_direction (alias direction_of_sea_water_velocity): 'to_direction' the direction towards which it is headed; both a bearing in the usual geographical sense, measured positive clockwise from due north"
+url = "https://cfconventions.org/Data/cf-standard-names/current/build/cf-standard-name-table.html"
+
+[[variables]]
+name = "magnitudes"
+symbol = "m_i"
+unit = "m/s"
+kind = "real_array"
+description = "The magnitude of each vector, a speed or another length; the results' magnitudes are in its unit."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 1
+
+[variables.physical]
+low = 0.0
+low_inclusive = true
+test_high = 10000.0
+test_reason = "no wind, current or wave on Earth reaches 10,000 m/s: the bound leaves room for magnitudes in any unit of speed"
+
+[variables.typical]
+low = 0.0
+low_inclusive = true
+high = 33.0
+high_inclusive = true
+
+[variables.typical.source]
+citation = "Met Office. Beaufort wind force scale"
+access = "open"
+locator = "the table of the scale: force 0, calm, below 1 knot, to force 12, hurricane, 64 knots or 33 m/s and more"
+url = "https://www.metoffice.gov.uk/weather/guides/coast-and-sea/beaufort-scale"
+
+[[constraints]]
+name = "same_length"
+class = "physical"
+text = "one magnitude per direction"
+
+[constraints.source]
+citation = "U.S. EPA (2000). Meteorological Monitoring Guidance for Regulatory Modeling Applications, EPA-454/R-99-005. Office of Air Quality Planning and Standards, Research Triangle Park, NC"
+access = "open"
+locator = "section 6.2.2, Vector computations: eqs. 6.2.13 and 6.2.14, Ve = (1/N) sum u_i sin(theta_i) and Vn = (1/N) sum u_i cos(theta_i); eq. 6.2.15, U_RV = (Ve^2 + Vn^2)^(1/2); eq. 6.2.16, the direction by ArcTan(Ve/Vn) or ATAN2(Ve, Vn) over the full 360 degrees; eqs. 6.2.17 and 6.2.18, the unit vectors' components"
+url = "https://www.epa.gov/sites/default/files/2020-10/documents/mmgrma_0.pdf"
+
+[[constraints]]
+name = "some_magnitude"
+class = "precondition"
+text = "some magnitude above 0: the mean magnitude divides the steadiness"
+
+[constraints.source]
+citation = "American Meteorological Society. Glossary of Meteorology"
+access = "open"
+locator = "entry persistence, the sense also called constancy or steadiness: with respect to the long-term nature of the wind at a given location, the ratio of the magnitude of the mean wind vector to the average speed of the wind without regard to direction"
+url = "https://glossary.ametsoc.org/wiki/Persistence"
+
+[[outputs]]
+name = "mean_east"
+unit = "m/s"
+kind = "real"
+symbol = "e"
+description = "The mean east component of the vectors."
+
+[outputs.physical]
+
+[[outputs]]
+name = "mean_north"
+unit = "m/s"
+kind = "real"
+symbol = "v"
+description = "The mean north component of the vectors."
+
+[outputs.physical]
+
+[[outputs]]
+name = "resultant_direction"
+unit = "degree"
+kind = "real"
+symbol = "theta_R"
+description = "The bearing of the mean vector, in the convention of the directions."
+
+[outputs.physical]
+low = 0.0
+low_inclusive = true
+high = 360.0
+high_inclusive = false
+
+[[outputs]]
+name = "resultant_magnitude"
+unit = "m/s"
+kind = "real"
+symbol = "V"
+description = "The length of the mean vector."
+
+[outputs.physical]
+low = 0.0
+low_inclusive = true
+
+[[outputs]]
+name = "mean_magnitude"
+unit = "m/s"
+kind = "real"
+symbol = "mbar"
+description = "The mean magnitude without regard to direction."
+
+[outputs.physical]
+low = 0.0
+low_inclusive = false
+
+[[outputs]]
+name = "steadiness"
+unit = "-"
+kind = "real"
+symbol = "s"
+description = "The length of the mean vector over the mean magnitude: 1 when every vector points the same way, 0 when they cancel."
+boundary_tolerance = 1e-13
+
+[outputs.physical]
+low = 0.0
+low_inclusive = true
+high = 1.0
+high_inclusive = true
+
+[[traps]]
+name = "singular_at_bound"
+description = "log, sqrt or a negative or fractional power of an input at a bound of its range."
+test = "atan2 at e = v = 0 has no direction: limit opposite_vectors and test_cancelling_vectors_point_north"
+
+[[traps]]
+name = "gap_propagation"
+description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
+test = "type cases directions-nan_element and magnitudes-nan_element: a gap is refused"
+
+[[traps]]
+name = "many_small_terms"
+description = "A sum of many small terms that loses precision."
+test = "test_many_vectors_keep_their_sums: 100,000 vectors against math.fsum of the components"
+
+[[oracles]]
+kind = "algorithm"
+description = "EPA's (2000) eqs. 6.2.13 to 6.2.16 with sums by math.fsum"
+test = "tests/unit/test_formulas_directions.py (limit exact_sums)"
+conventions = []
+
+[[oracles]]
+kind = "established"
+description = "scipy.stats.circmean of the unit vectors' angles (SciPy 1.18)"
+test = "tests/unit/test_formulas_directions.py (test_the_unit_vector_direction_is_scipys)"
+conventions = ["circmean returns the mean angle in [0, 2 pi) counterclockwise from its zero; the bearing is that of the angle 90 degrees minus it"]

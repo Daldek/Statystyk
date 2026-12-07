@@ -234,7 +234,45 @@ values, or a file with its columns, or IMGW-PIB's half-years.
   `confidence_level`.
 - **Notices:** `single_value_month`, `single_year_month`.
 
-### 4.10 The framework's commands
+### 4.10 `series rose` (new in `0.2.0`, ADR-002)
+
+- **Input:** `directions` and `magnitudes` inline, or `input_file` with
+  `direction_column` and `magnitude_column`.
+- **Options:** `bounds` (required; strictly increasing, at least 0), `sectors` (4 to
+  360, default 16), `calm` (default none), `convention` (`from`, `to`; default
+  `from`).
+- **Result `statystyk-series-rose/1`:** `convention`, `sectors`, `sector_width`,
+  `sector_centres`, `sector_edges`, `class_bounds`, `counts` and `shares` (sector ×
+  class), `sector_counts`, `sector_shares`, `class_counts`, `class_shares`, `calm`,
+  `calm_count`, `calm_share`, `total`, `missing`, `prevailing_sector`,
+  `prevailing_direction`.
+- **Rules:** sector 0 centred on north, each closed on its anticlockwise edge, 360 is
+  north; a direction outside [0, 360] of a pair that is not a calm is refused; class
+  `[b_k, b_k+1)`, the last open, a non-calm magnitude below `b_0` refused; a magnitude
+  below `calm` is a calm whatever its direction; shares of all pairs counted, calms
+  included. **Notices:** `missing_values_removed`.
+
+### 4.11 `series mean-vector` (new in `0.2.0`, ADR-002)
+
+- **Input:** `directions` (with optional `magnitudes`) inline, or `input_file` with
+  `direction_column` (and optional `magnitude_column`).
+- **Options:** `convention` (`from`, `to`; default `from`).
+- **Result `statystyk-series-mean-vector/1`:** `convention`, `unit_vectors`,
+  `mean_east`, `mean_north`, `resultant_direction` (`null` when every magnitude is
+  0), `resultant_magnitude`, `mean_magnitude`, `steadiness` (`null` likewise), `count`,
+  `missing`. Formula `resultant_vector` (Tier A). **Notices:**
+  `missing_values_removed`.
+
+### 4.12 `series joint-frequency` (new in `0.2.0`, ADR-002)
+
+- **Input:** `x_values` and `y_values` inline, or `input_file` with `x_column` and
+  `y_column`.
+- **Options:** `x_bounds`, `y_bounds` (required; strictly increasing, at least 0).
+- **Result `statystyk-series-joint-frequency/1`:** `x_bounds`, `y_bounds`, `counts`
+  and `shares` (x class × y class), `x_counts`, `y_counts`, `x_shares`, `y_shares`,
+  `total`, `missing`. **Notices:** `missing_values_removed`.
+
+### 4.13 The framework's commands
 
 `config show`, `commands list`, `commands schema`, `commands guide` and `commands
 batch` are Szkarpawa's, the same in every tool on it (AGI-2.4, AGI-3.8, DEV-18.6).
