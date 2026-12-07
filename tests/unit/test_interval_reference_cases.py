@@ -4,21 +4,19 @@ The cases of ``tests/fixtures/formulas/flood-interval-cases.json``: the upper
 bounds of KZGW's one-sided 84 % intervals (example 3.2, table 3.9; example 3.3, table
 3.12; table 2.3), each case with its printed precision, the source's intermediate
 roundings and its conventions. The function is given to the assertion through
-:func:`as_standard` (ADR-0050, point 3).
+:func:`~szkarpawa.testing.formulas.as_standard`.
 """
 
 from pathlib import Path
 
 import pytest
+from szkarpawa.nogat_formulas import ReferenceCase, assert_case, load_cases
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formulas import ERRORS
-from hydrolog.nogat_formulas import ReferenceCase, assert_case, load_cases
-from hydrolog.statistics.intervals import (
+from statystyk.intervals import (
     QUANTILE_INTERVAL_DELTA,
     quantile_interval_delta,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 

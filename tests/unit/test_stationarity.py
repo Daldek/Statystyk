@@ -14,7 +14,7 @@ class TestMannKendall:
 
     def test_increasing_trend_detected(self):
         """Clear increasing trend should be detected."""
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         series = np.arange(1.0, 51.0)
         result = mann_kendall_test(series)
@@ -24,7 +24,7 @@ class TestMannKendall:
 
     def test_decreasing_trend_detected(self):
         """Clear decreasing trend should be detected."""
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         series = np.arange(50.0, 0.0, -1.0)
         result = mann_kendall_test(series)
@@ -34,7 +34,7 @@ class TestMannKendall:
 
     def test_no_trend_in_random_data(self):
         """Random stationary data should (usually) not show trend."""
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         rng = np.random.default_rng(42)
         series = rng.normal(100, 10, size=50)
@@ -44,7 +44,7 @@ class TestMannKendall:
 
     def test_variance_formula(self):
         """Without ties Var(S) = n(n-1)(2n+5)/18 for n=5."""
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         series = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
         result = mann_kendall_test(series)
@@ -54,7 +54,7 @@ class TestMannKendall:
 
     def test_gilbert_exercise_16_1_two_tied_values(self):
         """Two NDs tied below 1.1: S = 12, Var(S) = 43.3, Z = 1.67."""
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         series = np.array([0.25, 1.1, 0.25, 3.0, 1.5, 1.2, 4.0])
         result = mann_kendall_test(series, alpha=0.10, times=np.arange(1.0, 8.0))
@@ -71,7 +71,7 @@ class TestMannKendall:
         do not show the ties 23 x 2 and 30 x 2: this series has Gilbert's tie groups
         and S = +108, the other values are read from the figure.
         """
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         series = np.array(
             [20, 20, 20, 20, 15, 20, 20, 30, 27.1, 25.9, 22.0]
@@ -84,7 +84,7 @@ class TestMannKendall:
 
     def test_equal_values_have_no_variance_and_no_trend(self):
         """One group of n ties: Var(S) = 0, S = 0, Z = 0."""
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         result = mann_kendall_test(np.full(6, 2.5))
         assert result.var_s == 0.0
@@ -93,7 +93,7 @@ class TestMannKendall:
 
     def test_s_statistic_for_known_sequence(self):
         """S = number of concordant - discordant pairs."""
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         series = np.array([1.0, 2.0, 3.0])
         result = mann_kendall_test(series)
@@ -101,7 +101,7 @@ class TestMannKendall:
 
     def test_significance_level_stored(self):
         """Result stores the alpha used."""
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         series = np.arange(1.0, 20.0)
         result = mann_kendall_test(series, alpha=0.01)
@@ -109,16 +109,18 @@ class TestMannKendall:
 
     def test_empty_series_raises(self):
         """Empty series should raise InvalidParameterError."""
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from szkarpawa.exceptions import InvalidParameterError
+
+        from statystyk.stationarity import mann_kendall_test
 
         with pytest.raises(InvalidParameterError):
             mann_kendall_test(np.array([]))
 
     def test_too_short_series_raises(self):
         """Series with < 3 values should raise InvalidParameterError."""
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from szkarpawa.exceptions import InvalidParameterError
+
+        from statystyk.stationarity import mann_kendall_test
 
         with pytest.raises(InvalidParameterError):
             mann_kendall_test(np.array([1.0, 2.0]))
@@ -135,7 +137,7 @@ class TestMannKendallPValue:
         """
         from scipy.stats import norm
 
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         result = mann_kendall_test(np.arange(1.0, 51.0))
         z = 1224.0 / np.sqrt(50 * 49 * 105 / 18)
@@ -149,7 +151,7 @@ class TestMannKendallPValue:
         The normal approximation gives 0.0069 (the value the book calls an
         inappropriate large-sample approximation).
         """
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         result = mann_kendall_test(np.array([1.0, 2.0, 3.0, 4.0, 5.0, 16.0, 7.0]))
         assert result.s_statistic == 19.0
@@ -167,7 +169,7 @@ class TestMannKendallPValue:
     )
     def test_gilbert_table_a18(self, series, s, tabled):
         """Gilbert (1987), Table A18 (Examples 16.1, 16.4): two-sided p = 2 × tabled."""
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         result = mann_kendall_test(np.array(series))
         assert result.s_statistic == s
@@ -185,7 +187,7 @@ class TestMannKendallPValue:
         """P(|S| ≥ |s|) over every distinct ordering of the tied values."""
         import itertools
 
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         def kendall_s(values: tuple[float, ...]) -> float:
             return float(
@@ -203,7 +205,7 @@ class TestMannKendallPValue:
 
     def test_sen_interval_from_ten_values(self):
         """Gilbert (1987, p. 218): the interval holds from n = 10; below it is None."""
-        from hydrolog.statistics.stationarity import mann_kendall_test
+        from statystyk.stationarity import mann_kendall_test
 
         nine = mann_kendall_test(np.array([3.0, 1, 4, 1.5, 5, 9, 2, 6, 5.5]))
         ten = mann_kendall_test(np.array([3.0, 1, 4, 1.5, 5, 9, 2, 6, 5.5, 8]))

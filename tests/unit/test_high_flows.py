@@ -1,4 +1,4 @@
-"""Tests for flood frequency analysis."""
+"""Tests for the frequency analysis of annual maxima (:mod:`statystyk.extremes`)."""
 
 import warnings
 
@@ -32,7 +32,7 @@ def _ranked(analysis, fit_method):
     return list(analysis.fit_all(fit_method=fit_method).values())
 
 
-class TestFloodFrequencyAnalysis:
+class TestFrequencyAnalysis:
     @pytest.fixture
     def synthetic_gev_data(self):
         rng = np.random.default_rng(42)
@@ -44,40 +44,40 @@ class TestFloodFrequencyAnalysis:
         return lognorm.rvs(s=0.5, loc=0, scale=50, size=50, random_state=rng)
 
     def test_fit_gev_returns_result(self, synthetic_gev_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ffa = FloodFrequencyAnalysis(synthetic_gev_data)
+        ffa = FrequencyAnalysis(synthetic_gev_data)
         result = ffa.fit_gev()
         assert result.distribution_name == "gev"
         assert len(result.quantiles) == len(result.return_periods)
         assert np.all(np.diff(result.quantiles) > 0)
 
     def test_fit_log_normal_returns_result(self, synthetic_lognorm_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ffa = FloodFrequencyAnalysis(synthetic_lognorm_data)
+        ffa = FrequencyAnalysis(synthetic_lognorm_data)
         result = ffa.fit_log_normal()
         assert result.distribution_name == "log_normal"
         assert "shape" in result.parameters
 
     def test_fit_pearson3_returns_result(self, synthetic_gev_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ffa = FloodFrequencyAnalysis(synthetic_gev_data)
+        ffa = FrequencyAnalysis(synthetic_gev_data)
         result = ffa.fit_pearson3()
         assert result.distribution_name == "pearson3"
 
     def test_fit_weibull_returns_result(self, synthetic_gev_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ffa = FloodFrequencyAnalysis(synthetic_gev_data)
+        ffa = FrequencyAnalysis(synthetic_gev_data)
         result = ffa.fit_weibull()
         assert result.distribution_name == "weibull"
 
     def test_ks_valid_is_false_with_warning(self, synthetic_gev_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ffa = FloodFrequencyAnalysis(synthetic_gev_data)
+        ffa = FrequencyAnalysis(synthetic_gev_data)
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             result = ffa.fit_gev()
@@ -91,10 +91,10 @@ class TestFloodFrequencyAnalysis:
         the 2.492 of a distribution given in advance; the points increase."""
         from scipy.stats import genextreme
 
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
         sample = genextreme.rvs(-0.1, loc=100, scale=30, size=30, random_state=1)
-        result = FloodFrequencyAnalysis(sample).fit_gev()
+        result = FrequencyAnalysis(sample).fit_gev()
         values = result.ad_critical_values
         assert values is not None
         assert 0.505 <= values["5%"] <= 0.606
@@ -104,33 +104,33 @@ class TestFloodFrequencyAnalysis:
     def test_a_misfit_is_rejected_at_five_percent(self):
         """A GEV fitted to a bimodal sample (20 values about 100, 20 about 120):
         A² = 1.32 lies above the bootstrap 5 % point (0.54) but below 2.492."""
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
         rng = np.random.default_rng(1)
         sample = np.concatenate([rng.normal(100, 5, 20), rng.normal(120, 5, 20)])
-        result = FloodFrequencyAnalysis(sample).fit_gev()
+        result = FrequencyAnalysis(sample).fit_gev()
         assert result.ad_critical_values is not None
         assert result.ad_statistic > result.ad_critical_values["5%"]
         assert result.ad_statistic < 2.492
 
     def test_other_methods_have_no_ad_critical_values(self, synthetic_gev_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        result = FloodFrequencyAnalysis(synthetic_gev_data).fit_gev(fit_method="mle")
+        result = FrequencyAnalysis(synthetic_gev_data).fit_gev(fit_method="mle")
         assert result.ad_statistic >= 0.0
         assert result.ad_critical_values is None
 
     def test_aic_present(self, synthetic_gev_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ffa = FloodFrequencyAnalysis(synthetic_gev_data)
+        ffa = FrequencyAnalysis(synthetic_gev_data)
         result = ffa.fit_gev()
         assert isinstance(result.aic, float)
 
     def test_fit_all_returns_all_distributions(self, synthetic_gev_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ffa = FloodFrequencyAnalysis(synthetic_gev_data)
+        ffa = FrequencyAnalysis(synthetic_gev_data)
         results = ffa.fit_all()
         assert "gev" in results
         assert "log_normal" in results
@@ -138,26 +138,26 @@ class TestFloodFrequencyAnalysis:
         assert "weibull" in results
 
     def test_fit_all_sorted_by_aic(self, synthetic_gev_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ffa = FloodFrequencyAnalysis(synthetic_gev_data)
+        ffa = FrequencyAnalysis(synthetic_gev_data)
         results = ffa.fit_all()
         aics = [r.aic for r in results.values()]
         assert aics == sorted(aics)
 
     def test_empirical_frequency_weibull(self, synthetic_gev_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ffa = FloodFrequencyAnalysis(synthetic_gev_data)
+        ffa = FrequencyAnalysis(synthetic_gev_data)
         emp = ffa.empirical_frequency(method="weibull")
         n = len(synthetic_gev_data)
         assert len(emp.values_sorted) == n
         assert abs(emp.exceedance_prob[0] - 1 / (n + 1)) < 0.001
 
     def test_custom_return_periods(self, synthetic_gev_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ffa = FloodFrequencyAnalysis(
+        ffa = FrequencyAnalysis(
             synthetic_gev_data,
             return_periods=np.array([10.0, 100.0, 1000.0]),
         )
@@ -175,9 +175,9 @@ class TestFloodFrequencyAnalysis:
         ],
     )
     def test_densities_are_the_pdf_at_the_quantiles(self, distribution, fit_method):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        analysis = FloodFrequencyAnalysis(
+        analysis = FrequencyAnalysis(
             _FLOODS, return_periods=np.array([1.01, 2.0, 10.0, 100.0, 1000.0])
         )
         result = _fit(analysis, distribution, fit_method)
@@ -188,51 +188,54 @@ class TestFloodFrequencyAnalysis:
         assert np.all(result.densities > 0.0)
 
     def test_empirical_frequency_hazen(self, synthetic_gev_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ffa = FloodFrequencyAnalysis(synthetic_gev_data)
+        ffa = FrequencyAnalysis(synthetic_gev_data)
         emp = ffa.empirical_frequency(method="hazen")
         n = len(synthetic_gev_data)
         # Hazen: P_i = (i - 0.5) / n
         assert abs(emp.exceedance_prob[0] - 0.5 / n) < 0.001
 
     def test_empirical_frequency_cunnane(self, synthetic_gev_data):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ffa = FloodFrequencyAnalysis(synthetic_gev_data)
+        ffa = FrequencyAnalysis(synthetic_gev_data)
         emp = ffa.empirical_frequency(method="cunnane")
         n = len(synthetic_gev_data)
         # Cunnane: P_i = (i - 0.4) / (n + 0.2)
         assert abs(emp.exceedance_prob[0] - 0.6 / (n + 0.2)) < 0.001
 
     def test_empirical_frequency_invalid_method_raises(self, synthetic_gev_data):
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from szkarpawa.exceptions import InvalidParameterError
 
-        ffa = FloodFrequencyAnalysis(synthetic_gev_data)
+        from statystyk.extremes import FrequencyAnalysis
+
+        ffa = FrequencyAnalysis(synthetic_gev_data)
         with pytest.raises(InvalidParameterError):
             ffa.empirical_frequency(method="invalid")
 
     def test_empty_data_raises(self):
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from szkarpawa.exceptions import InvalidParameterError
+
+        from statystyk.extremes import FrequencyAnalysis
 
         with pytest.raises(InvalidParameterError):
-            FloodFrequencyAnalysis(np.array([]))
+            FrequencyAnalysis(np.array([]))
 
     def test_nan_in_data_raises(self):
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from szkarpawa.exceptions import InvalidParameterError
+
+        from statystyk.extremes import FrequencyAnalysis
 
         with pytest.raises(InvalidParameterError):
-            FloodFrequencyAnalysis(np.array([1.0, np.nan, 3.0]))
+            FrequencyAnalysis(np.array([1.0, np.nan, 3.0]))
 
     def test_small_sample_kzgw_warning(self):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
-            FloodFrequencyAnalysis(np.arange(1.0, 21.0))
+            FrequencyAnalysis(np.arange(1.0, 21.0))
             kzgw_warnings = [x for x in w if "KZGW" in str(x.message)]
             assert len(kzgw_warnings) >= 1
 
@@ -241,7 +244,7 @@ class TestFitMethods:
     @pytest.mark.parametrize("fit_method", ["moments", "l_moments", "least_squares"])
     @pytest.mark.parametrize("distribution", list(_DISTRIBUTIONS))
     def test_recovers_the_parameters_of_a_large_sample(self, distribution, fit_method):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
         dist, parameters = _DISTRIBUTIONS[distribution]
         # a synthetic sample of the exact distribution: its quantiles at the middles
@@ -249,7 +252,7 @@ class TestFitMethods:
         n = 20_000
         sample = dist.ppf((np.arange(n) + 0.5) / n, *parameters)
 
-        result = _fit(FloodFrequencyAnalysis(sample), distribution, fit_method)
+        result = _fit(FrequencyAnalysis(sample), distribution, fit_method)
 
         assert tuple(result.parameters.values()) == pytest.approx(
             parameters, rel=0.01, abs=0.01
@@ -257,9 +260,9 @@ class TestFitMethods:
 
     @pytest.mark.parametrize("distribution", list(_DISTRIBUTIONS))
     def test_moments_are_the_unbiased_moments_of_the_sample(self, distribution):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        result = _fit(FloodFrequencyAnalysis(_FLOODS), distribution, "moments")
+        result = _fit(FrequencyAnalysis(_FLOODS), distribution, "moments")
         dist = _DISTRIBUTIONS[distribution][0]
         mean, variance, skewness = dist.stats(
             *result.parameters.values(), moments="mvs"
@@ -274,9 +277,9 @@ class TestFitMethods:
     def test_least_squares_bring_the_quantiles_closer_than_the_moments(
         self, distribution
     ):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        analysis = FloodFrequencyAnalysis(_FLOODS)
+        analysis = FrequencyAnalysis(_FLOODS)
         dist = _DISTRIBUTIONS[distribution][0]
         # the Weibull plotting positions of the ascending sample
         probabilities = np.arange(1, _FLOODS.size + 1) / (_FLOODS.size + 1)
@@ -289,9 +292,9 @@ class TestFitMethods:
         assert squares("least_squares") < squares("moments")
 
     def test_a_fit_without_density_at_an_annual_maximum_ranks_last(self):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ranked = FloodFrequencyAnalysis(_FLOODS).fit_all(fit_method="l_moments")
+        ranked = FrequencyAnalysis(_FLOODS).fit_all(fit_method="l_moments")
 
         assert list(ranked)[2:] == ["pearson3", "weibull"]
         assert all(np.isfinite(ranked[name].aic) for name in list(ranked)[:2])
@@ -331,10 +334,11 @@ class TestFitMethods:
     def test_a_failed_precondition_is_refused(
         self, distribution, fit_method, sample, constraint
     ):
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from szkarpawa.exceptions import InvalidParameterError
 
-        analysis = FloodFrequencyAnalysis(np.array(sample))
+        from statystyk.extremes import FrequencyAnalysis
+
+        analysis = FrequencyAnalysis(np.array(sample))
 
         with pytest.raises(InvalidParameterError) as caught:
             _fit(analysis, distribution, fit_method)
@@ -344,10 +348,11 @@ class TestFitMethods:
         assert caught.value.details["fit_method"] == fit_method
 
     def test_unknown_fit_method_raises(self):
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from szkarpawa.exceptions import InvalidParameterError
 
-        analysis = FloodFrequencyAnalysis(_FLOODS)
+        from statystyk.extremes import FrequencyAnalysis
+
+        analysis = FrequencyAnalysis(_FLOODS)
 
         with pytest.raises(InvalidParameterError):
             analysis.fit_gev(fit_method="median")
@@ -357,9 +362,9 @@ class TestEveryFitMethod:
     """``fit_all(fit_method="all")``: each distribution by each method."""
 
     def test_fits_each_distribution_by_each_method(self):
-        from hydrolog.statistics.high_flows import FIT_METHODS, FloodFrequencyAnalysis
+        from statystyk.extremes import FIT_METHODS, FrequencyAnalysis
 
-        ranked = FloodFrequencyAnalysis(_FLOODS).fit_all(fit_method="all")
+        ranked = FrequencyAnalysis(_FLOODS).fit_all(fit_method="all")
 
         assert len(ranked) == 14
         assert set(ranked) == {
@@ -370,23 +375,23 @@ class TestEveryFitMethod:
         }
 
     def test_each_item_is_the_fit_of_its_own_method(self):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ranked = FloodFrequencyAnalysis(_FLOODS).fit_all(fit_method="all")
+        ranked = FrequencyAnalysis(_FLOODS).fit_all(fit_method="all")
 
         for key, result in ranked.items():
             assert key == f"{result.distribution_name}/{result.fit_method}"
             single = _fit(
-                FloodFrequencyAnalysis(_FLOODS),
+                FrequencyAnalysis(_FLOODS),
                 result.distribution_name,
                 result.fit_method,
             )
             assert result.to_dict() == single.to_dict()
 
     def test_ranks_every_item_by_aic(self):
-        from hydrolog.statistics.high_flows import FIT_METHODS, FloodFrequencyAnalysis
+        from statystyk.extremes import FIT_METHODS, FrequencyAnalysis
 
-        analysis = FloodFrequencyAnalysis(_FLOODS)
+        analysis = FrequencyAnalysis(_FLOODS)
         ranked = analysis.fit_all(fit_method="all")
 
         aics = [result.aic for result in ranked.values()]
@@ -407,13 +412,13 @@ class TestEveryFitMethod:
             assert names == [r.distribution_name for r in _ranked(analysis, method)]
 
     def test_a_combination_without_parameters_is_left_out(self):
-        from hydrolog._warnings import DistributionLeftOut
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk._warnings import DistributionLeftOut
+        from statystyk.extremes import FrequencyAnalysis
 
         # skewness and L-skewness below the Weibull's (the Gumbel's) limit; the
         # likelihood of the GEV and Pearson III grows without limit as their upper
         # bound reaches the largest value
-        analysis = FloodFrequencyAnalysis(np.array([1.0, *[10.0] * 8, 10.5]))
+        analysis = FrequencyAnalysis(np.array([1.0, *[10.0] * 8, 10.5]))
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
             ranked = analysis.fit_all(fit_method="all")
@@ -442,12 +447,12 @@ class TestEveryFitMethod:
         } == reasons
 
     def test_a_fit_outside_its_support_names_its_method(self):
-        from hydrolog._warnings import OutsideSupport
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk._warnings import OutsideSupport
+        from statystyk.extremes import FrequencyAnalysis
 
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            ranked = FloodFrequencyAnalysis(_FLOODS).fit_all(fit_method="all")
+            ranked = FrequencyAnalysis(_FLOODS).fit_all(fit_method="all")
 
         # One notice per fit without an AIC; the two Weibull fits leave out the same
         # maximum, so only the method tells their notices apart
@@ -460,17 +465,17 @@ class TestEveryFitMethod:
         ) == sorted(outside)
 
     def test_one_method_keeps_the_distribution_keys(self):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from statystyk.extremes import FrequencyAnalysis
 
-        ranked = FloodFrequencyAnalysis(_FLOODS).fit_all(fit_method="moments")
+        ranked = FrequencyAnalysis(_FLOODS).fit_all(fit_method="moments")
 
         assert set(ranked) == set(_DISTRIBUTIONS)
         assert {result.fit_method for result in ranked.values()} == {"moments"}
 
     def test_one_distribution_by_each_method(self):
-        from hydrolog.statistics.high_flows import FIT_METHODS, FloodFrequencyAnalysis
+        from statystyk.extremes import FIT_METHODS, FrequencyAnalysis
 
-        analysis = FloodFrequencyAnalysis(_FLOODS)
+        analysis = FrequencyAnalysis(_FLOODS)
         ranked = analysis.fit_all(fit_method="all", distribution="gev")
 
         assert set(ranked) == {f"gev/{method}" for method in FIT_METHODS}
@@ -478,11 +483,12 @@ class TestEveryFitMethod:
         assert list(ranked) == [key for key in every if key.startswith("gev/")]
 
     def test_one_combination_raises_its_own_error(self):
-        from hydrolog._warnings import DistributionLeftOut
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from szkarpawa.exceptions import InvalidParameterError
 
-        analysis = FloodFrequencyAnalysis(np.array([1.0, *[10.0] * 8, 10.5]))
+        from statystyk._warnings import DistributionLeftOut
+        from statystyk.extremes import FrequencyAnalysis
+
+        analysis = FrequencyAnalysis(np.array([1.0, *[10.0] * 8, 10.5]))
         with warnings.catch_warnings(record=True) as seen:
             warnings.simplefilter("always")
             with pytest.raises(InvalidParameterError) as caught:
@@ -492,18 +498,19 @@ class TestEveryFitMethod:
         assert not [w for w in seen if isinstance(w.message, DistributionLeftOut)]
 
     def test_unknown_distribution_raises(self):
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+        from szkarpawa.exceptions import InvalidParameterError
+
+        from statystyk.extremes import FrequencyAnalysis
 
         with pytest.raises(InvalidParameterError) as caught:
-            FloodFrequencyAnalysis(_FLOODS).fit_all(distribution="gumbel")
+            FrequencyAnalysis(_FLOODS).fit_all(distribution="gumbel")
         assert caught.value.details["option"] == "distribution"
 
 
 def test_the_default_fit_method_is_l_moments():
-    from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+    from statystyk.extremes import FrequencyAnalysis
 
-    analysis = FloodFrequencyAnalysis(_FLOODS)
+    analysis = FrequencyAnalysis(_FLOODS)
 
     for distribution in _DISTRIBUTIONS:
         default = getattr(analysis, f"fit_{distribution}")()

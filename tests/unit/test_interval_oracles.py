@@ -22,17 +22,17 @@ import pytest
 from numpy.typing import NDArray
 from scipy.stats import gamma as gamma_distribution
 from scipy.stats import lognorm, pearson3, rv_continuous, weibull_min
+from szkarpawa.nogat_formulas import assert_within, read_frozen_oracle
 
-from hydrolog.nogat_formulas import assert_within, read_frozen_oracle
-from hydrolog.statistics import frequency, low_flows
-from hydrolog.statistics.frequency import (
+from statystyk import frequency
+from statystyk.frequency import (
     fit_l_moments,
     gev_quantiles,
     log_normal_quantiles,
     pearson3_quantiles,
     weibull_quantiles,
 )
-from hydrolog.statistics.intervals import (
+from statystyk.intervals import (
     quantile_interval_bootstrap,
     quantile_interval_delta,
 )
@@ -205,6 +205,13 @@ def test_the_bootstrap_bounds_hold_lmomcos_empirical_limits(distribution):
 
 # --- the delta method of the GEV: extRemes's ci.fevd (frozen) and mpmath (exact) ----
 
+STATION_223207 = (
+    27.3, 38.0, 72.9, 53.6, 45.7, 37.0, 21.7, 36.6, 43.1, 12.6, 20.7, 66.7, 76.6,
+    53.1, 15.7, 66.6, 78.0, 53.1, 62.6, 40.7, 51.6, 23.1, 23.4, 23.0, 6.0,
+)  # fmt: skip
+"""The AM(7) annual minima of station 223207 (WMO-No. 1029, table 7.1), the sample
+of interval_extremes_r.R (Hydrolog's low_flows._STATION_223207)."""
+
 
 def _ml_samples() -> dict[str, list[float]]:
     """The samples of frequency_ml_samples.csv by dataset, and the minima of 223207."""
@@ -213,7 +220,7 @@ def _ml_samples() -> dict[str, list[float]]:
         lines = (line for line in stream if not line.startswith("#"))
         for row in csv.DictReader(lines):
             found.setdefault(row["dataset"], []).append(float(row["value"]))
-    found["station_223207"] = list(low_flows._STATION_223207)
+    found["station_223207"] = list(STATION_223207)
     return found
 
 

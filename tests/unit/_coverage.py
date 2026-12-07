@@ -18,7 +18,7 @@ import time
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 
-from hydrolog.nogat_formulas import Coverage
+from szkarpawa.nogat_formulas import Coverage
 
 RECORDS = Path(__file__).resolve().parents[1] / "fixtures" / "formulas"
 RECORDS = RECORDS / "interval-coverage.json"

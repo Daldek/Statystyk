@@ -2,12 +2,12 @@
 
 Per distribution the spec fits, at 30 and 60 values and the levels 0.95 and 0.68,
 1,000 samples are drawn from a distribution of typical Polish annual maxima (or
-minima) with one generator of the fixed seed :data:`SEED`; each is fitted as Hydrolog
-fits it (L-moments for the bootstrap, maximum likelihood for the delta method) and
-its interval at every return period of ``stats flood-frequency`` holds the true
-quantile or not. Both methods are approximate, so the coverage is the method's, not
-forced to c (CMP-6.11): a test asserts it per element above the floor of
-:data:`FLOORS` with its reason, and every record goes to
+minima) with one generator of the fixed seed :data:`SEED`; each is fitted as the
+analyses fit it (L-moments for the bootstrap, maximum likelihood for the delta method,
+the minima as the GEV of the negated minima) and its interval at every return period
+of ``series frequency`` holds the true quantile or not. Both methods are approximate,
+so the coverage is the method's, not forced to c (CMP-6.11): a test asserts it per
+element above the floor of :data:`FLOORS` with its reason, and every record goes to
 ``tests/fixtures/formulas/interval-coverage.json`` and ``docs/FORMULAS.md``. A sample
 the method cannot fit, or whose interval is refused (too few refits, a GEV whose
 likelihood is not regular), gives bounds not computed, which hold nothing and are
@@ -23,21 +23,20 @@ from collections.abc import Callable
 
 import numpy as np
 import pytest
+from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa.nogat_formulas import Bounds, FormulaSpec, assert_coverage
 
-from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.nogat_formulas import Bounds, FormulaSpec, assert_coverage
-from hydrolog.statistics.frequency import (
+from statystyk.frequency import (
     _DISTRIBUTIONS,
     fit_l_moments,
     fit_maximum_likelihood,
 )
-from hydrolog.statistics.intervals import (
+from statystyk.intervals import (
     QUANTILE_INTERVAL_BOOTSTRAP,
     QUANTILE_INTERVAL_DELTA,
     quantile_interval_bootstrap,
     quantile_interval_delta,
 )
-from hydrolog.statistics.low_flows import fisher_tippett_minima
 
 from . import _coverage
 
@@ -47,7 +46,7 @@ SEED = 20261125
 """The generator's seed, fixed once on the day the test was written; never chosen."""
 LEVELS = (0.95, 0.68)
 PERIODS = np.array([2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 500.0, 1000.0])
-"""The default return periods of ``stats flood-frequency`` and ``stats low-flow``."""
+"""The default return periods of ``series frequency``."""
 SETTINGS: dict[str, tuple[float, float, float]] = {
     "log_normal": (0.6, 0.0, 50.0),
     "gev": (-0.1, 50.0, 20.0),
@@ -58,8 +57,9 @@ SETTINGS: dict[str, tuple[float, float, float]] = {
 shapes inside the typical ranges of the fits (KZGW 2017, ex. 3.2 to 3.4) away from
 the ends where maximum likelihood has no maximum."""
 MINIMA: tuple[float, float, float] = (0.3, 40.0, 12.0)
-"""The Fisher-Tippett distribution of annual minima (fisher_tippett_minima's c, loc,
-scale), its lower bound loc - scale / c at a discharge of 0."""
+"""The Fisher-Tippett distribution of annual minima (the c, loc and scale of the GEV
+of the negated minima, its location negated, as Hydrolog's fisher_tippett_minima gives
+them), its lower bound loc - scale / c at a discharge of 0."""
 FLOORS: dict[tuple[str, str, int], dict[float, float]] = {
     ("bootstrap", "gev", 30): {0.95: 0.82, 0.68: 0.57},
     ("bootstrap", "gev", 60): {0.95: 0.83, 0.68: 0.61},
@@ -132,17 +132,9 @@ def _minima(sample: np.ndarray, levels: tuple[float, ...]) -> list[Bounds]:
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            fitted = fisher_tippett_minima(sample, PERIODS, "stage")
+            shape, loc, scale = fit_maximum_likelihood(-sample, "gev")
         found = quantile_interval_delta(
-            sample,
-            "gev",
-            fitted.shape,
-            fitted.loc,
-            fitted.scale,
-            PERIODS,
-            list(levels),
-            "stage",
-            "minima",
+            sample, "gev", shape, -loc, scale, PERIODS, list(levels), "stage", "minima"
         )
     except (InvalidParameterError, CalculationError):
         return _not_computed(levels)

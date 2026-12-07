@@ -1,14 +1,14 @@
 """The trend and homogeneity statistics against their specs (Nogat CMP §6).
 
 Range, type and property tests are generated from the specs of
-:mod:`hydrolog.statistics.stationarity` and :mod:`hydrolog.statistics.homogeneity`
+:mod:`statystyk.stationarity` and :mod:`statystyk.homogeneity`
 (CMP-6.5), with strategies of valid series where the generic ones cannot draw them;
 the reference cases are those of ``tests/fixtures/formulas/trend-cases.json``
 (CMP-6.1); the exact null distributions are counted over every ordering and every
 split (CMP-6.2); SciPy runs beside them (CMP-6.3) and R's trend, modifiedmk, Kendall
 and stats through the frozen oracle ``tests/oracles/trend_regime`` (CMP-6.4), each
 comparison naming the conventions of both sides. The functions are given to the
-assertions through :func:`as_standard` (ADR-0050, point 3).
+assertions through :func:`~szkarpawa.testing.formulas.as_standard`.
 """
 
 import csv
@@ -23,12 +23,9 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from scipy.stats import kendalltau, ks_2samp, mannwhitneyu, theilslopes
-
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa._formula_versions import recording
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Case,
     FormulaSpec,
     ReferenceCase,
@@ -44,15 +41,17 @@ from hydrolog.nogat_formulas import (
     strategies,
     type_cases,
 )
-from hydrolog.statistics import homogeneity, stationarity
-from hydrolog.statistics.homogeneity import (
+from szkarpawa.testing.formulas import ERRORS, as_standard
+
+from statystyk import homogeneity, run_command, stationarity
+from statystyk.homogeneity import (
     KS_EXACT,
     PETTITT,
     homogeneity_tests,
     ks_exact,
     pettitt,
 )
-from hydrolog.statistics.stationarity import (
+from statystyk.stationarity import (
     MANN_KENDALL,
     SEN_INTERVAL,
     SEN_SLOPE,
@@ -62,8 +61,6 @@ from hydrolog.statistics.stationarity import (
     sen_line,
     sen_slope,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -719,11 +716,11 @@ def test_a_series_longer_than_sens_memory_bound_is_refused():
     assert caught.value.details["formula"] == "sen_slope"
 
 
-@pytest.mark.parametrize("command", ["stats mann-kendall", "stats homogeneity"])
+@pytest.mark.parametrize("command", ["series trend", "series homogeneity"])
 def test_alpha_of_one_is_refused_by_the_catalog(command):
     """Finding 10: the catalog's bound is the open interval its description states."""
     with pytest.raises(InvalidParameterError) as caught:
-        run_command(command, {"values": [1.0, 3.0, 2.0, 5.0, 4.0], "alpha": 1})
+        run_command(command, values=[1.0, 3.0, 2.0, 5.0, 4.0], alpha=1)
 
     assert caught.value.details["option"] == "alpha"
     assert caught.value.details["reason"] == "exclusive_maximum"

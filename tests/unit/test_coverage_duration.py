@@ -15,9 +15,9 @@ from fractions import Fraction
 
 import numpy as np
 import pytest
+from szkarpawa.nogat_formulas import assert_coverage
 
-from hydrolog.nogat_formulas import assert_coverage
-from hydrolog.statistics.duration import (
+from statystyk.duration import (
     DURATION_CURVE_ANNUAL_MEDIAN_INTERVAL,
     annual_median_interval,
 )

@@ -1,17 +1,17 @@
-"""The monthly estimators and the characteristic values against specs and sources.
+"""The monthly estimators, the hydrological year and the half-year extremes.
 
-The four Tier A formulas of :mod:`hydrolog.statistics.characteristic` (the standard
+The four Tier A formulas of :mod:`statystyk.aggregates` (the standard
 deviation, coefficient of variation and skewness of a month's values and the
 half-width of the interval of its long-term mean) get the range, type and property
 tests generated from their specs (Nogat CMP-6.5), the exact rational oracles and
 closed forms of their limits (CMP-6.2) and NIST's certified standard deviations and
 interval of ZARR13.DAT as reference cases (CMP-6.1). The Tier B formulas, the
-hydrological year of IMGW-PIB and the characteristic values, are checked against the
-cases of IMGW-PIB's public data and yearbooks in
-``tests/fixtures/formulas/characteristic-cases.json``, on the station files of
-``tests/oracles/characteristic/`` (IMGW-PIB's data, processed: its attribution lies
-beside them); the reference module asserts Tier A cases only, so these are compared
-here within the printed precision of their source.
+hydrological year of IMGW-PIB and the annual extremes of its half-year
+characteristics, are checked against the cases of IMGW-PIB's public data and
+yearbooks in ``tests/fixtures/formulas/characteristic-cases.json``, on the station
+files of ``tests/oracles/characteristic/`` (IMGW-PIB's data, processed: its
+attribution lies beside them); the reference module asserts Tier A cases only, so
+these are compared here.
 """
 
 import csv
@@ -26,11 +26,9 @@ from hypothesis import example, given
 from numpy.typing import NDArray
 from scipy.stats import skew, variation
 from scipy.stats import t as t_dist
-
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import DELEGATED, ERRORS
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa._formula_versions import recording
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Case,
     FormulaSpec,
     ReferenceCase,
@@ -45,28 +43,31 @@ from hydrolog.nogat_formulas import (
     strategies,
     type_cases,
 )
-from hydrolog.statistics._hydrological_year import (
+from szkarpawa.testing.formulas import ERRORS
+
+from statystyk._formulas import DELEGATED
+from statystyk._hydrological_year import (
     days_in_hydrological_year,
     hydrological_day_of_year,
     hydrological_year,
     hydrological_year_start,
 )
-from hydrolog.statistics.characteristic import (
+from statystyk.aggregates import (
     COEFFICIENT_OF_VARIATION,
     MEAN_INTERVAL,
     SKEWNESS,
     SPECS,
     STANDARD_DEVIATION,
-    HalfYearPart,
-    HalfYearValues,
-    annual_extremes_from_half_years,
-    calculate_characteristic_values,
     calculate_daily_statistics,
-    characteristic_values_from_half_years,
     coefficient_of_variation,
     fisher_pearson_skewness,
     mean_interval_half_width,
     sample_standard_deviation,
+)
+from statystyk.half_years import (
+    HalfYearPart,
+    HalfYearValues,
+    annual_extremes_from_half_years,
 )
 
 pytestmark = pytest.mark.formula
@@ -287,28 +288,12 @@ def test_the_formulas_record_their_versions():
     assert used == {spec.name: spec.formula_version for spec in SPECS}
 
 
-# --- Tier B: the hydrological year and the characteristic values -------------------
+# --- Tier B: the hydrological year and the half-year extremes ----------------------
 
 
 def _case(formula: str, case_id: str) -> ReferenceCase:
     (found,) = [c for c in load_cases(CASES, formula) if c.case_id == case_id]
     return found
-
-
-def _within_print(case: ReferenceCase, name: str, actual: float) -> None:
-    """Assert an output within half a unit of its printed digit and the tolerance."""
-    expected = float(case.expected[name])  # type: ignore[arg-type]
-    allowed = case.printed_precision.get(name, 0.0) / 2
-    if case.tolerance is not None:
-        allowed += (case.tolerance.abs or 0.0) + (case.tolerance.rel or 0.0) * abs(
-            expected
-        )
-    assert_within(
-        actual,
-        expected,
-        abs=allowed,
-        reason=f"{case.case_id}: half a unit of the printed {name} (CMP-6.1)",
-    )
 
 
 def test_the_hydrological_calendar_is_imgw_pibs():
@@ -332,19 +317,6 @@ def test_the_hydrological_calendar_is_imgw_pibs():
 def _rows(name: str) -> list[dict[str, str]]:
     with (ORACLES / name).open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
-
-
-def _daily_flows() -> tuple[NDArray[np.float64], NDArray[np.datetime64]]:
-    """The daily discharges of a CODZ file, by calendar date."""
-    days, flows = [], []
-    for row in _rows("imgw_150160180_codz_2010.csv"):
-        hydro, month = int(row["COROKH"]), int(row["COMSCK"])
-        year = hydro - 1 if month >= 11 else hydro
-        days.append(f"{year:04d}-{month:02d}-{int(row['CODZIEN']):02d}")
-        flows.append(float(row["COPRZP"]))
-    dates = np.array(days, dtype="datetime64[D]")
-    order = np.argsort(dates)
-    return np.array(flows)[order], dates[order]
 
 
 def _half_years(name: str) -> HalfYearValues:
@@ -390,63 +362,25 @@ def _half_years(name: str) -> HalfYearValues:
     )
 
 
-def test_the_daily_means_of_klodzko_are_imgw_pibs():
-    case = _case(
-        "characteristic_first_degree", "imgw_klodzko_hy2010_means_daily_vs_published"
-    )
-    flows, dates = _daily_flows()
-
-    (year,) = calculate_characteristic_values(flows, dates, "Q").years
-
-    _within_print(case, "SQ_winter", year.winter.mean or math.nan)
-    _within_print(case, "SQ_summer", year.summer.mean or math.nan)
-    _within_print(case, "SQ_year", year.annual.mean or math.nan)
-    assert (year.winter.days, year.summer.days, year.annual.days) == (
-        case.expected["days_winter"],
-        case.expected["days_summer"],
-        case.expected["days_year"],
-    )
-    assert year.annual.days_with_data == year.annual.days
-
-
-def test_the_daily_extremes_of_klodzko_are_milder_than_imgw_pibs():
-    """The declared discrepancy (CMP-5.2) holds as its cause says: IMGW-PIB's
-    extremes are of all observations, so they bound those of the daily means."""
-    case = _case(
-        "characteristic_first_degree",
-        "imgw_klodzko_hy2010_extremes_daily_vs_published",
-    )
-    flows, dates = _daily_flows()
-
-    (year,) = calculate_characteristic_values(flows, dates, "Q").years
-
-    assert case.status == "discrepancy"
-    published = case.expected
-    assert (year.summer.max or 0.0) < published["WQ_summer"]
-    assert (year.winter.max or 0.0) < published["WQ_winter"]
-    assert (year.winter.min or 0.0) > published["NQ_winter"]
-    assert (year.summer.min or 0.0) > published["NQ_summer"]
-
-
 def test_the_half_years_of_klodzko_give_imgw_pibs_annual_values():
     case = _case("characteristic_from_half_years", "imgw_klodzko_hy2010_half_years")
 
-    result = characteristic_values_from_half_years(
-        _half_years("imgw_150160180_polr_Q_2010.csv"), "Q"
-    )
+    found = {
+        kind: annual_extremes_from_half_years(
+            _half_years("imgw_150160180_polr_Q_2010.csv"), kind
+        )
+        for kind in ("max", "min")
+    }
 
-    (year,) = result.years
-    assert (year.annual.max, year.annual.max_date) == (
-        case.expected["WQ_year"],
-        case.expected["WQ_year_date"],
+    assert found["max"].years.tolist() == found["min"].years.tolist() == [2010]
+    assert (found["max"].values.tolist(), found["max"].dates) == (
+        [case.expected["WQ_year"]],
+        (case.expected["WQ_year_date"],),
     )
-    assert (year.annual.min, year.annual.min_date) == (
-        case.expected["NQ_year"],
-        case.expected["NQ_year_date"],
+    assert (found["min"].values.tolist(), found["min"].dates) == (
+        [case.expected["NQ_year"]],
+        (case.expected["NQ_year_date"],),
     )
-    assert year.annual.mean == case.expected["SQ_year"]
-    assert year.winter.max == case.expected["WQ_winter"]
-    assert year.summer.min == case.expected["NQ_summer"]
 
 
 def test_the_annual_stages_of_the_yearbook_are_the_larger_half_year_maximum():
@@ -470,52 +404,34 @@ def test_the_annual_stages_of_the_yearbook_are_the_larger_half_year_maximum():
         part(summer),
         np.array([case.inputs["annual_mean"]], dtype=np.float64),
     )
-    (year,) = characteristic_values_from_half_years(half, "H").years
-
-    assert year.annual.max == case.expected["WW_year"]
-    assert year.annual.min == case.expected["NW_year"]
-    assert year.annual.mean == case.expected["SW_year"]
-
-
-def test_the_second_degree_of_klodzko_1971_2015_is_exact():
-    """The annual maxima, means and minima of IMGW-PIB's half-years of 1971-2015 (no
-    hydrological year 1997 in the file): the larger half-year maximum and the smaller
-    minimum taken here row by row, their highest, mean, median and lowest by the
-    statistics module and exact fractions."""
-    half = _half_years("imgw_150160180_polr_Q_1971_2015.csv")
-    result = characteristic_values_from_half_years(half, "Q")
     maxima = annual_extremes_from_half_years(half, "max")
-    both = np.isfinite(half.winter.max) & np.isfinite(half.summer.max)
-    oracle = {
-        "w": [max(w, s) for w, s in zip(half.winter.max, half.summer.max, strict=True)],
-        "s": half.annual_mean.tolist(),
-        "n": [min(w, s) for w, s in zip(half.winter.min, half.summer.min, strict=True)],
-    }
+    minima = annual_extremes_from_half_years(half, "min")
+
+    assert maxima.values.tolist() == [case.expected["WW_year"]]
+    assert minima.values.tolist() == [case.expected["NW_year"]]
+
+
+def test_the_half_year_extremes_of_klodzko_1971_2015_are_exact():
+    """The annual maxima and minima of IMGW-PIB's half-years of 1971-2015 (no
+    hydrological year 1997 in the file): the larger half-year maximum and the smaller
+    minimum of each year with both half-years, taken here row by row."""
+    half = _half_years("imgw_150160180_polr_Q_1971_2015.csv")
 
     assert 1997 not in half.years.tolist() and half.years.size == 44
-    assert maxima.years.tolist() == half.years[both].tolist()
-    assert maxima.values.tolist() == [
-        v for v, b in zip(oracle["w"], both, strict=True) if b
-    ]
-    for letter, annual in oracle.items():
-        known = [float(v) for v in annual if math.isfinite(v)]
-        exact_mean = float(sum(map(Fraction, known), Fraction(0)) / len(known))
-        assert getattr(result, f"w{letter}x") == max(known)
-        assert getattr(result, f"n{letter}x") == min(known)
-        assert getattr(result, f"z{letter}x") == statistics.median(known)
-        assert_within(
-            getattr(result, f"s{letter}x"),
-            exact_mean,
-            rel=1e-15,
-            reason="the exact mean of 44 values against numpy's pairwise sum: a few "
-            "ulp",
-        )
+    for kind, pick in (("max", max), ("min", min)):
+        winter, summer = getattr(half.winter, kind), getattr(half.summer, kind)
+        both = np.isfinite(winter) & np.isfinite(summer)
+        found = annual_extremes_from_half_years(half, kind)
+        assert found.years.tolist() == half.years[both].tolist()
+        assert found.values.tolist() == [
+            pick(w, s) for w, s, b in zip(winter, summer, both, strict=True) if b
+        ]
 
 
 def test_a_day_of_the_hydrological_year_after_february_pools_two_dates():
-    """The day numbering of ``stats daily`` (research finding 9, documented): day 121
-    is 29 February of a leap year and 1 March of a common one, day 366 holds the
-    31 October of leap years only."""
+    """The day numbering of ``aggregate daily`` (research finding 9, documented):
+    day 121 is 29 February of a leap year and 1 March of a common one, day 366 holds
+    the 31 October of leap years only."""
     dates = np.array(
         ["2020-02-29", "2021-03-01", "2020-03-01", "2020-10-31", "2021-10-31"],
         dtype="datetime64[D]",

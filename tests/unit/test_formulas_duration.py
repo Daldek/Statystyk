@@ -27,11 +27,8 @@ import numpy as np
 import pytest
 from hypothesis import given
 from scipy import stats
-
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
-from hydrolog._warnings import IntervalNotComputed
-from hydrolog.nogat_formulas import (
+from szkarpawa._formula_versions import recording
+from szkarpawa.nogat_formulas import (
     Case,
     ReferenceCase,
     assert_case,
@@ -46,7 +43,10 @@ from hydrolog.nogat_formulas import (
     strategies,
     type_cases,
 )
-from hydrolog.statistics.duration import (
+from szkarpawa.testing.formulas import ERRORS
+
+from statystyk._warnings import IntervalNotComputed
+from statystyk.duration import (
     CURVE_PERCENTS,
     DURATION_CURVE_ANNUAL_MEDIAN_INTERVAL,
     annual_median_interval,

@@ -19,11 +19,8 @@ import numpy as np
 import pytest
 from hypothesis import given
 from scipy.stats import genextreme, weibull_min
-
-from hydrolog._formulas import ERRORS
-from hydrolog._warnings import IntervalNotComputed
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Case,
     FormulaSpec,
     assert_interval_properties,
@@ -36,11 +33,11 @@ from hydrolog.nogat_formulas import (
     strategies,
     type_cases,
 )
-from hydrolog.statistics import (
-    FloodFrequencyAnalysis,
-    fit_fisher_tippett_minima,
-)
-from hydrolog.statistics.frequency import (
+from szkarpawa.testing.formulas import ERRORS, as_standard
+
+from statystyk._warnings import IntervalNotComputed
+from statystyk.extremes import FrequencyAnalysis, _ad_critical_values
+from statystyk.frequency import (
     _DISTRIBUTIONS,
     _POLANA,
     _a_squared,
@@ -49,17 +46,13 @@ from hydrolog.statistics.frequency import (
     fit_l_moments,
     fit_maximum_likelihood,
 )
-from hydrolog.statistics.high_flows import _ad_critical_values
-from hydrolog.statistics.intervals import (
+from statystyk.intervals import (
     QUANTILE_INTERVAL_BOOTSTRAP,
     QUANTILE_INTERVAL_DELTA,
     confidence_levels,
     quantile_interval_bootstrap,
     quantile_interval_delta,
 )
-from hydrolog.statistics.low_flows import _STATION_223207
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -71,6 +64,11 @@ NAMES = [spec.name for spec, _ in FAMILY]
 POLANA = np.array(_POLANA)
 PERIODS = [2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 500.0, 1000.0]
 LEVELS = (0.95, 0.68)
+STATION_223207 = np.array(
+    [27.3, 38.0, 72.9, 53.6, 45.7, 37.0, 21.7, 36.6, 43.1, 12.6, 20.7, 66.7, 76.6]
+    + [53.1, 15.7, 66.6, 78.0, 53.1, 62.6, 40.7, 51.6, 23.1, 23.4, 23.0, 6.0]
+)
+"""The AM(7) annual minima of station 223207 (WMO-No. 1029, table 7.1)."""
 
 
 def _generated() -> list[object]:
@@ -203,7 +201,7 @@ def test_the_bootstrap_reads_the_samples_of_the_critical_values_of_a_squared():
             reason="ADR-0048's bootstrap drawn again by hand: the samples, seed and "
             "refits the interval reads are the same",
         )
-    result = FloodFrequencyAnalysis(POLANA, confidence_level=0.95).fit_gev()
+    result = FrequencyAnalysis(POLANA, confidence_level=0.95).fit_gev()
     assert result.ad_critical_values == found
     [interval] = result.intervals
     assert interval.ci_samples == 999
@@ -218,7 +216,7 @@ def test_too_few_refits_give_no_interval_and_say_why():
         )
     assert refused.value.details["constraint"] == "enough_refits"
     with pytest.warns(IntervalNotComputed) as caught:
-        result = FloodFrequencyAnalysis(plotted, confidence_level=LEVELS).fit_weibull()
+        result = FrequencyAnalysis(plotted, confidence_level=LEVELS).fit_weibull()
     [notice] = [w.message for w in caught if isinstance(w.message, IntervalNotComputed)]
     assert notice.details["reason"] == "bootstrap_failures"
     assert notice.details["confidence_levels"] == list(LEVELS)
@@ -240,7 +238,7 @@ def test_too_few_refits_give_no_interval_and_say_why():
 @pytest.mark.parametrize("method", ["moments", "least_squares"])
 def test_the_moments_and_least_squares_have_no_interval(method):
     with pytest.warns(IntervalNotComputed) as caught:
-        result = FloodFrequencyAnalysis(POLANA).fit_gev(fit_method=method)
+        result = FrequencyAnalysis(POLANA).fit_gev(fit_method=method)
     [notice] = [w.message for w in caught if isinstance(w.message, IntervalNotComputed)]
     assert notice.details == {
         "reason": "fit_method",
@@ -255,11 +253,11 @@ def test_the_moments_and_least_squares_have_no_interval(method):
 
 
 def test_levels_come_in_the_order_asked_from_one_computation():
-    analysis = FloodFrequencyAnalysis(POLANA, confidence_level=[0.68, 0.95, 0.9])
+    analysis = FrequencyAnalysis(POLANA, confidence_level=[0.68, 0.95, 0.9])
     result = analysis.fit_pearson3()
     assert [e.confidence_level for e in result.intervals] == [0.68, 0.95, 0.9]
     assert {e.ci_method for e in result.intervals} == {"parametric_bootstrap"}
-    single = FloodFrequencyAnalysis(POLANA, confidence_level=0.95).fit_pearson3()
+    single = FrequencyAnalysis(POLANA, confidence_level=0.95).fit_pearson3()
     assert_within(
         result.intervals[1].ci_upper,
         single.intervals[0].ci_upper,
@@ -274,11 +272,9 @@ def test_levels_come_in_the_order_asked_from_one_computation():
 )
 def test_a_level_outside_the_open_unit_interval_or_twice_is_refused(value, reason):
     with pytest.raises(InvalidParameterError) as refused:
-        FloodFrequencyAnalysis(POLANA, confidence_level=value)
+        FrequencyAnalysis(POLANA, confidence_level=value)
     assert refused.value.details["reason"] == reason
     assert refused.value.details["option"] == "confidence_level"
-    with pytest.raises(InvalidParameterError):
-        fit_fisher_tippett_minima(np.array(_STATION_223207), confidence_level=value)
     assert confidence_levels((0.5,)) == (0.5,)
 
 
@@ -286,7 +282,7 @@ def test_a_bound_of_a_discharge_below_zero_is_left_out_with_its_periods():
     # the GEV of the Polana maxima by maximum likelihood has a heavy upper tail
     # (c = -0.41): its symmetric delta interval reaches below 0 at long T
     with pytest.warns(IntervalNotComputed) as caught:
-        result = FloodFrequencyAnalysis(POLANA, confidence_level=LEVELS).fit_gev(
+        result = FrequencyAnalysis(POLANA, confidence_level=LEVELS).fit_gev(
             fit_method="mle"
         )
     [notice] = [w.message for w in caught if isinstance(w.message, IntervalNotComputed)]
@@ -297,9 +293,9 @@ def test_a_bound_of_a_discharge_below_zero_is_left_out_with_its_periods():
     assert lower is not None
     assert np.isnan(lower[-3:]).all() and np.isfinite(lower[:-3]).all()
     assert np.isfinite(result.intervals[0].ci_upper).all()
-    stage = FloodFrequencyAnalysis(
-        POLANA, confidence_level=LEVELS, discharge=False
-    ).fit_gev(fit_method="mle")
+    stage = FrequencyAnalysis(POLANA, confidence_level=LEVELS, discharge=False).fit_gev(
+        fit_method="mle"
+    )
     kept = stage.intervals[0].ci_lower
     assert kept is not None and (kept[-3:] < 0.0).all()
 
@@ -309,28 +305,34 @@ def test_a_gev_whose_likelihood_is_not_regular_has_no_delta_interval():
     shape = fit_maximum_likelihood(plotted, "gev").shape
     assert 0.5 <= shape < 1.0
     with pytest.warns(IntervalNotComputed) as caught:
-        result = FloodFrequencyAnalysis(plotted).fit_gev(fit_method="mle")
+        result = FrequencyAnalysis(plotted).fit_gev(fit_method="mle")
     [notice] = [w.message for w in caught if isinstance(w.message, IntervalNotComputed)]
     assert notice.details["reason"] == "nonregular_fit"
     assert notice.details["fit_method"] == "mle"
     assert result.intervals[0].ci_method is None
 
 
-def test_the_low_flow_interval_is_the_delta_of_the_negated_minima():
-    minima = np.array(_STATION_223207)
+def _minima_fit() -> tuple[float, float, float]:
+    """The GEV of the negated minima of station 223207 by maximum likelihood, its
+    location negated: the minima's (shape, loc, scale), as Hydrolog's
+    fisher_tippett_minima gives them to the interval of extremes minima."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        result = fit_fisher_tippett_minima(
-            minima, PERIODS, discharge=False, confidence_level=LEVELS
-        )
-    shape, loc, scale = (result.parameters[k] for k in ("shape", "loc", "scale"))
-    negated = quantile_interval_delta(
-        -minima, "gev", shape, -loc, scale, PERIODS, LEVELS, "stage", "maxima"
+        shape, loc, scale = fit_maximum_likelihood(-STATION_223207, "gev")
+    return shape, -loc, scale
+
+
+def test_the_interval_of_minima_is_the_delta_of_the_negated_minima():
+    shape, loc, scale = _minima_fit()
+    found = quantile_interval_delta(
+        STATION_223207, "gev", shape, loc, scale, PERIODS, LEVELS, "stage", "minima"
     )
-    for row, entry in enumerate(result.intervals):
-        assert entry.ci_method == "delta"
+    negated = quantile_interval_delta(
+        -STATION_223207, "gev", shape, -loc, scale, PERIODS, LEVELS, "stage", "maxima"
+    )
+    for row in range(len(LEVELS)):
         assert_within(
-            entry.ci_lower,
+            found.lower[row],
             -negated.upper[row],
             rel=1e-15,
             abs=1e-12,
@@ -338,7 +340,7 @@ def test_the_low_flow_interval_is_the_delta_of_the_negated_minima():
             "negated and swapped",
         )
         assert_within(
-            entry.ci_upper,
+            found.upper[row],
             -negated.lower[row],
             rel=1e-15,
             abs=1e-12,
@@ -347,16 +349,24 @@ def test_the_low_flow_interval_is_the_delta_of_the_negated_minima():
         )
 
 
-def test_a_low_flow_bound_below_zero_is_left_out():
+def test_a_bound_of_a_minimum_discharge_below_zero_is_left_out():
+    shape, loc, scale = _minima_fit()
     with pytest.warns(IntervalNotComputed) as caught:
-        result = fit_fisher_tippett_minima(
-            np.array(_STATION_223207), PERIODS, confidence_level=LEVELS
+        found = quantile_interval_delta(
+            STATION_223207,
+            "gev",
+            shape,
+            loc,
+            scale,
+            PERIODS,
+            LEVELS,
+            "discharge",
+            "minima",
         )
     notices = [w.message for w in caught if isinstance(w.message, IntervalNotComputed)]
     assert [n.details["reason"] for n in notices] == ["below_physical_range"]
     assert notices[0].details["distribution"] == "fisher_tippett"
-    lower = result.intervals[0].ci_lower
-    assert lower is not None and np.isnan(lower[4:]).all()
+    assert np.isnan(found.lower[0, 4:]).all()
 
 
 def test_the_weibull_interval_is_eq_3_57_of_the_quantile_above_its_bound():
@@ -385,7 +395,7 @@ def test_the_weibull_interval_is_eq_3_57_of_the_quantile_above_its_bound():
 def test_the_json_of_a_fit_carries_its_intervals_with_null_bounds():
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        result = FloodFrequencyAnalysis(POLANA, confidence_level=LEVELS).fit_gev(
+        result = FrequencyAnalysis(POLANA, confidence_level=LEVELS).fit_gev(
             fit_method="mle"
         )
     entries = result.to_dict()["intervals"]

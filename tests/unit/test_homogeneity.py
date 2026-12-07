@@ -1,12 +1,12 @@
-"""Tests for the homogeneity tests of a split series (ADR-0022)."""
+"""Tests for the homogeneity tests of a split series (Hydrolog's ADR-0022)."""
 
 import math
 
 import numpy as np
 import pytest
+from szkarpawa.exceptions import CalculationError, InvalidParameterError
 
-from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.statistics import homogeneity_tests
+from statystyk.homogeneity import homogeneity_tests
 
 
 def _spread(n):

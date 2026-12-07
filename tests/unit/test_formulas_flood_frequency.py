@@ -5,7 +5,7 @@ cases are those of ``tests/fixtures/formulas/flood-frequency-cases.json`` (CMP-6
 the limits hold the exact rational oracles (CMP-6.2); NumPy and SciPy are compared in
 the tests (CMP-6.3), R's lmom and lmomco through the frozen oracle
 ``tests/oracles/frequency_lmom_r.csv`` (CMP-6.4). The functions are given to the
-assertions through :func:`as_standard` (ADR-0050, point 3).
+assertions through :func:`~szkarpawa.testing.formulas.as_standard`.
 """
 
 import csv
@@ -29,11 +29,9 @@ from scipy.stats import (
     weibull_min,
 )
 from scipy.stats.mstats import plotting_positions
-
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa._formula_versions import recording
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Case,
     FormulaSpec,
     ReferenceCase,
@@ -49,14 +47,16 @@ from hydrolog.nogat_formulas import (
     strategies,
     type_cases,
 )
-from hydrolog.statistics import frequency
-from hydrolog.statistics._types import (
+from szkarpawa.testing.formulas import ERRORS, as_standard
+
+from statystyk import frequency
+from statystyk._types import (
     NON_EXCEEDANCE_POSITIONS,
     PLOTTING_POSITIONS,
     compute_non_exceedance_positions,
     compute_plotting_positions,
 )
-from hydrolog.statistics.frequency import (
+from statystyk.frequency import (
     AKAIKE,
     ANDERSON_DARLING,
     FIT_L_MOMENTS,
@@ -82,8 +82,6 @@ from hydrolog.statistics.frequency import (
     sample_moments,
     weibull_quantiles,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 

@@ -3,8 +3,8 @@
 ``annual_extremes`` takes the annual maximum or minimum of the *complete* hydrological
 years of a daily series (KZGW, 2017; WMO No. 1029, 2009). Regression: the extremes of
 every year present in the dates were used, including the stub years at both ends of a
-calendar-year series (see ``tests/unit/test_low_flows.py`` and
-``tests/unit/test_operations_analysis.py`` for the effect on the analyses).
+calendar-year series (see ``tests/unit/test_operations_analysis.py`` for the effect
+on the analyses).
 """
 
 from __future__ import annotations
@@ -12,13 +12,13 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from hydrolog._warnings import IncompleteYears
-from hydrolog.statistics._hydrological_year import (
+from statystyk._hydrological_year import (
     annual_extremes,
     days_in_hydrological_year,
     describe_incomplete_years,
     incomplete_years_details,
 )
+from statystyk._warnings import IncompleteYears
 
 
 def _days(first: str, last: str) -> np.ndarray:

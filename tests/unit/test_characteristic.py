@@ -1,4 +1,4 @@
-"""Tests for hydrological year utilities and characteristic values."""
+"""Tests for the hydrological year and the daily and monthly statistics."""
 
 import numpy as np
 import pytest
@@ -9,7 +9,7 @@ class TestHydrologicalYear:
 
     def test_hydrological_year_november_december_next_year(self):
         """Nov-Dec dates belong to the next calendar year's hydro year."""
-        from hydrolog.statistics._hydrological_year import hydrological_year
+        from statystyk._hydrological_year import hydrological_year
 
         dates = np.array(
             ["2020-11-01", "2020-12-15", "2021-01-10", "2021-10-31"],
@@ -20,7 +20,7 @@ class TestHydrologicalYear:
 
     def test_hydrological_year_boundary_october_vs_november(self):
         """Oct 31 is last day of current year; Nov 1 is first day of next."""
-        from hydrolog.statistics._hydrological_year import hydrological_year
+        from statystyk._hydrological_year import hydrological_year
 
         dates = np.array(
             ["2020-10-31", "2020-11-01"],
@@ -31,7 +31,7 @@ class TestHydrologicalYear:
 
     def test_hydrological_day_of_year_nov1_is_day1(self):
         """November 1 is day 1 of the hydrological year."""
-        from hydrolog.statistics._hydrological_year import hydrological_day_of_year
+        from statystyk._hydrological_year import hydrological_day_of_year
 
         dates = np.array(["2020-11-01"], dtype="datetime64[D]")
         result = hydrological_day_of_year(dates)
@@ -39,101 +39,18 @@ class TestHydrologicalYear:
 
     def test_hydrological_day_of_year_oct31_is_last(self):
         """October 31 is day 366 (leap) or 365 (non-leap)."""
-        from hydrolog.statistics._hydrological_year import hydrological_day_of_year
+        from statystyk._hydrological_year import hydrological_day_of_year
 
         dates = np.array(["2021-10-31"], dtype="datetime64[D]")
         result = hydrological_day_of_year(dates)
         assert result[0] in (365, 366)
 
 
-class TestCharacteristicValues:
-    """Tests for characteristic flow values (Polish system)."""
-
-    @pytest.fixture
-    def known_daily_data(self):
-        """3 hydrological years of daily data with known characteristics."""
-        rng = np.random.default_rng(42)
-        dates_list = []
-        values_list = []
-        for year_offset, (mx, mn, _avg) in enumerate(
-            [
-                (100.0, 10.0, 50.0),
-                (80.0, 5.0, 40.0),
-                (120.0, 15.0, 60.0),
-            ]
-        ):
-            start = np.datetime64(f"{2020 + year_offset}-11-01")
-            days = np.arange(365, dtype="timedelta64[D]")
-            year_dates = start + days
-            year_values = rng.uniform(mn + 1, mx - 1, size=365)
-            year_values[0] = mx
-            year_values[1] = mn
-            dates_list.append(year_dates)
-            values_list.append(year_values)
-        return np.concatenate(dates_list), np.concatenate(values_list)
-
-    def test_characteristic_values_wwq(self, known_daily_data):
-        from hydrolog.statistics.characteristic import calculate_characteristic_values
-
-        dates, values = known_daily_data
-        result = calculate_characteristic_values(values, dates)
-        assert result.wwx == 120.0
-
-    def test_characteristic_values_nnq(self, known_daily_data):
-        from hydrolog.statistics.characteristic import calculate_characteristic_values
-
-        dates, values = known_daily_data
-        result = calculate_characteristic_values(values, dates)
-        assert result.nnx == 5.0
-
-    def test_characteristic_values_swq_is_mean_of_annual_maxima(self, known_daily_data):
-        from hydrolog.statistics.characteristic import calculate_characteristic_values
-
-        dates, values = known_daily_data
-        result = calculate_characteristic_values(values, dates)
-        expected_swq = np.mean([100.0, 80.0, 120.0])
-        assert abs(result.swx - expected_swq) < 0.01
-
-    def test_characteristic_values_zwq_is_median_of_annual_maxima(
-        self, known_daily_data
-    ):
-        from hydrolog.statistics.characteristic import calculate_characteristic_values
-
-        dates, values = known_daily_data
-        result = calculate_characteristic_values(values, dates)
-        expected_zwq = np.median([100.0, 80.0, 120.0])
-        assert abs(result.zwx - expected_zwq) < 0.01
-
-    def test_characteristic_values_period_years(self, known_daily_data):
-        from hydrolog.statistics.characteristic import calculate_characteristic_values
-
-        dates, values = known_daily_data
-        result = calculate_characteristic_values(values, dates)
-        assert result.period_years == 3
-
-    def test_empty_input_raises(self):
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.characteristic import calculate_characteristic_values
-
-        with pytest.raises(InvalidParameterError):
-            calculate_characteristic_values(np.array([]), np.array([]))
-
-    def test_mismatched_lengths_raises(self):
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.characteristic import calculate_characteristic_values
-
-        with pytest.raises(InvalidParameterError):
-            calculate_characteristic_values(
-                np.array([1.0, 2.0]),
-                np.array(["2021-01-01"], dtype="datetime64[D]"),
-            )
-
-
 class TestDailyStatistics:
     """Tests for calculate_daily_statistics."""
 
     def test_daily_statistics_shape(self):
-        from hydrolog.statistics.characteristic import calculate_daily_statistics
+        from statystyk.aggregates import calculate_daily_statistics
 
         rng = np.random.default_rng(42)
         dates = np.arange(
@@ -153,7 +70,7 @@ class TestMonthlyStatistics:
     """Tests for monthly statistics with t-Student CI."""
 
     def test_ci_uses_t_student_not_z(self):
-        from hydrolog.statistics.characteristic import calculate_monthly_statistics
+        from statystyk.aggregates import calculate_monthly_statistics
 
         rng = np.random.default_rng(42)
         dates = np.arange(
@@ -168,7 +85,7 @@ class TestMonthlyStatistics:
         assert np.all(widths > 0)
 
     def test_cv_and_skewness_computed(self):
-        from hydrolog.statistics.characteristic import calculate_monthly_statistics
+        from statystyk.aggregates import calculate_monthly_statistics
 
         rng = np.random.default_rng(42)
         dates = np.arange(
@@ -183,8 +100,9 @@ class TestMonthlyStatistics:
         assert np.all(result.cv_values > 0)
 
     def test_invalid_confidence_level_raises(self):
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.characteristic import calculate_monthly_statistics
+        from szkarpawa.exceptions import InvalidParameterError
+
+        from statystyk.aggregates import calculate_monthly_statistics
 
         dates = np.arange(
             np.datetime64("2019-11-01"),
@@ -197,8 +115,9 @@ class TestMonthlyStatistics:
 
     def test_a_month_without_data_is_an_invalid_parameter_error(self):
         """Was ``ValueError: zero-size array to reduction operation``."""
-        from hydrolog.exceptions import InvalidParameterError
-        from hydrolog.statistics.characteristic import calculate_monthly_statistics
+        from szkarpawa.exceptions import InvalidParameterError
+
+        from statystyk.aggregates import calculate_monthly_statistics
 
         dates = np.arange(
             np.datetime64("2020-01-01"),
@@ -217,7 +136,7 @@ class TestMonthlyStatistics:
         """Deviation, CV, skewness and CI are NaN, not a NumPy warning."""
         import warnings
 
-        from hydrolog.statistics.characteristic import calculate_monthly_statistics
+        from statystyk.aggregates import calculate_monthly_statistics
 
         dates = np.array(
             [np.datetime64(f"2020-{month:02d}-15") for month in range(1, 13)]
@@ -245,7 +164,7 @@ class TestMonthlyStatistics:
     def test_a_single_value_month_does_not_disturb_the_other_months(self):
         """Two values 100 and 102: mean 101, s = sqrt(2), so the half-width of the
         interval is t(0.975, 1 d.o.f.) * s / sqrt(2) = 12.7062 exactly."""
-        from hydrolog.statistics.characteristic import calculate_monthly_statistics
+        from statystyk.aggregates import calculate_monthly_statistics
 
         dates = np.array(
             [np.datetime64(f"2020-{month:02d}-15") for month in range(1, 13)]
@@ -267,7 +186,7 @@ class TestMonthlyStatistics:
         half-width is t(0.975, 4) * sqrt(10) / sqrt(5) = 2.776445 * sqrt(2). The daily
         values taken as independent gave t * s / sqrt(~150), about 12 times narrower.
         """
-        from hydrolog.statistics.characteristic import calculate_monthly_statistics
+        from statystyk.aggregates import calculate_monthly_statistics
 
         dates = np.arange(
             np.datetime64("2015-01-01"),
@@ -284,7 +203,7 @@ class TestMonthlyStatistics:
         assert result.mean_values[0] == pytest.approx(14.0)
 
     def test_a_month_of_one_year_has_no_interval(self):
-        from hydrolog.statistics.characteristic import calculate_monthly_statistics
+        from statystyk.aggregates import calculate_monthly_statistics
 
         dates = np.arange(
             np.datetime64("2020-01-01"),
@@ -306,7 +225,7 @@ class TestMonthlyStatistics:
     def test_a_dry_month_has_no_coefficient_of_variation(self):
         """The coefficient of variation of a mean of zero, 0 / 0, was reported as 0;
         it is undefined (spec coefficient_of_variation), and the spread is 0."""
-        from hydrolog.statistics.characteristic import calculate_monthly_statistics
+        from statystyk.aggregates import calculate_monthly_statistics
 
         dates = self._two_years()
         months = dates.astype("datetime64[M]").astype(int) % 12 + 1
@@ -324,7 +243,7 @@ class TestMonthlyStatistics:
         """The lower limit was raised to 0 for flows or stages, above the mean -15 cm
         of a March of stages below the gauge's zero; the coefficient of variation of
         values below zero was a number that depends on the gauge's datum."""
-        from hydrolog.statistics.characteristic import calculate_monthly_statistics
+        from statystyk.aggregates import calculate_monthly_statistics
 
         dates = self._two_years()
         months = dates.astype("datetime64[M]").astype(int) % 12 + 1
@@ -347,7 +266,7 @@ class TestMonthlyStatistics:
     def test_the_largest_level_below_one_gives_a_finite_interval(self):
         """The quantile of 1 - alpha/2 rounded to that of 1, infinite, at the largest
         float below 1; the tail alpha/2 itself is exact."""
-        from hydrolog.statistics.characteristic import calculate_monthly_statistics
+        from statystyk.aggregates import calculate_monthly_statistics
 
         dates = self._two_years()
         years = dates.astype("datetime64[Y]").astype(int) + 1970
