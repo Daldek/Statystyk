@@ -4,7 +4,12 @@ All notable changes to Statystyk. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-07
+
+The direction rose, the mean vector and the joint frequency table for Meteorolog
+(step M1) and Oceanolog (step X1) of Nogat's plan `2026-12-06-computation-tools`;
+new public API, so a minor (REL-1.1). Still on Szkarpawa `v0.3.0`. A tool pins
+`statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.0` (Nogat REL-5.1).
 
 ### Added
 

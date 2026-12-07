@@ -53,17 +53,17 @@ them.
 
 ## Install
 
-Python 3.12 or newer. The current release is `v0.1.0` (2026-12-07). Statystyk is not
+Python 3.12 or newer. The current release is `v0.2.0` (2026-12-07). Statystyk is not
 on PyPI; it depends on Szkarpawa by its tag
 (`szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.3.0`, Nogat REL-5.1).
 
 ```sh
-uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.1.0"                    # CLI: statystyk
-uv add "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.1.0"                  # Python library
-uv tool install "statystyk[all] @ git+https://github.com/Daldek/Statystyk.git@v0.1.0"    # CLI with MCP and REST
+uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.2.0"                    # CLI: statystyk
+uv add "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.2.0"                  # Python library
+uv tool install "statystyk[all] @ git+https://github.com/Daldek/Statystyk.git@v0.2.0"    # CLI with MCP and REST
 ```
 
-With pip: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.1.0"`.
+With pip: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.2.0"`.
 Without extras the library, the CLI and every command run on NumPy, SciPy and
 Szkarpawa.
 
@@ -212,7 +212,7 @@ by its `operation_id`, with its input schema and the envelope as output. Replace
 Claude Code:
 
 ```sh
-claude mcp add statystyk -- uvx --from "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.1.0" statystyk mcp --allow-dir /path/to/data
+claude mcp add statystyk -- uvx --from "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.2.0" statystyk mcp --allow-dir /path/to/data
 ```
 
 Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` and
@@ -224,7 +224,7 @@ Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` a
     "statystyk": {
       "command": "uvx",
       "args": [
-        "--from", "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.1.0",
+        "--from", "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.2.0",
         "statystyk", "mcp", "--allow-dir", "/path/to/data"
       ]
     }
@@ -332,7 +332,7 @@ ruff format and check, mypy, the tests with coverage and the commit checks. See 
 
 ## Status, licence, author
 
-Alpha: release `0.1.0` (tag `v0.1.0`). Semantic versioning applies: in
+Alpha: release `0.2.0` (tag `v0.2.0`). Semantic versioning applies: in
 0.y a minor release may break the public interface, from 1.0.0 only a major one.
 Licence: MIT. Author: Piotr de Bever ([Daldek](https://github.com/Daldek)). Statystyk
 is part of the [Nogat](https://github.com/Daldek/Nogat) ecosystem and follows its
