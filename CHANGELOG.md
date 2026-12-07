@@ -4,6 +4,35 @@ All notable changes to Statystyk. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.2.0] - 2026-12-07
+
+The direction rose, the mean vector and the joint frequency table for Meteorolog
+(step M1) and Oceanolog (step X1) of Nogat's plan `2026-12-06-computation-tools`;
+new public API, so a minor (REL-1.1). Still on Szkarpawa `v0.3.0`. A tool pins
+`statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.0` (Nogat REL-5.1).
+
+### Added
+
+- The direction rose, the mean vector and the joint frequency table, the statistics
+  Meteorolog (the wind) and Oceanolog (currents, waves) share
+  ([ADR-002](docs/decisions/002-direction-rose-mean-vector-joint-frequency.md)):
+  - `series rose`: pairs of direction and magnitude by equal direction sector (sector
+    0 centred on north, closed on its anticlockwise edge; 4 to 360 sectors, 16 by
+    default) and magnitude class `[b_k, b_k+1)` (`bounds`, the last class open), calms
+    below `calm` counted apart whatever their direction, shares of all pairs, the
+    prevailing sector; `convention` `from` or `to` names the result;
+  - `series mean-vector`: the mean east and north components, the resultant
+    direction and magnitude, the mean magnitude and the steadiness (persistence);
+    unit vectors without magnitudes;
+  - `series joint-frequency`: the joint table of two magnitudes by class (the scatter
+    table of wave height and period) with its margins;
+  - each with `computation_version` 1, a result schema `statystyk-series-<verb>/1` and
+    its reference corpus (22 cases).
+- The Python modules `statystyk.directions` (`rose`, `mean_vector`, `sector_indices`,
+  the Tier A formula `resultant_vector`) and `statystyk.joint` (`joint_frequency`,
+  `class_indices`, `check_bounds`), and `statystyk.catalog.inputs.load_columns`, which
+  reads several numeric columns inline or from one file.
+
 ## [0.1.0] - 2026-12-07
 
 The first release of Statystyk: the general statistics of a series cut from Hydrolog

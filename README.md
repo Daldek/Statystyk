@@ -3,7 +3,8 @@
 Statystyk computes the general statistics of a series: the frequency of annual maxima
 with quantile intervals, a monotonic trend (Mann-Kendall with Sen's slope),
 homogeneity tests, harmonics of the annual cycle, the seasonality of annual extremes,
-events above or below a threshold, duration curves, and daily and monthly statistics.
+events above or below a threshold, duration curves, daily and monthly statistics, and
+the direction rose, mean vector and joint frequency table of wind, currents or waves.
 Python library, CLI (`statystyk`), MCP server (`statystyk mcp`) and REST server
 (`statystyk server`), all generated from one command catalog by the framework
 [Szkarpawa](https://github.com/Daldek/Szkarpawa); it runs offline.
@@ -27,7 +28,11 @@ was cut from it with their git history, under neutral names
   below a threshold (`series threshold-events`), duration curves with their classes
   (`series duration-curve`);
 - statistics per day of the year and per month, the latter with the interval of the
-  mean (`aggregate daily`, `aggregate monthly`).
+  mean (`aggregate daily`, `aggregate monthly`);
+- the rose of directions with magnitudes by sector and class with calms apart (`series
+  rose`), their mean vector and steadiness (`series mean-vector`), and the joint table
+  of two magnitudes such as wave height and period (`series joint-frequency`); the
+  directions given where the wind or waves come from, or where a current goes to.
 
 A dated series is read by hydrological years (1 November to 31 October, named after
 the year they end in). `series frequency`, `series homogeneity` and `series
@@ -48,17 +53,17 @@ them.
 
 ## Install
 
-Python 3.12 or newer. The current release is `v0.1.0` (2026-12-07). Statystyk is not
+Python 3.12 or newer. The current release is `v0.2.0` (2026-12-07). Statystyk is not
 on PyPI; it depends on Szkarpawa by its tag
 (`szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.3.0`, Nogat REL-5.1).
 
 ```sh
-uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.1.0"                    # CLI: statystyk
-uv add "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.1.0"                  # Python library
-uv tool install "statystyk[all] @ git+https://github.com/Daldek/Statystyk.git@v0.1.0"    # CLI with MCP and REST
+uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.2.0"                    # CLI: statystyk
+uv add "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.2.0"                  # Python library
+uv tool install "statystyk[all] @ git+https://github.com/Daldek/Statystyk.git@v0.2.0"    # CLI with MCP and REST
 ```
 
-With pip: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.1.0"`.
+With pip: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.2.0"`.
 Without extras the library, the CLI and every command run on NumPy, SciPy and
 Szkarpawa.
 
@@ -144,7 +149,7 @@ each command is in `statystyk.operations`; the classes and functions behind them
 
 ## Capabilities
 
-Nine analyses in two groups, all offline. The MCP tool is the `operation_id`; every
+Twelve analyses in two groups, all offline. The MCP tool is the `operation_id`; every
 command is also `statystyk.run_command("<command>", **options)` and
 `POST /api/v1/<group>/<verb>`.
 
@@ -157,6 +162,9 @@ command is also `statystyk.run_command("<command>", **options)` and
 | Mean date and concentration of annual maxima or minima | `series seasonality` | `statystyk_series_seasonality` | `stats seasonality` |
 | Events and days above or below a threshold | `series threshold-events` | `statystyk_series_threshold_events` | `stats threshold-events` |
 | Duration curve with class counts and the modal class | `series duration-curve` | `statystyk_series_duration_curve` | `stats duration-curve` |
+| Rose of directions by sector and magnitude class, calms apart | `series rose` | `statystyk_series_rose` | – |
+| Mean vector of directions with magnitudes and its steadiness | `series mean-vector` | `statystyk_series_mean_vector` | – |
+| Joint frequency table of two magnitudes (e.g. Hm0 and Tp) | `series joint-frequency` | `statystyk_series_joint_frequency` | – |
 | Statistics per day of the hydrological year | `aggregate daily` | `statystyk_aggregate_daily` | `stats daily` |
 | Monthly statistics with the interval of the mean | `aggregate monthly` | `statystyk_aggregate_monthly` | `stats monthly` |
 | Effective settings and their sources | `config show` | `statystyk_config_show` | `config show` |
@@ -204,7 +212,7 @@ by its `operation_id`, with its input schema and the envelope as output. Replace
 Claude Code:
 
 ```sh
-claude mcp add statystyk -- uvx --from "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.1.0" statystyk mcp --allow-dir /path/to/data
+claude mcp add statystyk -- uvx --from "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.2.0" statystyk mcp --allow-dir /path/to/data
 ```
 
 Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` and
@@ -216,7 +224,7 @@ Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` a
     "statystyk": {
       "command": "uvx",
       "args": [
-        "--from", "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.1.0",
+        "--from", "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.2.0",
         "statystyk", "mcp", "--allow-dir", "/path/to/data"
       ]
     }
@@ -324,7 +332,7 @@ ruff format and check, mypy, the tests with coverage and the commit checks. See 
 
 ## Status, licence, author
 
-Alpha: release `0.1.0` (tag `v0.1.0`). Semantic versioning applies: in
+Alpha: release `0.2.0` (tag `v0.2.0`). Semantic versioning applies: in
 0.y a minor release may break the public interface, from 1.0.0 only a major one.
 Licence: MIT. Author: Piotr de Bever ([Daldek](https://github.com/Daldek)). Statystyk
 is part of the [Nogat](https://github.com/Daldek/Nogat) ecosystem and follows its

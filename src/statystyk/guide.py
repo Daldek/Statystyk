@@ -18,6 +18,7 @@ __all__ = ["GUIDE"]
 
 _SERIES: Final = "/data/statystyk/q_daily.csv"
 _HALF_YEARS: Final = "/data/statystyk/q_half_years.csv"
+_WIND: Final = "/data/statystyk/wind_hourly.csv"
 _MAXIMA: Final = [312.0, 287.5, 401.2, 355.9, 298.4, 420.7, 389.1, 450.3, 433.8, 470.2]
 _EXAMPLE: Final[tuple[str, Mapping[str, object]]] = (
     "series trend",
@@ -136,6 +137,35 @@ GUIDE: Final = Guide(
                     "(`trend_detected`, `sen_slope`).",
                     "series trend",
                     {"values": _MAXIMA},
+                ),
+            ),
+        ),
+        Flow(
+            "A wind rose and the mean wind of one month",
+            "An hourly series of wind direction (where it blows from) and speed; the "
+            "caller cuts the period (a month, a season) and calls once per period.",
+            (
+                Step(
+                    "the shares of the hours by sector and speed class, calms below "
+                    "0.5 m/s apart (`shares`, `calm_share`, `prevailing_direction`).",
+                    "series rose",
+                    {
+                        "input_file": _WIND,
+                        "direction_column": "wind_direction",
+                        "magnitude_column": "wind_speed",
+                        "bounds": [0.5, 2.0, 4.0, 6.0, 8.0, 10.0],
+                        "calm": 0.5,
+                    },
+                ),
+                Step(
+                    "the resultant wind and its steadiness (`resultant_direction`, "
+                    "`steadiness`, in the `convention` of the directions).",
+                    "series mean-vector",
+                    {
+                        "input_file": _WIND,
+                        "direction_column": "wind_direction",
+                        "magnitude_column": "wind_speed",
+                    },
                 ),
             ),
         ),

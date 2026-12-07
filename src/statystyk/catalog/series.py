@@ -41,6 +41,14 @@ _STATION_HALF_YEARS = f"{_FIXTURES}/station_half_years.csv"
 # A synthetic station of 15 complete hydrological years (2009-2023): its daily
 # discharge, for the interval of the median annual duration curve (it needs years).
 _DAILY_FLOWS_15Y = f"{_FIXTURES}/daily_flows_15y.csv"
+# Hourly series of one invented station of November 2026: the wind (direction from
+# which it blows, speed; calms without a direction and with 0, a missing speed and a
+# missing direction) and the waves (Hm0, Tp and the mean direction they come from).
+_WIND_HOURLY = f"{_FIXTURES}/wind_hourly.csv"
+_WAVES_HOURLY = f"{_FIXTURES}/waves_hourly.csv"
+# A current at a mooring: the direction it flows to [degrees] and its speed [m/s].
+_CURRENT_DIRECTIONS = [10.0, 45.0, 80.0, 190.0, 200.0, 215.0, 30.0, 20.0]
+_CURRENT_SPEEDS = [0.12, 0.35, 0.08, 0.22, 0.41, 0.18, 0.05, 0.27]
 
 # Errors of the commands that read a dated daily series.
 _STATION_ERRORS = (
@@ -150,6 +158,92 @@ _ANNUAL_DATE_COLUMN = replace(
         "Name of the column with ISO dates in `input_file` (e.g. `date`); give it for "
         "a daily series, omit it for annual maxima."
     ),
+)
+
+# The pairs of a direction with its magnitude: inline lists or two columns of a file.
+_DIRECTION_OPTIONS: tuple[Option, ...] = (
+    Option(
+        name="directions",
+        type="number_list",
+        unit="degree",
+        description_pl=(
+            "Kierunki w stopniach od północy zgodnie z ruchem wskazówek zegara, od 0 "
+            "do 360 (360 to północ). Szereg z brakami (pusta komórka) i długie szeregi "
+            "podawaj w pliku (`input_file`)."
+        ),
+        description=(
+            "Directions in degrees clockwise from north, 0 to 360 (360 is north). "
+            "Give a series with missing values (an empty cell) or a long one in a file "
+            "(`input_file`)."
+        ),
+    ),
+    Option(
+        name="magnitudes",
+        type="number_list",
+        description_pl=(
+            "Wielkość dla każdego kierunku, co najmniej 0: prędkość wiatru lub prądu, "
+            "wysokość fali; tyle samo co `directions`."
+        ),
+        description=(
+            "The magnitude of each direction, at least 0: the speed of the wind or a "
+            "current, a wave height; as many as `directions`."
+        ),
+    ),
+    replace(
+        INPUT_FILE,
+        description_pl=(
+            "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z kierunkiem "
+            "i wielkością w wierszach, np. eksport godzinowego wiatru albo boi z "
+            "Obserwatora. Kolumny wskazują `direction_column` i `magnitude_column`."
+        ),
+        description=(
+            "CSV file (comma or semicolon, header row) or JSON file with a direction "
+            "and a magnitude per row, e.g. Obserwator's export of hourly wind or of a "
+            "buoy. The columns are named by `direction_column` and `magnitude_column`."
+        ),
+    ),
+    Option(
+        name="direction_column",
+        type="string",
+        description_pl=(
+            "Nazwa kolumny z kierunkami w `input_file` (bez jednostki w nawiasie "
+            "kwadratowym wystarczy)."
+        ),
+        description=(
+            "Name of the column with the directions in `input_file` (the name without "
+            "the unit in square brackets is enough)."
+        ),
+    ),
+    Option(
+        name="magnitude_column",
+        type="string",
+        description_pl="Nazwa kolumny z wielkościami w `input_file`.",
+        description="Name of the column with the magnitudes in `input_file`.",
+    ),
+)
+
+_CONVENTION = Option(
+    name="convention",
+    type="choice",
+    description_pl=(
+        "Co mówią kierunki: skąd wielkość przychodzi (`from`: wiatr, fale) albo dokąd "
+        "zmierza (`to`: prądy morskie). Nazywa wynik, niczego nie przelicza."
+    ),
+    description=(
+        "What the directions give: where the quantity comes from (`from`: wind, "
+        "waves) or goes to (`to`: sea currents). It names the result and converts "
+        "nothing."
+    ),
+    choices=("from", "to"),
+    meanings={
+        "from": "The direction the quantity comes from (meteorological convention).",
+        "to": "The direction the quantity goes to (oceanographic convention).",
+    },
+    meanings_pl={
+        "from": "Kierunek, z którego wielkość przychodzi (konwencja meteorologiczna).",
+        "to": "Kierunek, w którym wielkość zmierza (konwencja oceanograficzna).",
+    },
+    default="from",
 )
 
 COMMANDS: tuple[Command, ...] = (
@@ -1247,6 +1341,340 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
                 "bin_method": "log",
                 "confidence_level": [0.95, 0.68],
+            },
+        ),
+    ),
+    Command(
+        name="series rose",
+        operation_id="statystyk_series_rose",
+        summary_pl="Policz różę kierunków: pary kierunku i wielkości w sektorach",
+        summary="Count a direction rose: pairs of direction and magnitude by sector",
+        description_pl=(
+            "Udziały par (wiatr, prąd, fale) w równych sektorach kierunku (sektor 0 na "
+            "północy) i klasach wielkości [b_k, b_k+1), ostatnia otwarta. Wielkość "
+            "poniżej `calm` to cisza, liczona osobno bez względu na kierunek. Udziały "
+            "są ułamkami wszystkich par z ciszami. Okres wybiera wywołujący."
+        ),
+        description=(
+            "Shares of pairs (wind, current, waves) in equal direction sectors (sector "
+            "0 on north) and magnitude classes [b_k, b_k+1), the last open. A "
+            "magnitude below `calm` is a calm, counted apart whatever its direction. "
+            "Shares are fractions of all pairs, calms included. The caller picks the "
+            "period."
+        ),
+        result_schema="statystyk-series-rose/1",
+        cardinality="bounded",
+        rules=(
+            "Give `bounds` from the calm threshold (or 0) up.",
+            "`convention`: `from` for wind and waves, `to` for currents.",
+            "Check `notices` for pairs left out.",
+        ),
+        rules_pl=(
+            "Podaj `bounds` od progu ciszy (albo 0) w górę.",
+            "`convention`: `from` dla wiatru i fal, `to` dla prądów.",
+            "Sprawdź `notices`: pominięte pary.",
+        ),
+        errors=_STATION_ERRORS,
+        example_results=(
+            {
+                "sectors": 16,
+                "total": 94,
+                "missing": 2,
+                "calm_count": 3,
+                "prevailing_sector": 10,
+                "prevailing_direction": 225.0,
+                "class_counts": [2, 22, 19, 25, 18, 5],
+            },
+            {
+                "sectors": 8,
+                "total": 71,
+                "prevailing_direction": 270.0,
+                "sector_counts": [0, 0, 0, 0, 0, 20, 35, 16],
+            },
+            {
+                "convention": "to",
+                "prevailing_direction": 0.0,
+                "sector_shares": [0.25, 0.25, 0.125, 0.0, 0.25, 0.125, 0.0, 0.0],
+            },
+        ),
+        function="statystyk.operations.series_rose",
+        options=(
+            *_DIRECTION_OPTIONS,
+            Option(
+                name="bounds",
+                type="number_list",
+                required=True,
+                description_pl=(
+                    "Dolne granice klas wielkości, ściśle rosnące, co najmniej 0 (np. "
+                    "skala Beauforta w m/s albo co 0,5 m wysokości fali); klasa k to "
+                    "[b_k, b_k+1), ostatnia jest otwarta. Wielkość, która nie jest "
+                    "ciszą, musi sięgać pierwszej granicy."
+                ),
+                description=(
+                    "Lower bounds of the magnitude classes, strictly increasing, at "
+                    "least 0 (e.g. the Beaufort scale in m/s, or 0.5 m steps of wave "
+                    "height); class k is [b_k, b_k+1), the last one is open. A "
+                    "magnitude that is not a calm must reach the first bound."
+                ),
+            ),
+            Option(
+                name="sectors",
+                type="integer",
+                description_pl=(
+                    "Liczba równych sektorów kierunku, od 4 do 360, np. 8, 16 albo 36; "
+                    "sektor 0 jest wyśrodkowany na północy."
+                ),
+                description=(
+                    "Number of equal direction sectors, 4 to 360, e.g. 8, 16 or 36; "
+                    "sector 0 is centred on north."
+                ),
+                default=16,
+                minimum=4,
+                maximum=360,
+            ),
+            Option(
+                name="calm",
+                type="number",
+                description_pl=(
+                    "Próg ciszy: wielkość poniżej niego to cisza, liczona osobno bez "
+                    "względu na kierunek (np. 0,5 m/s dla wiatru); domyślnie brak "
+                    "ciszy."
+                ),
+                description=(
+                    "Calm threshold: a magnitude below it is a calm, counted apart "
+                    "whatever its direction (e.g. 0.5 m/s for the wind); by default "
+                    "there are no calms."
+                ),
+                minimum=0,
+            ),
+            _CONVENTION,
+            ATTRIBUTION,
+        ),
+        one_of=(
+            ("directions", "magnitudes"),
+            ("input_file", "direction_column", "magnitude_column"),
+        ),
+        examples=(
+            {
+                "input_file": _WIND_HOURLY,
+                "direction_column": "wind_direction",
+                "magnitude_column": "wind_speed",
+                "bounds": [0.5, 2.0, 4.0, 6.0, 8.0, 10.0],
+                "calm": 0.5,
+            },
+            {
+                "input_file": _WAVES_HOURLY,
+                "direction_column": "VMDR",
+                "magnitude_column": "VHM0",
+                "sectors": 8,
+                "bounds": [0.0, 0.5, 1.0, 1.5, 2.0],
+            },
+            {
+                "directions": _CURRENT_DIRECTIONS,
+                "magnitudes": _CURRENT_SPEEDS,
+                "sectors": 8,
+                "bounds": [0.0, 0.1, 0.2, 0.3],
+                "convention": "to",
+            },
+        ),
+    ),
+    Command(
+        name="series mean-vector",
+        operation_id="statystyk_series_mean_vector",
+        summary_pl="Oblicz wektor średni kierunków z wielkościami i jego stałość",
+        summary="Compute the mean vector of directions and its steadiness",
+        description_pl=(
+            "Średnie składowe wektorów, kierunek i długość wektora wypadkowego, "
+            "średnia wielkość i stałość (persystencja): 1, gdy wektory wskazują jeden "
+            "kierunek, 0, gdy się znoszą (EPA 2000). Bez `magnitudes` wektory są "
+            "jednostkowe. Kierunek wypadkowy jest w konwencji kierunków."
+        ),
+        description=(
+            "The vectors' mean components, the direction and length of the resultant, "
+            "the mean magnitude and the steadiness (persistence): 1 when the vectors "
+            "point one way, 0 when they cancel (EPA 2000). Without `magnitudes` they "
+            "are unit vectors. The resultant direction is in the directions' "
+            "convention."
+        ),
+        result_schema="statystyk-series-mean-vector/1",
+        rules=(
+            "Read `resultant_direction` with `steadiness`: near 0 it says little.",
+            "Check `notices` for pairs left out.",
+        ),
+        rules_pl=(
+            "Czytaj `resultant_direction` ze `steadiness`: blisko 0 mówi niewiele.",
+            "Sprawdź `notices`: pominięte pary.",
+        ),
+        errors=_STATION_ERRORS,
+        example_results=(
+            {
+                "resultant_direction": 243.580477,
+                "resultant_magnitude": 4.82972,
+                "mean_magnitude": 5.93587,
+                "steadiness": 0.813651,
+                "count": 92,
+                "missing": 4,
+            },
+            {
+                "unit_vectors": True,
+                "resultant_direction": 245.840031,
+                "steadiness": 0.799712,
+                "count": 93,
+            },
+            {
+                "convention": "to",
+                "resultant_direction": 111.718231,
+                "mean_magnitude": 0.21,
+                "steadiness": 0.117111,
+            },
+        ),
+        function="statystyk.operations.series_mean_vector",
+        options=(*_DIRECTION_OPTIONS, _CONVENTION, ATTRIBUTION),
+        one_of=(("directions",), ("input_file", "direction_column")),
+        examples=(
+            {
+                "input_file": _WIND_HOURLY,
+                "direction_column": "wind_direction",
+                "magnitude_column": "wind_speed",
+            },
+            {"input_file": _WIND_HOURLY, "direction_column": "wind_direction"},
+            {
+                "directions": _CURRENT_DIRECTIONS,
+                "magnitudes": _CURRENT_SPEEDS,
+                "convention": "to",
+            },
+        ),
+    ),
+    Command(
+        name="series joint-frequency",
+        operation_id="statystyk_series_joint_frequency",
+        summary_pl="Policz łączną tablicę częstości dwóch wielkości w klasach",
+        summary="Count the joint frequency table of two magnitudes by class",
+        description_pl=(
+            "Pary w klasach pierwszej (wiersze) i drugiej wielkości (kolumny), ich "
+            "udziały i sumy brzegowe: tablica rozrzutu, np. wysokości fali Hm0 i "
+            "okresu szczytowego Tp (WMO-No. 702, 9.3.3). Klasy [b_k, b_k+1), ostatnia "
+            "otwarta."
+        ),
+        description=(
+            "Pairs in the classes of the first (rows) and the second magnitude "
+            "(columns), their shares and the margins: the scatter table, e.g. of the "
+            "wave height Hm0 and the peak period Tp (WMO-No. 702, 9.3.3). Classes "
+            "[b_k, b_k+1), the last open."
+        ),
+        result_schema="statystyk-series-joint-frequency/1",
+        cardinality="bounded",
+        rules=(
+            "Start each list of bounds at 0 or at the smallest value.",
+            "Check `notices` for pairs left out.",
+        ),
+        rules_pl=(
+            "Zacznij każdą listę granic od 0 albo od najmniejszej wartości.",
+            "Sprawdź `notices`: pominięte pary.",
+        ),
+        errors=_STATION_ERRORS,
+        example_results=(
+            {
+                "total": 70,
+                "missing": 2,
+                "x_counts": [11, 12, 21, 19, 7, 0],
+                "y_counts": [0, 3, 48, 19, 0],
+            },
+            {"counts": [[1, 0], [1, 2]], "x_shares": [0.25, 0.75], "total": 4},
+        ),
+        function="statystyk.operations.series_joint_frequency",
+        options=(
+            Option(
+                name="x_values",
+                type="number_list",
+                description_pl=(
+                    "Pierwsza wielkość (wiersze tablicy), np. wysokości fali Hm0 [m]; "
+                    "tyle samo co `y_values`. Długie szeregi podawaj w pliku."
+                ),
+                description=(
+                    "The first magnitude (the table's rows), e.g. wave heights Hm0 "
+                    "[m]; as many as `y_values`. Give long series in a file."
+                ),
+            ),
+            Option(
+                name="y_values",
+                type="number_list",
+                description_pl=(
+                    "Druga wielkość (kolumny tablicy), np. okresy szczytowe Tp [s], "
+                    "po jednej dla każdej z `x_values`."
+                ),
+                description=(
+                    "The second magnitude (the table's columns), e.g. peak periods Tp "
+                    "[s], one per `x_values`."
+                ),
+            ),
+            replace(
+                INPUT_FILE,
+                description_pl=(
+                    "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z obu "
+                    "wielkościami w wierszach, np. eksport boi z Obserwatora. Kolumny "
+                    "wskazują `x_column` i `y_column`."
+                ),
+                description=(
+                    "CSV file (comma or semicolon, header row) or JSON file with both "
+                    "magnitudes per row, e.g. a buoy's export from Obserwator. The "
+                    "columns are named by `x_column` and `y_column`."
+                ),
+            ),
+            Option(
+                name="x_column",
+                type="string",
+                description_pl="Nazwa kolumny pierwszej wielkości w `input_file`.",
+                description="Column of the first magnitude in `input_file`.",
+            ),
+            Option(
+                name="y_column",
+                type="string",
+                description_pl="Nazwa kolumny drugiej wielkości w `input_file`.",
+                description="Column of the second magnitude in `input_file`.",
+            ),
+            Option(
+                name="x_bounds",
+                type="number_list",
+                required=True,
+                description_pl=(
+                    "Dolne granice klas pierwszej wielkości, ściśle rosnące, co "
+                    "najmniej 0; ostatnia klasa jest otwarta."
+                ),
+                description=(
+                    "Lower bounds of the classes of the first magnitude, strictly "
+                    "increasing, at least 0; the last class is open."
+                ),
+            ),
+            Option(
+                name="y_bounds",
+                type="number_list",
+                required=True,
+                description_pl=(
+                    "Dolne granice klas drugiej wielkości, ściśle rosnące, co najmniej "
+                    "0; ostatnia klasa jest otwarta."
+                ),
+                description=(
+                    "Lower bounds of the classes of the second magnitude, strictly "
+                    "increasing, at least 0; the last class is open."
+                ),
+            ),
+            ATTRIBUTION,
+        ),
+        one_of=(("x_values", "y_values"), ("input_file", "x_column", "y_column")),
+        examples=(
+            {
+                "input_file": _WAVES_HOURLY,
+                "x_column": "VHM0",
+                "y_column": "VTPK",
+                "x_bounds": [0.0, 0.5, 1.0, 1.5, 2.0, 2.5],
+                "y_bounds": [0.0, 2.0, 4.0, 6.0, 8.0],
+            },
+            {
+                "x_values": [0.2, 0.7, 1.4, 0.6],
+                "y_values": [3.0, 5.5, 6.0, 4.0],
+                "x_bounds": [0.0, 0.5],
+                "y_bounds": [0.0, 5.0],
             },
         ),
     ),

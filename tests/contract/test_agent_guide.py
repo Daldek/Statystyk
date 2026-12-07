@@ -29,6 +29,7 @@ GUIDES = {"AGENTS.md": "agents", "llms.txt": "llms"}
 EXAMPLE_FILES = {
     "/data/statystyk/q_daily.csv": FIXTURES / "daily_flows_15y.csv",
     "/data/statystyk/q_half_years.csv": FIXTURES / "station_half_years_15y.csv",
+    "/data/statystyk/wind_hourly.csv": FIXTURES / "wind_hourly.csv",
 }
 
 

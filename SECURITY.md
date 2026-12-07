@@ -3,8 +3,7 @@
 ## Supported versions
 
 Security fixes go into the latest release of Statystyk (and the development branch
-`develop`). Older releases are not patched. Nothing is released yet: until `0.1.0`,
-fixes go into `develop`.
+`develop`). Older releases are not patched.
 
 ## Reporting a vulnerability
 
