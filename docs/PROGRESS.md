@@ -11,14 +11,14 @@ author's delegation (question 4, option A; [ADR-001](decisions/001-the-cut-from-
 | Component | State | Note |
 |---|---|---|
 | The cut from Hydrolog `0.12.0` | done | `git filter-repo` from `v0.12.0` (`cf9e0e1`), 197 commits of history; `b18e1a1` the first own commit, renames only |
-| Port to Szkarpawa | done, under review | `statystyk.tool.TOOL` on Szkarpawa `v0.2.0`; the framework's modules removed, imports on `szkarpawa` |
+| Port to Szkarpawa | done, under review | `statystyk.tool.TOOL` on Szkarpawa `v0.3.0`; the framework's modules removed, imports on `szkarpawa` |
 | Nine commands | done, under review | `series frequency|trend|homogeneity|harmonics|seasonality|threshold-events|duration-curve`, `aggregate daily|monthly`; `computation_version` 1 each |
 | Reference corpus (C2) | done, under review | `tests/reference/<group>/<verb>.json`: 96 cases (the catalog examples, Hydrolog's F2 cases of the same commands, branch cases), each equal to Hydrolog `0.12.0`'s canonical result |
 | Equality with Hydrolog `0.12.0` | done | 52 cases run by both programs and the 65 cases of Hydrolog's corpus (F2): all equal (canonical result, notices, errors; attribution too); the human CLI output of the 21 examples equal |
 | Tests | done | 3,172 passed, 8 skipped (declared reference discrepancies), coverage 96.65 %; Hydrolog's tests of the moved code adapted, those of Hydrolog-only code deleted |
 | Generated files | done | `AGENTS.md`, `llms.txt`, `docs/FORMULAS.md`, `formulas/*.toml`, the nine result schemas, each from its generator |
 | Docs | done | README, SPEC, USAGE, DECISIONS (ADR-001 and the inherited records), CHANGELOG, CLAUDE, SECURITY, `.env.example` |
-| Gate | open | `scripts/gate.sh` once Szkarpawa `v0.2.0` is tagged and locked |
+| Gate and CI | done | gate green on Szkarpawa `v0.2.0` (3,172 passed); on GitHub the corpus failed on other CPUs for five `series frequency` cases of iterative fits (relative 2e-8), now flagged `iterative` (Fable's rule of 2026-12-07, Szkarpawa `v0.3.0`: 1e-6 for such a case, 1e-12 otherwise), recorded values kept |
 
 ## Next
 

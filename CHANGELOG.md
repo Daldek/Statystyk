@@ -7,7 +7,7 @@ All notable changes to Statystyk. The format follows
 ## [Unreleased]
 
 The first version of Statystyk: the general statistics of a series cut from Hydrolog
-`0.12.0` (`cf9e0e1`) with their git history, on the framework Szkarpawa `v0.2.0`
+`0.12.0` (`cf9e0e1`) with their git history, on the framework Szkarpawa `v0.3.0`
 (step S1 of Nogat's plan `2026-12-06-computation-tools`;
 [ADR-001](docs/decisions/001-the-cut-from-hydrolog.md)). On the inputs they share,
 its results equal Hydrolog `0.12.0`'s.
@@ -48,7 +48,9 @@ its results equal Hydrolog `0.12.0`'s.
   `series homogeneity` and `series seasonality`; a dated series is read by
   hydrological years (1 November to 31 October).
 - The reference corpus `tests/reference/<group>/<verb>.json`, which guards the
-  computation versions (`szkarpawa.testing.corpus`, Nogat CMP-2.9).
+  computation versions (`szkarpawa.testing.corpus`, Nogat CMP-2.9): 96 cases, five of
+  `series frequency` flagged `iterative` (their fits call an iterative optimizer, so
+  their floats are compared within 1e-6 across machines, the others within 1e-12).
 - `AGENTS.md`, `llms.txt` and the block for a consumer's `AGENTS.md`, generated from the
   catalog (`statystyk commands guide`).
 

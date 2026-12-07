@@ -2447,7 +2447,8 @@
           }
         ]
       },
-      "sha256": "55f5f9bb3bd8a525866ffa69af772b0ed57f41113cd9f94ac729a784cb95fa4e"
+      "sha256": "55f5f9bb3bd8a525866ffa69af772b0ed57f41113cd9f94ac729a784cb95fa4e",
+      "iterative": "scipy.optimize.minimize (Nelder-Mead) of the maximum likelihood and scipy.optimize.minimize (Nelder-Mead) of the least squares; scipy.optimize.brentq of the GEV shape of the L-moments, also in the parametric bootstrap of the A² critical values"
     },
     {
       "name": "branch-2",
@@ -4742,7 +4743,8 @@
           }
         ]
       },
-      "sha256": "a2248f6cbc3c312f3844a0d7ea87020cae86c85137b95a19e94b5f9fafb113ea"
+      "sha256": "a2248f6cbc3c312f3844a0d7ea87020cae86c85137b95a19e94b5f9fafb113ea",
+      "iterative": "scipy.optimize.minimize (Nelder-Mead) of the maximum likelihood"
     },
     {
       "name": "fit-method-moments",
@@ -5598,7 +5600,8 @@
           }
         ]
       },
-      "sha256": "67523bbd0df30b52339a8e6edbc3083a258eeff1336acc67ba523c1e497f69f5"
+      "sha256": "67523bbd0df30b52339a8e6edbc3083a258eeff1336acc67ba523c1e497f69f5",
+      "iterative": "scipy.optimize.minimize (Nelder-Mead) of the least squares"
     },
     {
       "name": "fit-method-all",
@@ -6674,7 +6677,8 @@
           }
         ]
       },
-      "sha256": "0dc317a754d7c2e39192eabceb55094271645450fcacd6e06a9d9cf3b4ff4ca0"
+      "sha256": "0dc317a754d7c2e39192eabceb55094271645450fcacd6e06a9d9cf3b4ff4ca0",
+      "iterative": "scipy.optimize.minimize (Nelder-Mead) of the maximum likelihood and scipy.optimize.minimize (Nelder-Mead) of the least squares; scipy.optimize.brentq of the GEV shape of the L-moments, also in the parametric bootstrap of the A² critical values"
     },
     {
       "name": "inline-annual-maxima",
@@ -7024,7 +7028,8 @@
           }
         ]
       },
-      "sha256": "99674b5ed1bfba2b81f4ca06032a9432f14e59d9219230fae192837e0afc8143"
+      "sha256": "99674b5ed1bfba2b81f4ca06032a9432f14e59d9219230fae192837e0afc8143",
+      "iterative": "scipy.optimize.brentq of the GEV shape of the L-moments, also in the parametric bootstrap of the A² critical values"
     },
     {
       "name": "half-years-parameter-h",
