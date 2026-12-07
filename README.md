@@ -48,9 +48,8 @@ them.
 
 ## Install
 
-Python 3.12 or newer. Nothing is released yet: the first release will be `v0.1.0`;
-until it is tagged, install from the branch `develop` (`@develop` for `@v0.1.0`
-below). Statystyk is not on PyPI; it depends on Szkarpawa by its tag
+Python 3.12 or newer. The current release is `v0.1.0` (2026-12-07). Statystyk is not
+on PyPI; it depends on Szkarpawa by its tag
 (`szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.3.0`, Nogat REL-5.1).
 
 ```sh
@@ -325,7 +324,7 @@ ruff format and check, mypy, the tests with coverage and the commit checks. See 
 
 ## Status, licence, author
 
-Alpha: version `0.1.0.dev0` on `develop`, not released. Semantic versioning applies: in
+Alpha: release `0.1.0` (tag `v0.1.0`). Semantic versioning applies: in
 0.y a minor release may break the public interface, from 1.0.0 only a major one.
 Licence: MIT. Author: Piotr de Bever ([Daldek](https://github.com/Daldek)). Statystyk
 is part of the [Nogat](https://github.com/Daldek/Nogat) ecosystem and follows its
