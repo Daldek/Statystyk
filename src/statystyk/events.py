@@ -6,15 +6,13 @@ threshold when it has a value at or above it (``direction="above"``) or below it
 (``"below"``); consecutive days beyond the threshold form a run, runs parted by fewer
 than ``max_gap_days`` days (without a value or not beyond) merge into one event, and
 events shorter than ``min_duration_days`` are dropped (:func:`threshold_runs`). The
-same rule finds the low-flow sequences of
-:meth:`hydrolog.statistics.LowFlowAnalysis.detect_sequences`.
+same rule finds Hydrolog's low-flow sequences.
 
 These are Tier B of Nogat's computation standard (CMP-1.1; ADR-0063): the method
 counts days, sums the daily deficits and picks extremes by a calendar definition and
 the conventions of its days and gaps (which day is beyond, how runs pool, how long an
 event lasts, the year it counts in); it estimates, fits or tests nothing. :data:`TIER_B`
-declares them with their sources, the low-flow sequences and their deficit volumes
-too; ``docs/FORMULAS.md`` shows them.
+declares them with their sources; ``docs/FORMULAS.md`` shows them.
 
 Examples
 --------
@@ -56,11 +54,11 @@ from typing import Final, Literal
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa._serialization import JsonResultMixin
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
 
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import UNITS, Constant, FormulaSpec, Source, TierBSpec
-from hydrolog.statistics._hydrological_year import (
+from statystyk._hydrological_year import (
     days_in_hydrological_year,
     hydrological_year,
     on_daily_calendar,
@@ -368,23 +366,6 @@ _THRESHOLD_LEVEL = Source(
     "(eqs. 8.1)",
     url=_WMO_1029_URL,
 )
-_FLEIG = Source(
-    citation="Fleig, A.K., Tallaksen, L.M., Hisdal, H. and Demuth, S. (2006). A global "
-    "evaluation of streamflow drought characteristics. Hydrology and Earth System "
-    "Sciences 10, 535-552",
-    locator="sect. 2.1, p. 539, eqs. (1) and (2): the full duration of a pooled "
-    "drought runs from the first day of the first event to the last day of the last, "
-    "the excess periods included, and its deficit volume is the sum of the pooled "
-    "deficits",
-    url="https://hess.copernicus.org/articles/10/535/2006/hess-10-535-2006.pdf",
-)
-_DAY = Constant(
-    name="day",
-    value=UNITS["d"].factor,
-    unit="s/d",
-    symbol=r"\Delta t",
-    source=UNITS["d"].source,
-)
 
 SPECS: Final[tuple[FormulaSpec, ...]] = ()
 """The module has no Tier A formula (CMP-1.1): see :data:`TIER_B`."""
@@ -392,7 +373,7 @@ SPECS: Final[tuple[FormulaSpec, ...]] = ()
 TIER_B: Final = (
     TierBSpec(
         name="threshold_runs",
-        function="hydrolog.statistics.events.threshold_runs",
+        function="statystyk.events.threshold_runs",
         definition="the runs of consecutive days flagged beyond a threshold; two runs "
         "parted by fewer than max_gap_days days (without a value or not beyond) merge "
         "into one, with the days between them; runs shorter than min_duration_days, "
@@ -415,7 +396,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="threshold_events",
-        function="hydrolog.statistics.events.threshold_events",
+        function="statystyk.events.threshold_events",
         definition="the series laid on the calendar of its days; a day is beyond the "
         "threshold when its value is >= threshold (above) or < threshold (below); the "
         "events are the threshold_runs of those days; per event its first and last "
@@ -432,45 +413,5 @@ TIER_B: Final = (
         "increase strictly",
         source=_THRESHOLD_LEVEL,
     ),
-    TierBSpec(
-        name="low_flow_sequences",
-        function="hydrolog.statistics.low_flows.LowFlowAnalysis.detect_sequences",
-        definition="the flows laid on the calendar of their dates; the runs of days "
-        "with a value below the threshold T, Q < T (threshold_runs, by default "
-        "min_duration_days 5 and max_gap_days 4); per sequence its duration in "
-        "calendar days (gap days included), the minimum and the mean of its days with "
-        "a value, the deficit sum(max(T - Q, 0)) over its days with a value in the "
-        "unit of the series times a day, its days without a value and whether the day "
-        "before (after) it has no value; the sum of the deficits, the longest "
-        "duration and the number of sequences",
-        convention="below is Q < T, as WMO-No. 1029 (p. 71) and the IMGW-PIB glossary "
-        "(29, 'niższe od') say, not Q <= T of Yevjevich in Tokarczyk (2010, p. 33) "
-        "or of lfstat; the deficit of a pooled sequence is the sum of the deficits of "
-        "its runs, the excess of the days between them not subtracted (Fleig et al. "
-        "2006, eq. 2; WMO-No. 1029, eq. 8.1(b); lfstat's vbt, while lfstat's volume "
-        "subtracts it); a day without a value adds no deficit and is a gap day; the "
-        "defaults are NIŻÓWKA's minimum of 5 days and pooling across 3 days "
-        "(Tokarczyk 2010, p. 34); any finite threshold, so a stage below its gauge's "
-        "zero too",
-        source=_FLEIG,
-    ),
-    TierBSpec(
-        name="low_flow_deficit_volumes",
-        function="hydrolog.operations.stats.stats_low_flow_sequences",
-        definition="the deficit of a discharge series in m3/s as a volume, "
-        "deficit_volume_m3 = deficit x 86,400 s/d [m3], of each sequence, of each "
-        "hydrological year and of the period; None for a stage (parameter H); a "
-        "sequence counts in the hydrological year of its first day, with its whole "
-        "duration and deficit",
-        convention="the day of 86,400 s (the SI's non-SI day, BIPM 2019, table 8, "
-        "from the units table of nogat_formulas): the daily deficits [m3/s] times the "
-        "days give m3, the deficit volume of WMO-No. 1029 (sect. 8.3 (c)(iii), 'the "
-        "sum of the daily deficit flows multiplied by the duration in days'); "
-        "Tokarczyk (2010, p. 34, eq. 1) sums (Q0 - Q_t) Δt with Δt a day",
-        source=_THRESHOLD_LEVEL,
-        constants=(_DAY,),
-    ),
 )
-"""The Tier B formulas of the module (CMP-2.2), with the low-flow sequences of
-:meth:`~hydrolog.statistics.LowFlowAnalysis.detect_sequences` and their volumes in
-``stats low-flow-sequences``, which run :func:`threshold_runs`."""
+"""The Tier B formulas of the module (CMP-2.2)."""

@@ -2,17 +2,17 @@
 
 A series reaches a command either inline (``values``, with ``dates`` when the series is
 dated) or from a file (``input_file`` with ``value_column`` and ``date_column``); see
-:mod:`hydrolog.catalog.inputs`. The commands that need dated series use
+:mod:`statystyk.catalog.inputs`. The commands that need dated series use
 :data:`DATED_OPTIONS` and :data:`DATED_ONE_OF`; commands with other wording derive their
 options with :func:`dataclasses.replace`.
 
-This module is not a command group: it is not listed in
-:data:`hydrolog.catalog.groups.GROUP_MODULES`.
+This module is not a command group: the tool does not list it
+(:attr:`statystyk.tool.TOOL.groups`).
 """
 
 from __future__ import annotations
 
-from hydrolog.catalog.spec import Option
+from szkarpawa import Option
 
 VALUES = Option(
     name="values",

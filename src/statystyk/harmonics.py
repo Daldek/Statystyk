@@ -50,11 +50,10 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa._formulas import checked_inputs, checked_outputs
+from szkarpawa._serialization import JsonResultMixin
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Conservation,
     Constant,
     Constraint,
@@ -72,7 +71,8 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
-from hydrolog.statistics._hydrological_year import (
+
+from statystyk._hydrological_year import (
     hydrological_day_of_year,
     hydrological_year,
 )
@@ -264,7 +264,7 @@ _DRAPER_SMITH = Source(
 )
 _WARSZAWA_TEMPERATURE = Source(
     citation="IMGW-PIB, synoptic station Warszawa-Okęcie (352200375), daily data "
-    "1991-2020 (tests/fixtures/warszawa_okecie_1991_2020.csv.gz)",
+    "1991-2020 (a fixture of Hydrolog's tests, warszawa_okecie_1991_2020.csv.gz)",
     locator="the daily mean air temperature, -22.2 to 29.3 degC",
     url="https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/",
 )
@@ -454,7 +454,7 @@ def _normal_equations_fit(run: Callable[..., Values]) -> None:
 HARMONIC_FIT: Final[FormulaSpec] = FormulaSpec(
     name="harmonic_fit",
     title="Least squares fit of the mean and the harmonics of the annual cycle",
-    function="hydrolog.statistics.harmonics.harmonic_fit",
+    function="statystyk.harmonics.harmonic_fit",
     family="statistic",
     equation="x(t) = A0 + sum_k (a_k cos(2 pi k t / P) + b_k sin(2 pi k t / P)), k = 1 "
     "... K, by least squares with t = day - 1; C_k = sqrt(a_k^2 + b_k^2); phase day = "
@@ -502,7 +502,7 @@ HARMONIC_FIT: Final[FormulaSpec] = FormulaSpec(
                 source=Source(
                     citation=_ADR_0031,
                     locator="point 3: harmonics 1 to 4 (default 2: the annual and the "
-                    "half-year one), as the option of stats harmonics",
+                    "half-year one), as the option of series harmonics",
                 ),
             ),
         ),
@@ -736,7 +736,7 @@ SPECS: Final[tuple[FormulaSpec, ...]] = (HARMONIC_FIT,)
 TIER_B: Final[tuple[TierBSpec, ...]] = (
     TierBSpec(
         name="annual_cycle_of_a_daily_series",
-        function="hydrolog.statistics.harmonics.annual_cycle",
+        function="statystyk.harmonics.annual_cycle",
         definition="The day of the hydrological year of each date (1 = 1 November); "
         "the harmonic_fit of every day of the period, the mean annual cycle, and of "
         "each hydrological year with at least 300 days with a value that meet its "
@@ -745,7 +745,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "after the year of its end (IMGW-PIB); a year whose values the fit refuses "
         "(all equal, or a gap too long for the harmonics) has no fit of its own",
         source=Source(
-            citation=_ADR_0031, locator="point 3: the result of stats harmonics"
+            citation=_ADR_0031, locator="point 3: the result of series harmonics"
         ),
         constants=(_MIN_YEAR_VALUES,),
     ),

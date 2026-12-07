@@ -36,8 +36,7 @@ from typing import Any, Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
+from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
 _MAX_LISTED_YEARS = 10
 
@@ -82,7 +81,7 @@ SPECS: Final[tuple[FormulaSpec, ...]] = ()
 TIER_B: Final[tuple[TierBSpec, ...]] = (
     TierBSpec(
         name="hydrological_year",
-        function="hydrolog.statistics._hydrological_year.hydrological_year",
+        function="statystyk._hydrological_year.hydrological_year",
         definition="The hydrological year of a date: its calendar year, one more for "
         "November and December.",
         convention="IMGW-PIB's year 1 November - 31 October, named after the calendar "
@@ -93,7 +92,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
     ),
     TierBSpec(
         name="hydrological_day_of_year",
-        function="hydrolog.statistics._hydrological_year.hydrological_day_of_year",
+        function="statystyk._hydrological_year.hydrological_day_of_year",
         definition="The day of a date in its hydrological year: the days since 1 "
         "November, plus one.",
         convention="1 November is day 1 and 29 February day 121; from 1 March a leap "
@@ -104,7 +103,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
     ),
     TierBSpec(
         name="days_in_hydrological_year",
-        function="hydrolog.statistics._hydrological_year.days_in_hydrological_year",
+        function="statystyk._hydrological_year.days_in_hydrological_year",
         definition="The calendar days of a hydrological year: 366 when its name is a "
         "leap year, else 365.",
         convention="A year holds 29 February of the calendar year it is named after; "
@@ -114,7 +113,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
     ),
     TierBSpec(
         name="hydrological_year_start",
-        function="hydrolog.statistics._hydrological_year.hydrological_year_start",
+        function="statystyk._hydrological_year.hydrological_year_start",
         definition="The first day of a hydrological year: 1 November of the calendar "
         "year before its name.",
         convention="The year named after the calendar year in which it ends.",
@@ -123,7 +122,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
     ),
     TierBSpec(
         name="daily_calendar",
-        function="hydrolog.statistics._hydrological_year.on_daily_calendar",
+        function="statystyk._hydrological_year.on_daily_calendar",
         definition="Every day from the first to the last date of a series, with its "
         "value.",
         convention="A day whose date is absent or whose value is NaN has no value "
@@ -132,7 +131,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
     ),
     TierBSpec(
         name="complete_year_extremes",
-        function="hydrolog.statistics._hydrological_year.annual_extremes",
+        function="statystyk._hydrological_year.annual_extremes",
         definition="The maximum or the minimum of each complete hydrological year, "
         "one with a value on each of its 365 or 366 days.",
         convention="A year with a day without a value is skipped and reported (its "
@@ -394,7 +393,7 @@ def incomplete_years_details(extremes: AnnualExtremes) -> dict[str, Any]:
     Returns
     -------
     dict
-        The details of :class:`~hydrolog._warnings.IncompleteYears` (notice code
+        The details of :class:`~statystyk._warnings.IncompleteYears` (notice code
         ``incomplete_years``): ``skipped`` and ``total`` years, the skipped ``years``
         and, in their order, ``days_with_data`` and ``days_in_year``; for example
         ``{"skipped": 2, "total": 31, "years": [1991, 2021], "days_with_data":

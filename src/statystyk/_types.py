@@ -10,7 +10,7 @@ Cunnane. ``docs/FORMULAS.md`` shows their equations, constants, ranges and sourc
 
 Examples
 --------
->>> from hydrolog.statistics._types import (
+>>> from statystyk._types import (
 ...     compute_non_exceedance_positions,
 ...     compute_plotting_positions,
 ... )
@@ -33,10 +33,9 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.nogat_formulas import (
+from szkarpawa._formulas import checked_inputs, checked_outputs
+from szkarpawa._serialization import JsonResultMixin
+from szkarpawa.nogat_formulas import (
     Constant,
     FormulaSpec,
     Limit,
@@ -52,7 +51,8 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
-from hydrolog.statistics.frequency import (
+
+from statystyk.frequency import (
     _ANY_VALUE,
     _KZGW,
     _KZGW_URL,
@@ -108,7 +108,7 @@ class LowFlowEmpiricalFrequency(JsonResultMixin):
     low-flow analysis the return period *T* belongs to the *non-exceedance*
     probability ``F = 1 / T`` (the flow is equalled or undercut once in *T*
     years; WMO No. 1029, 2009; Tallaksen and van Lanen, 2004), the convention of
-    the fitted distribution (:class:`~hydrolog.statistics.LowFlowFrequencyResult`).
+    the fitted distribution (Hydrolog's ``LowFlowFrequencyResult``).
     So the values are sorted ascending and the smallest value, the deepest low
     flow, has the smallest probability and the longest return period.
 
@@ -336,7 +336,7 @@ PLOTTING_POSITIONS: Final = _positions_spec(
     name="plotting_positions",
     title="Plotting positions of annual maxima: exceedance probabilities and return "
     "periods",
-    function="hydrolog.statistics._types.compute_plotting_positions",
+    function="statystyk._types.compute_plotting_positions",
     ranked="ranked from the largest (rank 1)",
     values=Variable(
         name="values",
@@ -387,7 +387,7 @@ NON_EXCEEDANCE_POSITIONS: Final = _positions_spec(
     name="non_exceedance_positions",
     title="Plotting positions of annual minima: non-exceedance probabilities and "
     "return periods",
-    function="hydrolog.statistics._types.compute_non_exceedance_positions",
+    function="statystyk._types.compute_non_exceedance_positions",
     ranked="ranked from the smallest (rank 1)",
     values=Variable(
         name="values",

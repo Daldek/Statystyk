@@ -5,7 +5,7 @@ per confidence level asked, in the order asked: two-sided and central at the lev
 its bounds aligned with the estimates (the quantiles of a fit, the percentages of a
 duration curve), a bound ``NaN`` (``null`` in JSON) where it is undefined. An
 interval that is not computed keeps its level and has its method, bounds and samples
-``None``, and the warning :class:`~hydrolog._warnings.IntervalNotComputed` says why.
+``None``, and the warning :class:`~statystyk._warnings.IntervalNotComputed` says why.
 
 The intervals of the quantiles of a fitted distribution are formulas declared by their
 specs (Nogat's computation standard, ADR-0074): a fit by L-moments by a parametric
@@ -30,12 +30,10 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.special import ndtri, polygamma
 from scipy.stats import genextreme, pearson3
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog._warnings import IntervalNotComputed
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa._formulas import checked_inputs, checked_outputs
+from szkarpawa._serialization import JsonResultMixin
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -51,7 +49,9 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
-from hydrolog.statistics.frequency import (
+
+from statystyk._warnings import IntervalNotComputed
+from statystyk.frequency import (
     _ANY_VALUE,
     _DISTRIBUTIONS,
     _HOSKING_WALLIS,
@@ -589,7 +589,7 @@ QUANTILE_INTERVAL_BOOTSTRAP: Final = FormulaSpec(
     name="quantile_interval_bootstrap",
     title="Interval of the quantiles of an L-moments fit by a parametric bootstrap "
     "(percentile interval)",
-    function="hydrolog.statistics.intervals.quantile_interval_bootstrap",
+    function="statystyk.intervals.quantile_interval_bootstrap",
     family="statistic",
     equation=(
         "B samples of n values drawn from the fitted distribution F(shape, loc, "
@@ -736,12 +736,13 @@ QUANTILE_INTERVAL_BOOTSTRAP: Final = FormulaSpec(
             "test_interval_oracles.py)",
             conventions=(
                 "lmomco's empdist limits are the empirical quantiles (1 -+ c)/2 of its "
-                "simulated quantiles by R's quantile type 6, Hydrolog's numpy method "
+                "simulated quantiles by R's quantile type 6, Statystyk's numpy method "
                 "weibull; its lwr/upr, of a generalized normal fitted to them by "
                 "L-moments (edist gno), are another convention, within 2.9 % of them",
-                "lmomco redraws a sample it cannot fit, Hydrolog leaves it out (none "
+                "lmomco redraws a sample it cannot fit, Statystyk leaves it out (none "
                 "of either here)",
-                "different generators: lmomco's limit lies within Hydrolog's quantiles "
+                "different generators: lmomco's limit lies within Statystyk's "
+                "quantiles "
                 "at the tail probabilities q -+ 4 sqrt(q (1 - q) (1/B + 1/nsim))",
                 "lmomco's gev (xi, alpha, kappa), pe3 (mu, sigma, gamma), ln3 (0, "
                 "mulog, sigmalog) and wei (zeta, beta, delta) are scipy's "
@@ -1010,7 +1011,7 @@ def _gev_information(
     """Return the inverse observed information of a GEV fit, or None (not regular).
 
     On the standardised sample z = (x / 2**e - centre) / spread of
-    :func:`~hydrolog.statistics.frequency._standardised`, whose parameters are (c,
+    :func:`~statystyk.frequency._standardised`, whose parameters are (c,
     (loc / 2**e - centre) / spread, scale / (2**e spread)): the Hessian of the
     log-likelihood by central differences (19 evaluations), its negative the
     observed information, inverted. None where c >= 0.5, a log-likelihood near the
@@ -1159,7 +1160,7 @@ QUANTILE_INTERVAL_DELTA: Final = FormulaSpec(
     name="quantile_interval_delta",
     title="Interval of the quantiles of a maximum-likelihood fit by the delta method "
     "(KZGW 2017)",
-    function="hydrolog.statistics.intervals.quantile_interval_delta",
+    function="statystyk.intervals.quantile_interval_delta",
     family="statistic",
     equation=(
         "z = Phi^-1((1 + c) / 2), p = 1/T, N values; log-normal: loc + (Q_T - loc) "
@@ -1353,7 +1354,7 @@ QUANTILE_INTERVAL_DELTA: Final = FormulaSpec(
         _INTERVAL_CONVENTION,
         "the delta method as KZGW (2017) applies it: the bound of the support held at "
         "its estimate (Pearson III's loc - 2 scale / G, the Weibull's loc, the "
-        "log-normal's loc, 0 in Hydrolog's fits) and the expected information of "
+        "log-normal's loc, 0 in Statystyk's fits) and the expected information of "
         "the two other parameters in closed form: Pearson III of the gamma's lambda "
         "and alpha, the Weibull of ln(x - loc) as the Gumbel distribution of minima, "
         "the log-normal of the normal mean and standard deviation of ln(x - loc), "
@@ -1380,13 +1381,15 @@ QUANTILE_INTERVAL_DELTA: Final = FormulaSpec(
         "where c < 0.5 and the information is positive definite (Smith 1985), else "
         "refused (regular_likelihood)",
         "where KZGW reads the bound from a graph (ex. 3.2, 3.4) or from its quantile "
-        "formula (eq. 3.36), Hydrolog holds its own estimate; KZGW's eqs. 2.9 and 3.41 "
+        "formula (eq. 3.36), Statystyk holds its own estimate; KZGW's eqs. 2.9 and "
+        "3.41 "
         "multiply the whole quantile of its three-parameter log-normal (its bound "
-        "19.6 mm in table 2.3, 0.384 m3/s in ex. 3.3), Hydrolog's log-normal has the "
+        "19.6 mm in table 2.3, 0.384 m3/s in ex. 3.3), Statystyk's log-normal has the "
         "bound 0, where both agree (the reference cases take loc 0 and the scale of "
         "the printed quantile)",
-        "minima (stats low-flow): the GEV of the negated minima with the location of "
-        "fisher_tippett_minima, the quantile of the minima at the non-exceedance 1/T",
+        "minima (Hydrolog's stats low-flow): the GEV of the negated minima with the "
+        "location of fisher_tippett_minima, the quantile of the minima at the "
+        "non-exceedance 1/T",
         _SIGN_CONVENTION,
     ),
     assumptions=(
@@ -1461,7 +1464,7 @@ QUANTILE_INTERVAL_DELTA: Final = FormulaSpec(
                 "minima, fisher_tippett_minima's loc is -mu and the T-year minimum's "
                 "bounds are -upper and -lower",
                 "both the delta method with the observed information, extRemes's from "
-                "optimHess (step 1e-3) of its analytic gradient, Hydrolog's from "
+                "optimHess (step 1e-3) of its analytic gradient, Statystyk's from "
                 "central differences (steps 1e-4) of the log-likelihood; compared at "
                 "extRemes's estimates, the points within 1e-12 and the half-widths "
                 "within 5e-4",

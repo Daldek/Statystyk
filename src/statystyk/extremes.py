@@ -27,10 +27,12 @@ from typing import Final, Literal, cast, get_args
 import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import kstest
+from szkarpawa._serialization import JsonResultMixin
+from szkarpawa.exceptions import CalculationError, InvalidParameterError
 
-from hydrolog._ranges import typical_range
-from hydrolog._serialization import JsonResultMixin
-from hydrolog._warnings import (
+from statystyk._ranges import typical_range
+from statystyk._types import EmpiricalFrequency, compute_plotting_positions
+from statystyk._warnings import (
     DistributionLeftOut,
     IntervalNotComputed,
     KsTestApproximate,
@@ -38,9 +40,7 @@ from hydrolog._warnings import (
     ShortRecord,
     SmallSample,
 )
-from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.statistics._types import EmpiricalFrequency, compute_plotting_positions
-from hydrolog.statistics.frequency import (
+from statystyk.frequency import (
     _DISTRIBUTIONS,
     _a_squared,
     _maximum_likelihood,
@@ -55,7 +55,7 @@ from hydrolog.statistics.frequency import (
     pearson3_quantiles,
     weibull_quantiles,
 )
-from hydrolog.statistics.intervals import (
+from statystyk.intervals import (
     ConfidenceInterval,
     _bootstrap_refits,
     confidence_levels,
@@ -75,7 +75,7 @@ _AD_LEVELS: Final = {"15%": 0.15, "10%": 0.10, "5%": 0.05, "2.5%": 0.025, "1%": 
 
 FitMethod = Literal["mle", "moments", "l_moments", "least_squares"]
 FIT_METHODS: tuple[str, ...] = get_args(FitMethod)
-"""Parameter estimation methods of :class:`FloodFrequencyAnalysis` (``fit_method``)."""
+"""Parameter estimation methods of :class:`FrequencyAnalysis` (``fit_method``)."""
 
 _DISTRIBUTION_NAMES: Final = {
     "log_normal": "log-normal",
@@ -97,7 +97,7 @@ _LEFT_OUT: Final = {
     "skewness_within_distribution": "out_of_range",
     "squares_have_a_minimum": "not_converged",
 }
-"""``reason`` of :class:`~hydrolog._warnings.DistributionLeftOut` (the codes of
+"""``reason`` of :class:`~statystyk._warnings.DistributionLeftOut` (the codes of
 version 0.9.0) by the precondition of the estimator's spec that failed."""
 
 
@@ -206,7 +206,7 @@ _ESTIMATORS: Final = {
 }
 
 
-class FloodFrequencyAnalysis:
+class FrequencyAnalysis:
     """Flood frequency analysis for annual maximum series.
 
     Fits GEV, Log-Normal, Pearson Type III, and Weibull distributions
@@ -275,7 +275,7 @@ class FloodFrequencyAnalysis:
     has parameters for maximum likelihood (3 for the log-normal, 4 for the others).
     Each method is a formula with a spec (``fit_l_moments``, ``fit_moments``,
     ``fit_maximum_likelihood``, ``fit_least_squares`` of
-    :mod:`hydrolog.statistics.frequency`): a sample that fails one of its
+    :mod:`statystyk.frequency`): a sample that fails one of its
     preconditions is refused with :class:`InvalidParameterError`, ``details.reason``
     ``precondition_failed`` and ``details.constraint`` the condition:
     ``enough_values``, ``values_not_all_equal``, ``positive_values`` (the log-normal
@@ -307,9 +307,9 @@ class FloodFrequencyAnalysis:
     Examples
     --------
     >>> import numpy as np
-    >>> from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
+    >>> from statystyk.extremes import FrequencyAnalysis
     >>> data = np.array([120.0, 95.0, 150.0, 200.0, 180.0, 160.0])
-    >>> ffa = FloodFrequencyAnalysis(data)  # doctest: +SKIP
+    >>> ffa = FrequencyAnalysis(data)  # doctest: +SKIP
     >>> result = ffa.fit_gev()  # doctest: +SKIP
     >>> by_mle = ffa.fit_gev(fit_method="mle")  # doctest: +SKIP
     >>> every_fit = ffa.fit_all(fit_method="all")  # doctest: +SKIP

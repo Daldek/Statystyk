@@ -8,7 +8,7 @@ their specs (Nogat's computation standard, ADR-0050, ADR-0063): :data:`MANN_KEND
 :func:`sen_line`) and :data:`SEN_INTERVAL` (``sen_interval``, :func:`sen_interval`);
 ``docs/FORMULAS.md`` shows their equations, constants, ranges and sources.
 :func:`mann_kendall_test` and :func:`sen_slope` compose them into the results of
-``stats mann-kendall``.
+``series trend``.
 
 References
 ----------
@@ -32,7 +32,7 @@ MacMahon, P.A. (1916). Combinatory Analysis, Vol. 1. Cambridge University Press
 Examples
 --------
 >>> import numpy as np
->>> from hydrolog.statistics.stationarity import mann_kendall_test, sen_slope
+>>> from statystyk.stationarity import mann_kendall_test, sen_slope
 >>> result = mann_kendall_test(np.arange(1.0, 21.0))
 >>> result.trend_detected, result.trend_direction, result.sen_slope
 (True, 'increasing', 1.0)
@@ -63,11 +63,10 @@ from typing import Final, NamedTuple, cast
 import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import norm
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa._formulas import checked_inputs, checked_outputs
+from szkarpawa._serialization import JsonResultMixin
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -430,7 +429,7 @@ MANN_KENDALL: Final = FormulaSpec(
     name="mann_kendall",
     title="Mann-Kendall test of a monotonic trend: S, Var(S) with ties, Z and the "
     "two-sided p",
-    function="hydrolog.statistics.stationarity.mann_kendall",
+    function="statystyk.stationarity.mann_kendall",
     family="statistic",
     equation=(
         "S = sum_{i<j} sgn(x_j - x_i); Var(S) = [n (n - 1) (2n + 5) - sum_p t_p (t_p "
@@ -912,7 +911,7 @@ def _exact_median(run: Callable[..., Values]) -> None:
 SEN_SLOPE: Final = FormulaSpec(
     name="sen_slope",
     title="Sen's slope of a series with Conover's intercept",
-    function="hydrolog.statistics.stationarity.sen_line",
+    function="statystyk.stationarity.sen_line",
     family="statistic",
     equation=(
         "b = median of the N' slopes (x_j - x_i) / (t_j - t_i) over the pairs with "
@@ -1183,7 +1182,7 @@ def _holds_the_slope(run: Callable[..., Values]) -> None:
 SEN_INTERVAL: Final = FormulaSpec(
     name="sen_interval",
     title="Gilbert's confidence interval of Sen's slope",
-    function="hydrolog.statistics.stationarity.sen_interval",
+    function="statystyk.stationarity.sen_interval",
     family="statistic",
     equation=(
         "C = z(1 - alpha/2) sqrt(Var(S)); M1 = (N' - C) / 2, M2 = (N' + C) / 2; lower "
@@ -1240,7 +1239,7 @@ SEN_INTERVAL: Final = FormulaSpec(
                 source=Source(
                     citation="Obserwator 3.1.0.dev0, analysis registry "
                     "(src/obserwator/store/analysis_registry.py), the stored "
-                    "analyses mann_kendall.* of stats mann-kendall; KZGW (2017), p. 11",
+                    "analyses mann_kendall.* of series trend; KZGW (2017), p. 11",
                     locator="options alpha = 0.05; the significance level 0.05 of "
                     "KZGW's test",
                 ),
@@ -1327,7 +1326,7 @@ SEN_INTERVAL: Final = FormulaSpec(
         "Exercise 16.3 builds it without the correction for ties on purpose",
         "z(1 - alpha/2) of the standard normal distribution (scipy's norm.ppf); an "
         "alpha whose 1 - alpha/2 rounds to 1 has no interval",
-        "stats mann-kendall gives the interval from ten values (Gilbert 1987, p. 218: "
+        "series trend gives the interval from ten values (Gilbert 1987, p. 218: "
         "the normal approximation of S it rests on), null below",
         "at most 5,000 values, as Sen's slope",
     ),
@@ -1418,7 +1417,7 @@ SPECS: Final[tuple[FormulaSpec, ...]] = (MANN_KENDALL, SEN_SLOPE, SEN_INTERVAL)
 TIER_B: Final[tuple[TierBSpec, ...]] = (
     TierBSpec(
         name="trend_decision",
-        function="hydrolog.statistics.stationarity.mann_kendall_test",
+        function="statystyk.stationarity.mann_kendall_test",
         definition="trend_detected is p < alpha; trend_direction is increasing for "
         "S > 0 and decreasing for S < 0 when a trend is detected, else none; Sen's "
         "interval is given from ten values and is null below them or when a rank "
@@ -1429,7 +1428,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
     ),
     TierBSpec(
         name="trend_times",
-        function="hydrolog.operations.stats_mann_kendall",
+        function="statystyk.operations.series_trend",
         definition="the times of the values: their years (years, year_column) or, "
         "without them, the steps 0, 1, 2 … of the series; a missing value is left "
         "out and keeps its step",
@@ -1440,7 +1439,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
 """The Tier B formulas of the module (Nogat CMP-2.2)."""
 
 
-# --- the test with Sen's slope, as stats mann-kendall gives it ------------------------
+# --- the test with Sen's slope, as series trend gives it ------------------------
 
 
 @dataclass

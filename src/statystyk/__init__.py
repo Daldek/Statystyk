@@ -1,476 +1,281 @@
-"""Statistical analysis module for hydrological data.
+"""Statystyk: general statistics of a series, as a Python library, a CLI and servers.
 
-Provides:
-- Characteristic values of the first and second degree (Polish system: NNQ–WWQ),
-  from a daily series or IMGW-PIB's half-year characteristics
-- Events and days beyond a level (threshold level method)
-- Duration curves and class frequencies
-- Runoff volumes
-- The flow regime (Pardé's coefficients, Dynowska's types), the seasonality of annual
-  extremes (circular statistics of their dates) and the harmonics of the annual cycle
-- Baseflow (Lyne and Hollick's filter) and the recession constant
-- Hydrological signatures of the CAMELS data sets: the slope of the duration curve,
-  high- and low-flow days, the share of days without flow, the half-flow date
-- Flood frequency analysis (GEV, Log-Normal, Pearson III, Weibull)
-- Low-flow frequency analysis (Fisher-Tippett, drought sequences)
-- Mann-Kendall trend test for series stationarity, with Sen's slope
-- Homogeneity tests of a split series (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt)
-- Meteorological statistics of a station's daily series: precipitation sums and
-  normals, maxima, days, intensity, heavy precipitation and seasonality; dry and wet
-  spells; the standardized precipitation index; air temperature means, characteristic
-  days, degree days and range; snow cover; Sielianinov's hydrothermal coefficient
+The statistics of a series that any domain uses: the frequency analysis of annual
+extremes with the intervals of its quantiles, the Mann-Kendall trend test with Sen's
+slope, the homogeneity tests of a split series, the harmonics of the annual cycle, the
+seasonality of annual extremes, events beyond a threshold, duration curves and the
+daily and monthly statistics. They were cut from Hydrolog 0.12.0 with their history
+(Nogat plan 2026-12-06-computation-tools, step S1; docs/decisions/001).
+
+The public API is exactly :data:`__all__` (AGI-7.1): the error classes, the error
+registry, the five functions that drive any command of the catalog (AGI-2.1) --
+:func:`list_commands`, :func:`command_schema`, :func:`validate_command`,
+:func:`check_command` and :func:`run_command` -- and the two that write and read its
+command lines, :func:`format_command` and :func:`parse_command`. The catalog is
+declared once in :data:`statystyk.tool.TOOL`, from which Szkarpawa makes the command
+line, the MCP and REST servers and the agent guides. The statistics live in their
+modules (:mod:`statystyk.extremes`, :mod:`statystyk.stationarity`,
+:mod:`statystyk.homogeneity`...) and the operation of each command in
+:mod:`statystyk.operations`.
+
+Importing the package reads no files, uses no network and imports no numerical
+library: the functions import the catalog when they are first called.
 """
 
-from hydrolog.statistics._climate import YEAR_TYPES
-from hydrolog.statistics._types import EmpiricalFrequency, LowFlowEmpiricalFrequency
-from hydrolog.statistics.baseflow import (
-    BaseflowSeparation,
-    BaseflowYear,
-    RecessionConstant,
-    baseflow_index,
-    baseflow_separation,
-    lyne_hollick_filter,
-    recession_constant,
-    recession_ratio,
-)
-from hydrolog.statistics.characteristic import (
-    CHARACTERISTIC_KEYS,
-    CharacteristicValues,
-    DailyStatistics,
-    FirstDegreeValues,
-    HalfYearExtremes,
-    HalfYearPart,
-    HalfYearValues,
-    MonthlyStatistics,
-    PeriodValues,
-    SecondDegreeValues,
-    annual_extremes_from_half_years,
-    calculate_characteristic_values,
-    calculate_daily_statistics,
-    calculate_monthly_statistics,
-    characteristic_labels,
-    characteristic_values_from_half_years,
-    first_degree_labels,
-)
-from hydrolog.statistics.duration import (
-    CURVE_PERCENTS,
-    DEFAULT_PERCENTS,
-    DurationClass,
-    DurationCurve,
-    ModalClass,
-    duration_curve,
-    exceedance_values,
-)
-from hydrolog.statistics.events import (
-    ThresholdEvent,
-    ThresholdEvents,
-    ThresholdEventYear,
-    threshold_events,
-    threshold_runs,
-)
-from hydrolog.statistics.harmonics import (
-    AnnualCycle,
-    Harmonic,
-    HarmonicFit,
-    HarmonicYear,
-    annual_cycle,
-    harmonic_fit,
-)
-from hydrolog.statistics.high_flows import (
-    FIT_METHODS,
-    FitMethod,
-    FloodFrequencyAnalysis,
-    FrequencyAnalysisResult,
-)
-from hydrolog.statistics.homogeneity import (
-    HomogeneityPart,
-    HomogeneityResult,
-    PettittResult,
-    TwoSampleTestResult,
-    homogeneity_tests,
-)
-from hydrolog.statistics.intervals import (
-    BootstrapInterval,
-    ConfidenceInterval,
-    DeltaInterval,
-    quantile_interval_bootstrap,
-    quantile_interval_delta,
-)
-from hydrolog.statistics.low_flows import (
-    LowFlowAnalysis,
-    LowFlowAnalysisResult,
-    LowFlowFrequencyResult,
-    LowFlowSequence,
-    fit_fisher_tippett_minima,
-)
-from hydrolog.statistics.meteo_hydrothermal import (
-    HYDROTHERMAL_MONTHS,
-    SIELIANINOV_CLASSES,
-    HydrothermalCoefficient,
-    HydrothermalMonth,
-    HydrothermalMonthSummary,
-    HydrothermalPeriod,
-    HydrothermalYear,
-    hydrothermal_coefficient,
-    sielianinov_class,
-)
-from hydrolog.statistics.meteo_precipitation import (
-    DEFAULT_DURATIONS_DAYS,
-    DEFAULT_PERCENTILES,
-    DEFAULT_THRESHOLDS_MM,
-    DEFAULT_WET_DAY_MM,
-    MIN_WET_DAYS,
-    PCI_CLASSES,
-    PRECIPITATION_INDICES,
-    SI_CLASSES,
-    HeavyPrecipitation,
-    HeavyPrecipitationPeriod,
-    HeavyPrecipitationYear,
-    PrecipitationDays,
-    PrecipitationDaysMonth,
-    PrecipitationDaysPeriod,
-    PrecipitationDaysYear,
-    PrecipitationDuration,
-    PrecipitationDurationSummary,
-    PrecipitationIntensity,
-    PrecipitationIntensityMonth,
-    PrecipitationIntensityPeriod,
-    PrecipitationIntensityYear,
-    PrecipitationMaxima,
-    PrecipitationMaximaPeriod,
-    PrecipitationMaximaYear,
-    PrecipitationMonthMaximum,
-    PrecipitationMonthMaximumSummary,
-    PrecipitationMonthStatistics,
-    PrecipitationMonthSum,
-    PrecipitationRegimeMonth,
-    PrecipitationSeasonality,
-    PrecipitationSeasonalityPeriod,
-    PrecipitationSeasonalityYear,
-    PrecipitationSumPeriod,
-    PrecipitationSums,
-    PrecipitationSumYear,
-    heavy_precipitation,
-    pci_class,
-    precipitation_concentration_index,
-    precipitation_days,
-    precipitation_intensity,
-    precipitation_maxima,
-    precipitation_seasonality,
-    precipitation_sums,
-    si_class,
-)
-from hydrolog.statistics.meteo_snow import (
-    SNOW_COVER_CM,
-    SNOW_SEASON_MONTHS,
-    SnowCover,
-    SnowMonth,
-    SnowPeriod,
-    SnowYear,
-    snow_cover,
-)
-from hydrolog.statistics.meteo_spells import (
-    DEFAULT_SPELL_THRESHOLD_MM,
-    SPELL_CLASSES,
-    SPELL_COUNT_DAYS,
-    PrecipitationSpell,
-    PrecipitationSpells,
-    SpellClass,
-    SpellPeriod,
-    SpellYear,
-    precipitation_spells,
-)
-from hydrolog.statistics.meteo_spi import (
-    DEFAULT_SCALES_MONTHS,
-    KACZOROWSKA_CLASSES,
-    SPI_LIMIT,
-    GammaFit,
-    SpiMonth,
-    SpiPeriod,
-    SpiScale,
-    SpiYear,
-    StandardizedPrecipitation,
-    fit_gamma,
-    month_precipitation_class,
-    spi_values,
-    standardized_precipitation_index,
-    year_precipitation_class,
-)
-from hydrolog.statistics.meteo_temperature import (
-    TEMPERATURE_INDICES,
-    DegreeDays,
-    DegreeDaysMonth,
-    DegreeDaysPeriod,
-    DegreeDaysYear,
-    TemperatureDays,
-    TemperatureDaysMonth,
-    TemperatureDaysPeriod,
-    TemperatureDaysYear,
-    TemperatureMeans,
-    TemperatureMeansMonth,
-    TemperatureMeansPeriod,
-    TemperatureMeansYear,
-    TemperatureMonthSummary,
-    TemperatureRange,
-    TemperatureRangeMonth,
-    TemperatureRangePeriod,
-    TemperatureRangeYear,
-    degree_days,
-    temperature_days,
-    temperature_means,
-    temperature_range,
-)
-from hydrolog.statistics.regime import (
-    FlowRegime,
-    RegimeCriteria,
-    RegimeType,
-    dynowska_regime_type,
-    flow_regime,
-    seasonality_index,
-)
-from hydrolog.statistics.seasonality import (
-    CircularMean,
-    DatedExtreme,
-    ExtremeSeasonality,
-    circular_mean_date,
-    daily_extremes,
-    extreme_seasonality,
-    half_year_extremes,
-)
-from hydrolog.statistics.signatures import (
-    FlowDays,
-    fdc_slope,
-    half_flow_date,
-    high_flow_days,
-    low_flow_days,
-    zero_flow_fraction,
-)
-from hydrolog.statistics.stationarity import (
-    MannKendallResult,
-    SenSlope,
-    mann_kendall_test,
-    sen_slope,
-)
-from hydrolog.statistics.volumes import (
-    DAY_SECONDS,
-    MonthVolume,
-    RunoffVolumes,
-    YearVolume,
-    runoff_volumes,
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any
+
+from szkarpawa.exceptions import (
+    ERROR_CODES,
+    CalculationError,
+    ConflictError,
+    ForbiddenPathError,
+    InputDataError,
+    InvalidParameterError,
+    MissingDependencyError,
+    NotFoundError,
+    OutputError,
+    SzkarpawaError,
 )
 
+if TYPE_CHECKING:
+    from szkarpawa import CommandResult, Document, ParsedCommand
+
+__version__ = "0.1.0.dev0"
+__author__ = "Piotr de Bever"
+
 __all__ = [
-    # Characteristic values
-    "CHARACTERISTIC_KEYS",
-    "CharacteristicValues",
-    "FirstDegreeValues",
-    "HalfYearExtremes",
-    "HalfYearPart",
-    "HalfYearValues",
-    "PeriodValues",
-    "SecondDegreeValues",
-    "annual_extremes_from_half_years",
-    "calculate_characteristic_values",
-    "characteristic_labels",
-    "characteristic_values_from_half_years",
-    "first_degree_labels",
-    "DailyStatistics",
-    "MonthlyStatistics",
-    "calculate_daily_statistics",
-    "calculate_monthly_statistics",
-    # Events beyond a level
-    "ThresholdEvent",
-    "ThresholdEventYear",
-    "ThresholdEvents",
-    "threshold_events",
-    "threshold_runs",
-    # Duration curves
-    "CURVE_PERCENTS",
-    "DEFAULT_PERCENTS",
-    "DurationClass",
-    "DurationCurve",
-    "ModalClass",
-    "duration_curve",
-    "exceedance_values",
-    # Runoff volumes
-    "DAY_SECONDS",
-    "MonthVolume",
-    "RunoffVolumes",
-    "YearVolume",
-    "runoff_volumes",
-    # Regime
-    "FlowRegime",
-    "RegimeCriteria",
-    "RegimeType",
-    "dynowska_regime_type",
-    "flow_regime",
-    "seasonality_index",
-    # Seasonality of annual extremes
-    "CircularMean",
-    "DatedExtreme",
-    "ExtremeSeasonality",
-    "circular_mean_date",
-    "daily_extremes",
-    "extreme_seasonality",
-    "half_year_extremes",
-    # Harmonics of the annual cycle
-    "AnnualCycle",
-    "Harmonic",
-    "HarmonicFit",
-    "HarmonicYear",
-    "annual_cycle",
-    "harmonic_fit",
-    # Baseflow
-    "BaseflowSeparation",
-    "BaseflowYear",
-    "RecessionConstant",
-    "baseflow_index",
-    "baseflow_separation",
-    "lyne_hollick_filter",
-    "recession_constant",
-    "recession_ratio",
-    # Hydrological signatures
-    "FlowDays",
-    "fdc_slope",
-    "half_flow_date",
-    "high_flow_days",
-    "low_flow_days",
-    "zero_flow_fraction",
-    # Flood frequency
-    "FloodFrequencyAnalysis",
-    "FrequencyAnalysisResult",
-    "FIT_METHODS",
-    "FitMethod",
-    "EmpiricalFrequency",
-    # Intervals of the quantiles (ECO-091)
-    "ConfidenceInterval",
-    "BootstrapInterval",
-    "DeltaInterval",
-    "quantile_interval_bootstrap",
-    "quantile_interval_delta",
-    # Low-flow
-    "LowFlowAnalysis",
-    "LowFlowFrequencyResult",
-    "LowFlowEmpiricalFrequency",
-    "LowFlowSequence",
-    "LowFlowAnalysisResult",
-    "fit_fisher_tippett_minima",
-    # Stationarity
-    "mann_kendall_test",
-    "MannKendallResult",
-    "SenSlope",
-    "sen_slope",
-    # Homogeneity
-    "homogeneity_tests",
-    "HomogeneityPart",
-    "HomogeneityResult",
-    "TwoSampleTestResult",
-    "PettittResult",
-    # Meteorological statistics
-    "YEAR_TYPES",
-    "PRECIPITATION_INDICES",
-    "DEFAULT_DURATIONS_DAYS",
-    "DEFAULT_THRESHOLDS_MM",
-    "DEFAULT_WET_DAY_MM",
-    "DEFAULT_PERCENTILES",
-    "MIN_WET_DAYS",
-    "PCI_CLASSES",
-    "SI_CLASSES",
-    "PrecipitationSums",
-    "PrecipitationSumYear",
-    "PrecipitationSumPeriod",
-    "PrecipitationMonthSum",
-    "PrecipitationMonthStatistics",
-    "PrecipitationMaxima",
-    "PrecipitationMaximaYear",
-    "PrecipitationMaximaPeriod",
-    "PrecipitationDuration",
-    "PrecipitationDurationSummary",
-    "PrecipitationMonthMaximum",
-    "PrecipitationMonthMaximumSummary",
-    "PrecipitationDays",
-    "PrecipitationDaysYear",
-    "PrecipitationDaysMonth",
-    "PrecipitationDaysPeriod",
-    "PrecipitationIntensity",
-    "PrecipitationIntensityYear",
-    "PrecipitationIntensityMonth",
-    "PrecipitationIntensityPeriod",
-    "HeavyPrecipitation",
-    "HeavyPrecipitationYear",
-    "HeavyPrecipitationPeriod",
-    "PrecipitationSeasonality",
-    "PrecipitationSeasonalityYear",
-    "PrecipitationSeasonalityPeriod",
-    "PrecipitationRegimeMonth",
-    "precipitation_sums",
-    "precipitation_maxima",
-    "precipitation_days",
-    "precipitation_intensity",
-    "heavy_precipitation",
-    "precipitation_seasonality",
-    "precipitation_concentration_index",
-    "pci_class",
-    "si_class",
-    "DEFAULT_SPELL_THRESHOLD_MM",
-    "SPELL_CLASSES",
-    "SPELL_COUNT_DAYS",
-    "PrecipitationSpell",
-    "PrecipitationSpells",
-    "SpellClass",
-    "SpellPeriod",
-    "SpellYear",
-    "precipitation_spells",
-    "DEFAULT_SCALES_MONTHS",
-    "KACZOROWSKA_CLASSES",
-    "SPI_LIMIT",
-    "GammaFit",
-    "SpiMonth",
-    "SpiPeriod",
-    "SpiScale",
-    "SpiYear",
-    "StandardizedPrecipitation",
-    "fit_gamma",
-    "spi_values",
-    "month_precipitation_class",
-    "year_precipitation_class",
-    "standardized_precipitation_index",
-    "TEMPERATURE_INDICES",
-    "TemperatureMeans",
-    "TemperatureMeansYear",
-    "TemperatureMeansMonth",
-    "TemperatureMeansPeriod",
-    "TemperatureMonthSummary",
-    "TemperatureDays",
-    "TemperatureDaysYear",
-    "TemperatureDaysMonth",
-    "TemperatureDaysPeriod",
-    "DegreeDays",
-    "DegreeDaysYear",
-    "DegreeDaysMonth",
-    "DegreeDaysPeriod",
-    "TemperatureRange",
-    "TemperatureRangeYear",
-    "TemperatureRangeMonth",
-    "TemperatureRangePeriod",
-    "temperature_means",
-    "temperature_days",
-    "degree_days",
-    "temperature_range",
-    "SNOW_COVER_CM",
-    "SNOW_SEASON_MONTHS",
-    "SnowCover",
-    "SnowYear",
-    "SnowMonth",
-    "SnowPeriod",
-    "snow_cover",
-    "HYDROTHERMAL_MONTHS",
-    "SIELIANINOV_CLASSES",
-    "HydrothermalCoefficient",
-    "HydrothermalYear",
-    "HydrothermalMonth",
-    "HydrothermalMonthSummary",
-    "HydrothermalPeriod",
-    "hydrothermal_coefficient",
-    "sielianinov_class",
+    "ERROR_CODES",
+    "CalculationError",
+    "ConflictError",
+    "ForbiddenPathError",
+    "InputDataError",
+    "InvalidParameterError",
+    "MissingDependencyError",
+    "NotFoundError",
+    "OutputError",
+    "SzkarpawaError",
+    "__version__",
+    "check_command",
+    "command_schema",
+    "format_command",
+    "list_commands",
+    "parse_command",
+    "run_command",
+    "validate_command",
 ]
+
+
+def list_commands(*, limit: int | None = None, cursor: str | None = None) -> Document:
+    """List the commands of the catalog.
+
+    Parameters
+    ----------
+    limit : int, optional
+        Commands per page; ``None`` lists all of them.
+    cursor : str, optional
+        ``page.next_cursor`` of the previous page.
+
+    Returns
+    -------
+    Document
+        The ``statystyk-command-list/1`` document (``to_dict()``, ``to_json()``).
+
+    Raises
+    ------
+    InvalidParameterError
+        If ``limit`` or ``cursor`` is invalid.
+
+    Examples
+    --------
+    >>> import statystyk
+    >>> statystyk.list_commands().to_dict()["schema"]
+    'statystyk-command-list/1'
+    """
+    from statystyk.tool import TOOL
+
+    return TOOL.list_commands(limit=limit, cursor=cursor)
+
+
+def command_schema(command: str, /) -> Document:
+    """Describe one command: options, result, effects, rules, examples and errors.
+
+    Parameters
+    ----------
+    command : str
+        Command name (``"series trend"``) or ``operation_id``
+        (``"statystyk_series_trend"``).
+
+    Returns
+    -------
+    Document
+        The ``statystyk-commands/1`` document holding that command.
+
+    Raises
+    ------
+    NotFoundError
+        If the command does not exist; ``details.suggestions`` lists similar names.
+
+    Examples
+    --------
+    >>> import statystyk
+    >>> statystyk.command_schema("series trend").to_dict()["commands"][0]["name"]
+    'series trend'
+    """
+    from statystyk.tool import TOOL
+
+    return TOOL.command_schema(command)
+
+
+def validate_command(command: str, /, **options: Any) -> dict[str, Any]:
+    """Validate the options of a command and fill in the defaults, without effects.
+
+    Parameters
+    ----------
+    command : str
+        Command name or ``operation_id``.
+    **options
+        The options of the command, named as in its catalog entry.
+
+    Returns
+    -------
+    dict
+        The normalized options with the defaults applied.
+
+    Raises
+    ------
+    NotFoundError
+        If the command does not exist.
+    InvalidParameterError
+        If an option is unknown, missing, of the wrong type or out of range
+        (``details.option`` and ``details.reason`` say which).
+
+    Examples
+    --------
+    >>> import statystyk
+    >>> statystyk.validate_command("series trend", values=[1.0, 3.0, 2.0])["alpha"]
+    0.05
+    """
+    from statystyk.tool import TOOL
+
+    return TOOL.validate_command(command, options)
+
+
+def check_command(command: str, /, **options: Any) -> CommandResult:
+    """Plan a writing command without effects (the plan of ``--check``).
+
+    Statystyk's own commands write no file, so only a framework command that writes
+    has a plan.
+
+    Parameters
+    ----------
+    command : str
+        Command name or ``operation_id`` of a command that writes a file.
+    **options
+        The options of the command.
+
+    Returns
+    -------
+    CommandResult
+        The result envelope with ``check`` true.
+
+    Raises
+    ------
+    InvalidParameterError
+        If the command is read-only (it has no plan) or the options are invalid.
+    """
+    from statystyk.tool import TOOL
+
+    return TOOL.check_command(command, options)
+
+
+def run_command(command: str, /, **options: Any) -> CommandResult:
+    """Run a command of the catalog and return its result envelope.
+
+    Parameters
+    ----------
+    command : str
+        Command name or ``operation_id``.
+    **options
+        The options of the command, named as in its catalog entry.
+
+    Returns
+    -------
+    CommandResult
+        The ``statystyk-result/1`` envelope (``to_dict()``, ``to_json()``).
+
+    Raises
+    ------
+    SzkarpawaError
+        The error of the command, with ``code``, ``details`` and ``hint``.
+
+    Examples
+    --------
+    >>> import statystyk
+    >>> envelope = statystyk.run_command("series trend", values=[1.0, 2.0, 4.0, 3.0])
+    >>> envelope.to_dict()["status"]
+    'ok'
+    """
+    from statystyk.tool import TOOL
+
+    return TOOL.run_command(command, options)
+
+
+def format_command(
+    command: str,
+    options: Mapping[str, Any] | None = None,
+    run: Mapping[str, Any] | None = None,
+) -> str:
+    """Write the canonical command line of a call (AGI-2.1).
+
+    Parameters
+    ----------
+    command : str
+        Command name (``"series trend"``) or ``operation_id``.
+    options : Mapping[str, Any], optional
+        The options of the call, named as in the catalog entry (JSON-native values;
+        ``None`` is "not given").
+    run : Mapping[str, Any], optional
+        Run flags: ``json``, ``verbose``, ``quiet`` (booleans) and ``lang``
+        (``"pl"`` or ``"en"``).
+
+    Returns
+    -------
+    str
+        ``statystyk <group> <verb> --option value ...``.
+
+    Examples
+    --------
+    >>> import statystyk
+    >>> statystyk.format_command("series trend", {"values": [1, 2, 3]})
+    'statystyk series trend --values 1,2,3'
+    """
+    from statystyk.tool import TOOL
+
+    return TOOL.format_command(command, options, run=run)
+
+
+def parse_command(line: str) -> ParsedCommand:
+    """Read a command line of Statystyk (AGI-2.1).
+
+    Parameters
+    ----------
+    line : str
+        A line of the program, ``statystyk <group> <verb> --option value ...``.
+
+    Returns
+    -------
+    ParsedCommand
+        The command, its options and its run flags.
+
+    Examples
+    --------
+    >>> import statystyk
+    >>> statystyk.parse_command("statystyk series trend --values 1,2,3").command
+    'series trend'
+    """
+    from statystyk.tool import TOOL
+
+    return TOOL.parse_command(line)

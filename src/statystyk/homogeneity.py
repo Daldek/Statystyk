@@ -11,7 +11,7 @@ by their specs (Nogat's computation standard, ADR-0050, ADR-0063): :data:`PETTIT
 (``pettitt``, :func:`pettitt`) and :data:`KS_EXACT` (``ks_exact``,
 :func:`ks_exact`); ``docs/FORMULAS.md`` shows their equations, ranges and sources.
 Mann-Whitney's U and the Kolmogorov-Smirnov test without ties are SciPy's, listed
-as delegated computations (``hydrolog._formulas.DELEGATED``).
+as delegated computations (``szkarpawa._formulas.DELEGATED``).
 
 References
 ----------
@@ -30,7 +30,7 @@ Pettitt, A.N. (1979). A non-parametric approach to the change-point problem.
 Examples
 --------
 >>> import numpy as np
->>> from hydrolog.statistics.homogeneity import homogeneity_tests, ks_exact, pettitt
+>>> from statystyk.homogeneity import homogeneity_tests, ks_exact, pettitt
 >>> maxima = np.array([52.0, 48.0, 55.0, 50.0, 47.0, 81.0, 86.0, 79.0, 90.0, 84.0])
 >>> result = homogeneity_tests(maxima, np.arange(2001, 2011))
 >>> result.split_year, result.pettitt.change_point_year
@@ -62,11 +62,10 @@ from typing import Final, NamedTuple
 import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import ks_2samp, mannwhitneyu, rankdata
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa._formulas import checked_inputs, checked_outputs
+from szkarpawa._serialization import JsonResultMixin
+from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -277,7 +276,7 @@ def _negated(x: Values) -> dict[str, object]:
 PETTITT: Final = FormulaSpec(
     name="pettitt",
     title="Pettitt's change-point test: K, the change point and the approximate p",
-    function="hydrolog.statistics.homogeneity.pettitt",
+    function="statystyk.homogeneity.pettitt",
     family="statistic",
     equation=(
         "U_t = 2 sum_{i<=t} r_i - t (n + 1) = sum_{i<=t} sum_{j>t} sgn(x_i - x_j) for "
@@ -557,7 +556,7 @@ KS_EXACT: Final = FormulaSpec(
     name="ks_exact",
     title="Exact two-sided p-value of the two-sample Kolmogorov-Smirnov D, ties "
     "respected",
-    function="hydrolog.statistics.homogeneity.ks_exact",
+    function="statystyk.homogeneity.ks_exact",
     family="statistic",
     equation=(
         "D = max_x |F1(x) - F2(x)| of the empirical distribution functions; p = "
@@ -766,7 +765,7 @@ SPECS: Final[tuple[FormulaSpec, ...]] = (PETTITT, KS_EXACT)
 TIER_B: Final[tuple[TierBSpec, ...]] = (
     TierBSpec(
         name="homogeneity_split",
-        function="hydrolog.statistics.homogeneity.homogeneity_tests",
+        function="statystyk.homogeneity.homogeneity_tests",
         definition="the first part is the first n // 2 values, or the values of the "
         "years before split_year; the second part the rest",
         convention="split_year and Pettitt's change_point_year name the year of the "
@@ -780,7 +779,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
     ),
     TierBSpec(
         name="homogeneity_parts",
-        function="hydrolog.statistics.homogeneity.homogeneity_tests",
+        function="statystyk.homogeneity.homogeneity_tests",
         definition="each part of the split, before and after, has the years of its "
         "first and last value, its number of values n, their arithmetic mean and "
         "their median",
@@ -796,7 +795,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
     ),
     TierBSpec(
         name="homogeneity_decision",
-        function="hydrolog.statistics.homogeneity.homogeneity_tests",
+        function="statystyk.homogeneity.homogeneity_tests",
         definition="a test is homogeneous when its p-value is at least alpha; "
         "Mann-Whitney's U is scipy's mannwhitneyu, the Kolmogorov-Smirnov p scipy's "
         "ks_2samp without ties or with m n >= 10000, else the spec ks_exact",
@@ -812,7 +811,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
 """The Tier B formulas of the module (Nogat CMP-2.2)."""
 
 
-# --- the three tests of a split series, as stats homogeneity gives them --------------
+# --- the three tests of a split series, as series homogeneity gives them --------------
 
 
 @dataclass

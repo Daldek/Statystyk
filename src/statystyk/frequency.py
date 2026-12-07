@@ -1,8 +1,8 @@
 """Distributions of annual extremes: sample statistics and parameter estimators.
 
 The formulas of the frequency analyses of annual maxima
-(:class:`~hydrolog.statistics.FloodFrequencyAnalysis`) and minima
-(:func:`~hydrolog.statistics.fit_fisher_tippett_minima`), declared by their specs
+(:class:`~statystyk.extremes.FrequencyAnalysis`) and minima
+(Hydrolog's ``fit_fisher_tippett_minima``), declared by their specs
 (Nogat's computation standard, ADR-0050): the sample's product moments
 (:data:`MOMENTS`, ``sample_moments``) and L-moments (:data:`L_MOMENTS`,
 ``sample_l_moments``), the estimators of the parameters of the log-normal, GEV,
@@ -14,7 +14,7 @@ the Akaike information criterion (:data:`AKAIKE`, ``akaike_information_criterion
 
 Examples
 --------
->>> from hydrolog.statistics.frequency import sample_l_moments, sample_moments
+>>> from statystyk.frequency import sample_l_moments, sample_moments
 >>> sample_l_moments([1.0, 2.0, 3.0, 4.0, 10.0])
 SampleLMoments(l1=4.0, l2=2.0, t3=0.5)
 >>> sample_moments([1.0, 2.0, 3.0, 4.0, 5.0]).skewness
@@ -36,9 +36,8 @@ from numpy.typing import NDArray
 from scipy.optimize import brentq, minimize
 from scipy.special import erfinv, gamma, gammaln, zeta
 from scipy.stats import genextreme, lognorm, pearson3, weibull_min
-
-from hydrolog._formulas import ERRORS, checked_inputs, checked_outputs
-from hydrolog.nogat_formulas import (
+from szkarpawa._formulas import ERRORS, checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -407,7 +406,7 @@ _EXACT: Final = Tolerance(
 MOMENTS: Final = FormulaSpec(
     name="sample_moments",
     title="Mean, standard deviation and skewness of a sample (product moments)",
-    function="hydrolog.statistics.frequency.sample_moments",
+    function="statystyk.frequency.sample_moments",
     family="statistic",
     equation=(
         "mean = sum(x) / n; s = sqrt(sum((x - mean)**2) / (n - 1)); G = sqrt(n (n - "
@@ -653,7 +652,7 @@ L_MOMENTS: Final = FormulaSpec(
     name="sample_l_moments",
     title="L-moments and L-skewness of a sample (unbiased probability-weighted "
     "moments)",
-    function="hydrolog.statistics.frequency.sample_l_moments",
+    function="statystyk.frequency.sample_l_moments",
     family="statistic",
     equation=(
         "b_r = n^-1 C(n - 1, r)^-1 sum_j C(j - 1, r) x(j) over the ascending sample "
@@ -850,7 +849,7 @@ def sample_l_moments(
 _KZGW_FITS: Final = Source(
     citation=_KZGW,
     locator="examples 3.2 to 3.4 (the Czarna at Polana, the Rypienica at Rypin, the "
-    "Świślina at Rzepin, tables 3.5, 3.10 and 3.13): the parameters Hydrolog's four "
+    "Świślina at Rzepin, tables 3.5, 3.10 and 3.13): the parameters Statystyk's four "
     "estimators give their annual maxima, with the log-normal and Weibull parameters "
     "the examples print (pp. 47-48 and 53-54)",
     url=_KZGW_URL,
@@ -860,7 +859,7 @@ _DESIGN_PERIODS: Final = Source(
     "warunków technicznych, jakim powinny odpowiadać budowle hydrotechniczne i ich "
     "usytuowanie (Dz.U. 2007 nr 86 poz. 579); Dz.U. 2026 poz. 692 repeats its values",
     locator="załącznik nr 4: the control flood of a structure of class I at p = "
-    "0.02 %, 5,000 years; Hydrolog's default return periods start at 2 years",
+    "0.02 %, 5,000 years; Statystyk's default return periods start at 2 years",
     url="https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20070860579",
 )
 _SCIPY_STATS: Final = Source(
@@ -1017,7 +1016,7 @@ GEV_QUANTILES: Final = FormulaSpec(
     name="gev_quantiles",
     title="Quantiles of the generalized extreme value (GEV) distribution for return "
     "periods",
-    function="hydrolog.statistics.frequency.gev_quantiles",
+    function="statystyk.frequency.gev_quantiles",
     family="statistic",
     equation=(
         "Q_T = loc + scale (1 - y**c) / c with y = -ln(1 - 1/T); Q_T = loc - scale "
@@ -1036,7 +1035,7 @@ GEV_QUANTILES: Final = FormulaSpec(
             Range(
                 test_low=-1.0,
                 test_high=50.0,
-                test_reason="the shapes of Hydrolog's estimators: above -1 by the "
+                test_reason="the shapes of Statystyk's estimators: above -1 by the "
                 "L-moments (where the GEV has a mean), at most 50, the end of the "
                 "brackets of the L-moment and moment solvers",
             ),
@@ -1175,7 +1174,7 @@ def _log_normal_closed_form(run: Callable[..., Values]) -> None:
 LOG_NORMAL_QUANTILES: Final = FormulaSpec(
     name="log_normal_quantiles",
     title="Quantiles of the log-normal distribution for return periods",
-    function="hydrolog.statistics.frequency.log_normal_quantiles",
+    function="statystyk.frequency.log_normal_quantiles",
     family="statistic",
     equation=(
         "Q_T = loc + scale exp(s z) with z the standard normal quantile of the "
@@ -1204,7 +1203,7 @@ LOG_NORMAL_QUANTILES: Final = FormulaSpec(
         _parameter(
             "loc",
             r"\epsilon",
-            "Lower bound: 0 for the two-parameter distribution of Hydrolog's fits.",
+            "Lower bound: 0 for the two-parameter distribution of Statystyk's fits.",
             _ANY_VALUE,
             (0.0, 0.4),
         ),
@@ -1337,7 +1336,7 @@ def _normal_limit(run: Callable[..., Values]) -> None:
 PEARSON3_QUANTILES: Final = FormulaSpec(
     name="pearson3_quantiles",
     title="Quantiles of the Pearson type III distribution for return periods",
-    function="hydrolog.statistics.frequency.pearson3_quantiles",
+    function="statystyk.frequency.pearson3_quantiles",
     family="statistic",
     equation=(
         "Q_T = loc + K(skew, T) scale, K the frequency factor: the standardised "
@@ -1501,7 +1500,7 @@ def _finite_weibull(x: Values) -> bool:
 WEIBULL_QUANTILES: Final = FormulaSpec(
     name="weibull_quantiles",
     title="Quantiles of the three-parameter Weibull distribution for return periods",
-    function="hydrolog.statistics.frequency.weibull_quantiles",
+    function="statystyk.frequency.weibull_quantiles",
     family="statistic",
     equation=(
         "Q_T = loc + scale (ln T)**(1/k): F(x) = 1 - exp(-((x - loc) / scale)**k) "
@@ -2069,7 +2068,7 @@ def _least_squares(name: str, data: NDArray[np.float64]) -> _Search:
     They minimise Σ (x(j) - Q(j / (n + 1)))² over the ascending sample x(j), Q the
     quantile function of the distribution: the quantiles at the Weibull plotting
     positions of the empirical frequency of
-    :class:`~hydrolog.statistics.FloodFrequencyAnalysis`. The search runs on the
+    :class:`~statystyk.extremes.FrequencyAnalysis`. The search runs on the
     standardised sample (:func:`_standardised`; the log-normal, of location 0, only
     divided by its spread) from the moments' estimate: Nelder-Mead on the logarithm
     of the scale and of the log-normal and Weibull shapes, which stay positive, run
@@ -2361,7 +2360,7 @@ def _fitted_moments(run: Callable[..., Values]) -> None:
 FIT_L_MOMENTS: Final = FormulaSpec(
     name="fit_l_moments",
     title="Parameters of a distribution of annual maxima by the method of L-moments",
-    function="hydrolog.statistics.frequency.fit_l_moments",
+    function="statystyk.frequency.fit_l_moments",
     family="statistic",
     equation=(
         "the distribution whose L-moments are the sample's l1, l2 and t3: log-normal "
@@ -2509,7 +2508,7 @@ def fit_l_moments(
 FIT_MOMENTS: Final = FormulaSpec(
     name="fit_moments",
     title="Parameters of a distribution of annual maxima by the method of moments",
-    function="hydrolog.statistics.frequency.fit_moments",
+    function="statystyk.frequency.fit_moments",
     family="statistic",
     equation=(
         "the distribution whose mean, standard deviation and skewness are the "
@@ -2685,7 +2684,7 @@ def _likelihood_maximum(run: Callable[..., Values]) -> None:
 FIT_MAXIMUM_LIKELIHOOD: Final = FormulaSpec(
     name="fit_maximum_likelihood",
     title="Parameters of a distribution of annual maxima by maximum likelihood",
-    function="hydrolog.statistics.frequency.fit_maximum_likelihood",
+    function="statystyk.frequency.fit_maximum_likelihood",
     family="statistic",
     equation=(
         "the parameters that maximise the log-likelihood sum_i ln f(x_i; shape, loc, "
@@ -2816,7 +2815,7 @@ FIT_MAXIMUM_LIKELIHOOD: Final = FormulaSpec(
             kind="frozen",
             description="evd 2.3.7.1 fgev, extRemes 2.2.1 fevd, ismev 1.43 gev.fit "
             "and lmomco 2.5.8 mle2par on seven samples, R 4.5.3, 2026-11-18: "
-            "Hydrolog's log-likelihood is not lower",
+            "Statystyk's log-likelihood is not lower",
             test="tests/oracles/frequency_ml_r.csv (tests/unit/"
             "test_maximum_likelihood.py)",
             conventions=(
@@ -2895,7 +2894,7 @@ FIT_LEAST_SQUARES: Final = FormulaSpec(
     name="fit_least_squares",
     title="Parameters of a distribution of annual maxima by least squares on the "
     "plotting positions",
-    function="hydrolog.statistics.frequency.fit_least_squares",
+    function="statystyk.frequency.fit_least_squares",
     family="statistic",
     equation=(
         "the parameters that minimise sum_j (x(j) - Q(j / (n + 1)))**2 over the "
@@ -3108,7 +3107,7 @@ def _fitted_variables() -> tuple[Variable, ...]:
             Range(
                 test_low=-9.0,
                 test_high=50.0,
-                test_reason="the shapes of Hydrolog's estimators: a Pearson III "
+                test_reason="the shapes of Statystyk's estimators: a Pearson III "
                 "skewness above -9 by least squares, a GEV c and a Weibull shape of "
                 "at most 50",
             ),
@@ -3210,7 +3209,7 @@ def _a_squared_by_the_integral(run: Callable[..., Values]) -> None:
 ANDERSON_DARLING: Final = FormulaSpec(
     name="anderson_darling",
     title="Anderson-Darling statistic A² of a sample against a fitted distribution",
-    function="hydrolog.statistics.frequency.anderson_darling",
+    function="statystyk.frequency.anderson_darling",
     family="statistic",
     equation=(
         "A² = -n - sum_i (2 i - 1) / n [ln F(x_(i)) + ln(1 - F(x_(n+1-i)))] over the "
@@ -3303,7 +3302,7 @@ ANDERSON_DARLING: Final = FormulaSpec(
         "the statistic of a distribution given in advance (case 0 of Stephens 1974), "
         "here at the parameters estimated from the same sample: its critical values "
         "are not case 0's",
-        "the critical values FloodFrequencyAnalysis gives a fit by L-moments are "
+        "the critical values FrequencyAnalysis gives a fit by L-moments are "
         "those of a parametric bootstrap of that fit (ADR-0048): 999 samples of n "
         "values drawn from it with the seed 20261118, each refitted by L-moments; a "
         "fit by another method has none",
@@ -3480,7 +3479,7 @@ def _aic_of_the_doubled_sample(run: Callable[..., Values]) -> None:
 AKAIKE: Final = FormulaSpec(
     name="akaike_information_criterion",
     title="Akaike information criterion of a distribution fitted to a sample",
-    function="hydrolog.statistics.frequency.akaike_information_criterion",
+    function="statystyk.frequency.akaike_information_criterion",
     family="statistic",
     equation=(
         "AIC = 2 k - 2 sum_i ln f(x_i; shape, loc, scale), f the density at the "
@@ -3586,7 +3585,7 @@ AKAIKE: Final = FormulaSpec(
         "k counts the parameters fitted: 2 for the log-normal, whose location is fixed "
         "at 0, 3 for the others",
         "a fit that leaves a value outside its support has no finite AIC: "
-        "FloodFrequencyAnalysis gives it an infinite AIC without the formula, with "
+        "FrequencyAnalysis gives it an infinite AIC without the formula, with "
         "the notice outside_support, and ranks it last",
         "ln f of scipy.stats at the parameters of its lognorm, genextreme, pearson3 "
         "or weibull_min, summed exactly rounded (math.fsum)",

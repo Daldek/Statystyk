@@ -1,0 +1,65 @@
+"""The declaration of Statystyk as a tool on Szkarpawa (:data:`TOOL`).
+
+Statystyk declares its catalog (the groups ``series`` and ``aggregate``), its notices,
+typical ranges, formula modules, providers' lines and guide once; Szkarpawa makes from
+it the Python functions of AGI-2.1, the command line (``statystyk``), the MCP server
+(``statystyk mcp``), the REST server (``statystyk server``) and the agent guides. Every
+name it publishes carries the prefix ``statystyk``: ``statystyk-result/1``,
+``statystyk_<group>_<verb>``, ``STATYSTYK_*`` and ``[statystyk]`` of ``nogat.toml``.
+"""
+
+from __future__ import annotations
+
+from typing import Final
+
+from szkarpawa import Tool
+from szkarpawa.tool import CONFIG_GROUP, META_GROUP
+
+from statystyk import __version__
+from statystyk._attribution import Attribution
+from statystyk._formulas import FORMULA_MODULES
+from statystyk._ranges import TYPICAL_RANGES
+from statystyk.catalog.notices import NOTICES
+from statystyk.guide import GUIDE
+
+__all__ = ["TOOL"]
+
+TOOL: Final = Tool(
+    name="statystyk",
+    title="Statystyk",
+    version=__version__,
+    package="statystyk",
+    ref="statystyk.tool:TOOL",
+    summary=(
+        "General statistics of a series: frequency of annual maxima, trend, "
+        "homogeneity, harmonics, seasonality, threshold events, duration curves, "
+        "daily and monthly statistics."
+    ),
+    summary_pl=(
+        "Statystyka ogólna szeregu: częstość maksimów rocznych, trend, jednorodność, "
+        "harmoniki, sezonowość, epizody progowe, krzywe czasu trwania, statystyki "
+        "dobowe i miesięczne."
+    ),
+    groups=(
+        "statystyk.catalog.series",
+        "statystyk.catalog.aggregate",
+        CONFIG_GROUP,
+        META_GROUP,
+    ),
+    notices=NOTICES,
+    ranges=TYPICAL_RANGES,
+    formula_modules=FORMULA_MODULES,
+    attribution=Attribution.from_lines,
+    guide=GUIDE,
+    # The command line shows the bounds of the first level of `intervals` beside the
+    # quantiles of `series frequency` and the median annual curve of
+    # `series duration-curve`, as Hydrolog 0.12.0 did (szkarpawa 0.2.0).
+    interval_estimates=("quantiles", "annual_median_values"),
+    mcp_instructions=(
+        "Statystyk computes offline on numbers or local CSV/JSON files: a station's "
+        "series exported by Obserwator, or a hydrolog-series/1 document handed off by "
+        "Archiwista. Dated series are read by hydrological years (November to "
+        "October)."
+    ),
+)
+"""Statystyk."""

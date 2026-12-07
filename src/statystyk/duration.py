@@ -68,12 +68,10 @@ from typing import Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog._warnings import IntervalNotComputed
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa._formulas import checked_inputs, checked_outputs
+from szkarpawa._serialization import JsonResultMixin
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Constraint,
     FormulaSpec,
     Limit,
@@ -90,17 +88,19 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
-from hydrolog.statistics._hydrological_year import (
+
+from statystyk._hydrological_year import (
     FIRST_MONTH,
     days_in_hydrological_year,
     hydrological_year,
 )
-from hydrolog.statistics.intervals import (
+from statystyk._warnings import IntervalNotComputed
+from statystyk.intervals import (
     ConfidenceInterval,
     interval_entries,
     intervals_not_computed,
 )
-from hydrolog.statistics.intervals import (
+from statystyk.intervals import (
     confidence_levels as asked_levels,
 )
 
@@ -288,8 +288,8 @@ def _mirrored(x: Values) -> dict[str, object]:
 
 
 _CURVE_PERCENTS_SOURCE: Final = Source(
-    citation="Hydrolog's duration curve: CURVE_PERCENTS of hydrolog.statistics."
-    "duration, the percentages of every drawn curve, and the table's "
+    citation="The duration curve: CURVE_PERCENTS of statystyk.duration, the "
+    "percentages of every drawn curve, and the table's "
     "DEFAULT_PERCENTS; the thresholds Q70, Q90 and Q95 of Polish low-flow studies "
     "(Tokarczyk 2010, p. 32; Tomaszewski 2012, p. 68) lie between",
     locator="0.1 to 99.9 %",
@@ -311,7 +311,7 @@ EXCEEDANCE_VALUES: Final = FormulaSpec(
     name="exceedance_values",
     title="Values of the duration curve equalled or exceeded on p % of the days "
     "(Weibull positions, linear interpolation)",
-    function="hydrolog.statistics.duration.exceedance_values",
+    function="statystyk.duration.exceedance_values",
     family="statistic",
     equation=(
         "q(1) >= ... >= q(n) the n values with a value; h = (n + 1) p / 100, i = "
@@ -473,7 +473,8 @@ EXCEEDANCE_VALUES: Final = FormulaSpec(
         "beyond the extreme positions 100 / (n + 1) and 100 n / (n + 1) % the end "
         "values hold, as R6 sets k = 0 to the minimum and k >= N to the maximum; "
         "Vogel and Fennessey leave Q_p,2 undefined before the first position and "
-        "recommend interpolating to q(n+1) = 0 after the last, which Hydrolog does not",
+        "recommend interpolating to q(n+1) = 0 after the last, which Statystyk does "
+        "not",
         "not the class method of Searcy (1959) and WMO-No. 1029 (sect. 6.1), whose "
         "share of a class is i / N, nor lfstat's Qxx (R's quantile type 7)",
         "equal values (ties) keep a position each and zeros are values; a day without "
@@ -496,10 +497,7 @@ EXCEEDANCE_VALUES: Final = FormulaSpec(
         "test_gaps_are_left_out: a day without a value is left out, never a NaN of the "
         "curve",
     },
-    reference_cases=(
-        "tests/fixtures/formulas/daily-cases.json",
-        "tests/fixtures/formulas/camels-pl-cases.json",
-    ),
+    reference_cases=("tests/fixtures/formulas/daily-cases.json",),
     oracles=(
         Oracle(
             kind="exact",
@@ -735,7 +733,7 @@ DURATION_CURVE_ANNUAL_MEDIAN_INTERVAL: Final = FormulaSpec(
     name="duration_curve_annual_median_interval",
     title="Median annual flow-duration curve and its confidence interval by order "
     "statistics (binomial coverage, the years independent)",
-    function="hydrolog.statistics.duration.annual_median_interval",
+    function="statystyk.duration.annual_median_interval",
     family="statistic",
     equation=(
         "Q_p(1) <= ... <= Q_p(N) the N annual values of a percentage p in order; "
@@ -1537,7 +1535,7 @@ def duration_curve(
 TIER_B: Final = (
     TierBSpec(
         name="duration_curve_days",
-        function="hydrolog.statistics.duration.duration_curve",
+        function="statystyk.duration.duration_curve",
         definition="the days the curve and the classes take: every day with a value, "
         "or only those of one calendar month (month); their count n_values, minimum, "
         "maximum, mean and median, the curve at CURVE_PERCENTS and the table at "
@@ -1552,7 +1550,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="duration_classes",
-        function="hydrolog.statistics.duration.duration_curve",
+        function="statystyk.duration.duration_curve",
         definition="classes of equal width w, [k w, (k + 1) w) from the multiple of w "
         "at or below the smallest value to the class of the largest, or bin_count "
         "classes of equal steps of log10 between the smallest positive and the "
@@ -1573,7 +1571,7 @@ TIER_B: Final = (
     ),
     TierBSpec(
         name="annual_duration_curves",
-        function="hydrolog.statistics.duration.duration_curve",
+        function="statystyk.duration.duration_curve",
         definition="the curve of each complete hydrological year at CURVE_PERCENTS "
         "(spec exceedance_values) from the days of that year, or with month from the "
         "days of that calendar month in it; a year is complete when each of its days "

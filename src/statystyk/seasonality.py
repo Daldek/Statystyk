@@ -12,8 +12,8 @@ length of times on the circles of their years (spec :data:`CIRCULAR_MEAN`),
 (:data:`TIER_B`). The annual extremes are those of the complete hydrological years of
 a daily series (:func:`daily_extremes`) or IMGW-PIB's published ones
 (:func:`half_year_extremes`, the larger of the half-year maxima, the smaller of the
-minima, as :func:`~hydrolog.statistics.characteristic_values_from_half_years`).
-``docs/FORMULAS.md`` shows the spec (ADR-0063).
+minima, :func:`~statystyk.half_years.annual_extremes_from_half_years`).
+``docs/FORMULAS.md`` shows the spec (Hydrolog's ADR-0063).
 
 Examples
 --------
@@ -52,11 +52,10 @@ from typing import Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa._formulas import checked_inputs, checked_outputs
+from szkarpawa._serialization import JsonResultMixin
+from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -74,14 +73,16 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
-from hydrolog.statistics._hydrological_year import (
+
+from statystyk._hydrological_year import (
     AnnualExtremes,
     annual_extremes,
     hydrological_year,
 )
-from hydrolog.statistics.characteristic import (
+from statystyk.half_years import (
     HalfYearValues,
-    characteristic_values_from_half_years,
+    annual_extremes_from_half_years,
+    has_values,
 )
 
 __all__ = [
@@ -329,7 +330,7 @@ CIRCULAR_MEAN: Final[FormulaSpec] = FormulaSpec(
     name="circular_mean",
     title="Mean direction and concentration of times on the circles of their years "
     "(Bayliss and Jones)",
-    function="hydrolog.statistics.seasonality.circular_mean",
+    function="statystyk.seasonality.circular_mean",
     family="statistic",
     equation="theta_i = 2 pi t_i / L_i; xbar = sum(cos theta_i) / n, ybar = "
     "sum(sin theta_i) / n; f = (atan2(ybar, xbar) mod 2 pi) / (2 pi); r = sqrt(xbar^2 "
@@ -508,11 +509,11 @@ CIRCULAR_MEAN: Final[FormulaSpec] = FormulaSpec(
     assumptions=(
         "the times are the dates of independent events, one annual extreme per year; "
         "Hall and Blöschl keep the stations where a Rayleigh test rejects uniform "
-        "dates, which Hydrolog does not compute",
+        "dates, which Statystyk does not compute",
     ),
     traps={
         "singular_at_bound": "atan2 at xbar = ybar = 0 has no direction: limit "
-        "opposite_times and test_no_direction_gives_the_start_of_the_year",
+        "opposite_times and test_no_direction_gives_a_fraction_in_the_year",
         "gap_propagation": "type cases elapsed_days-nan_element and "
         "year_days-nan_element: a gap is refused",
         "many_small_terms": "test_many_dates_keep_their_sums: 100,000 dates against "
@@ -572,7 +573,7 @@ _IMGW_HALF_YEARS = Source(
 TIER_B: Final[tuple[TierBSpec, ...]] = (
     TierBSpec(
         name="circular_mean_of_dates",
-        function="hydrolog.statistics.seasonality.circular_mean_date",
+        function="statystyk.seasonality.circular_mean_date",
         definition="The time of each date, its day of the calendar year (1 = 1 "
         "January) minus a half, and the length of its year, 365 or 366 days; their "
         "circular_mean; the mean day 365.25 f + 0.5 and its MM-DD in the common year "
@@ -587,7 +588,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
     ),
     TierBSpec(
         name="extremes_of_complete_years",
-        function="hydrolog.statistics.seasonality.daily_extremes",
+        function="statystyk.seasonality.daily_extremes",
         definition="The maximum or minimum of each complete hydrological year of a "
         "daily series, dated by the first day it occurs",
         convention="a year counts only with a value for every day, as IMGW-PIB gives "
@@ -597,7 +598,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
     ),
     TierBSpec(
         name="extremes_of_half_years",
-        function="hydrolog.statistics.seasonality.half_year_extremes",
+        function="statystyk.seasonality.half_year_extremes",
         definition="IMGW-PIB's annual maximum, the larger of the half-year maxima (the "
         "winter one when they are equal), or minimum, the smaller of the minima, "
         "with the date of that half-year's extreme",
@@ -607,7 +608,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
     ),
     TierBSpec(
         name="seasonality_of_extremes",
-        function="hydrolog.statistics.seasonality.extreme_seasonality",
+        function="statystyk.seasonality.extreme_seasonality",
         definition="The circular mean date and concentration of the dated annual "
         "extremes and their shares in the winter (November to April) and the summer "
         "(May to October) half-year",
@@ -699,7 +700,7 @@ def daily_extremes(
     """Return the dated extremes of the complete hydrological years of a daily series.
 
     A hydrological year is complete when every one of its days has a value
-    (:func:`~hydrolog.statistics._hydrological_year.annual_extremes`); the date of its
+    (:func:`~statystyk._hydrological_year.annual_extremes`); the date of its
     extreme is the first day with that value.
 
     Parameters
@@ -740,7 +741,7 @@ def half_year_extremes(
     The annual maximum is the larger of the two half-year maxima (the winter one when
     they are equal), the annual minimum the smaller of the minima, each with the date
     of that half-year's extreme; a year without both half-years has none
-    (:func:`~hydrolog.statistics.characteristic_values_from_half_years`).
+    (:func:`~statystyk.half_years.annual_extremes_from_half_years`).
 
     Parameters
     ----------
@@ -755,20 +756,24 @@ def half_year_extremes(
         The dated annual extremes, in order.
     list of int
         The years whose extreme has no date in the file (left out).
+
+    Raises
+    ------
+    InvalidParameterError
+        If the half-year characteristics hold no value at all.
     """
-    rows = characteristic_values_from_half_years(half_years).years
+    if not has_values(half_years):
+        raise InvalidParameterError("The half-year characteristics hold no value.")
+    extremes = annual_extremes_from_half_years(half_years, statistic)
     out: list[DatedExtreme] = []
     undated: list[int] = []
-    for row in rows:
-        annual = row.annual
-        value = annual.max if statistic == "max" else annual.min
-        date = annual.max_date if statistic == "max" else annual.min_date
-        if value is None:
-            continue
+    for year, value, date in zip(
+        extremes.years.tolist(), extremes.values.tolist(), extremes.dates, strict=True
+    ):
         if date is None:
-            undated.append(row.year)
+            undated.append(int(year))
             continue
-        out.append(DatedExtreme(row.year, value, date))
+        out.append(DatedExtreme(int(year), float(value), date))
     return out, undated
 
 

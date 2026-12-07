@@ -23,18 +23,19 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa.catalog.envelope import Notice
+from szkarpawa.exceptions import CalculationError, InvalidParameterError
 
-from hydrolog.catalog.envelope import Notice
-from hydrolog.catalog.inputs import Series, load_series
-from hydrolog.catalog.notices import notice
-from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.statistics._hydrological_year import hydrological_year
+from statystyk._hydrological_year import hydrological_year
+from statystyk.catalog.inputs import Series, load_series
+from statystyk.catalog.notices import notice
 
 __all__ = [
     "MIN_REFERENCE_YEARS",
     "check_choice",
     "check_open_unit_interval",
     "check_years",
+    "dates_of",
     "drop_missing",
     "load_valid_series",
     "reference_period_notices",
@@ -127,7 +128,7 @@ def drop_missing(series: Series) -> tuple[Series, list[Notice]]:
     Parameters
     ----------
     series : Series
-        Series as loaded by :func:`hydrolog.catalog.inputs.load_series`.
+        Series as loaded by :func:`statystyk.catalog.inputs.load_series`.
 
     Returns
     -------
@@ -181,7 +182,7 @@ def load_valid_series(
     Parameters
     ----------
     values, dates, years, input_file, value_column, date_column, year_column
-        Source of the series, see :func:`hydrolog.catalog.inputs.load_series`.
+        Source of the series, see :func:`statystyk.catalog.inputs.load_series`.
     require_dates : bool, optional
         Require dates (inline ``dates`` or ``date_column``), by default ``False``.
 
@@ -195,7 +196,7 @@ def load_valid_series(
     Raises
     ------
     InvalidParameterError, NotFoundError, InputDataError
-        As raised by :func:`hydrolog.catalog.inputs.load_series`.
+        As raised by :func:`statystyk.catalog.inputs.load_series`.
     CalculationError
         If every value of the series is missing.
     """
@@ -245,7 +246,7 @@ def require_values(series: Series) -> Series:
     Parameters
     ----------
     series : Series
-        Series as loaded by :func:`hydrolog.catalog.inputs.load_series`.
+        Series as loaded by :func:`statystyk.catalog.inputs.load_series`.
 
     Returns
     -------
@@ -379,3 +380,29 @@ def reference_period_notices(
             minimum=MIN_REFERENCE_YEARS,
         )
     ]
+
+
+def dates_of(series: Series) -> NDArray[np.datetime64]:
+    """Return the dates of a series loaded with ``require_dates=True``.
+
+    Parameters
+    ----------
+    series : Series
+        The series.
+
+    Returns
+    -------
+    NDArray[np.datetime64]
+        Its dates.
+
+    Raises
+    ------
+    InvalidParameterError
+        If the series has no dates.
+    """
+    if series.dates is None:
+        raise InvalidParameterError(
+            "The series has no dates",
+            details={"option": "dates", "reason": "required"},
+        )
+    return series.dates
