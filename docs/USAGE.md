@@ -1,0 +1,340 @@
+# Statystyk: usage guide
+
+Task-oriented guide to Statystyk's commands, their inputs, the Python modules behind
+them and the interfaces. Installation and the first run are in the
+[README](../README.md); what each command computes and returns, field by field, in
+[SPEC.md](SPEC.md); the formulas with their sources in [FORMULAS.md](FORMULAS.md).
+
+1. [Interfaces](#1-interfaces)
+2. [Inputs](#2-inputs)
+3. [The analyses](#3-the-analyses)
+4. [The daily and monthly statistics](#4-the-daily-and-monthly-statistics)
+5. [Results, notices and versions](#5-results-notices-and-versions)
+6. [Python modules](#6-python-modules)
+7. [Batches, MCP and REST](#7-batches-mcp-and-rest)
+8. [Hydrolog's names](#hydrologs-names)
+
+## 1. Interfaces
+
+Every command exists four times, generated from one catalog by Szkarpawa:
+
+| Interface | Form |
+|---|---|
+| CLI | `statystyk series frequency --input-file FILE --value-column Q --date-column date --json` |
+| Python | `statystyk.run_command("series frequency", input_file=FILE, value_column="Q", date_column="date")` |
+| MCP | the tool `statystyk_series_frequency` with the options as arguments (`statystyk mcp --allow-dir DIR`) |
+| REST | `POST /api/v1/series/frequency` with the options as a JSON object (`statystyk server`) |
+
+A CLI flag is the option name with `-` for `_`; lists are comma-separated
+(`--return-periods 10,50,100`) and objects JSON text. `--json` prints the
+`statystyk-result/1` envelope; without it the CLI prints a summary in Polish (`--lang
+en` for English). `statystyk <group> <verb> --help` lists the options,
+`statystyk commands schema --command "<name>"` gives them with units, bounds, rules
+and examples, and `--check` validates a call without running it.
+
+## 2. Inputs
+
+### Values inline
+
+`values` is a list of numbers in time order. Without `dates` it is a series of annual
+values (`series frequency`, `series homogeneity` and `series trend` take annual maxima);
+with `dates` (ISO `YYYY-MM-DD`, strictly increasing, as many as `values`) a daily
+series. `series trend` and `series homogeneity` take `years` instead of dates, so that
+Sen's slope is per year and `split_year` can be given.
+
+```bash
+statystyk series homogeneity --values 312,287.5,401.2,355.9,298.4,420.7,389.1,450.3,433.8,470.2 --years 2001,2002,2003,2004,2005,2006,2007,2008,2009,2010 --split-year 2006 --json
+```
+
+### Files
+
+`input_file` names a CSV file (comma or semicolon, a header row) or a JSON file (a
+list of records, an object of columns, a list of numbers). `value_column` names the
+value column; the name without the unit in square brackets is enough (`Q` finds
+`Q [m3/s]`). `date_column` names ISO dates of a daily series, `year_column` the years
+of annual values. Obserwator's export of daily discharge loads unchanged:
+
+```bash
+obserwator series export --dataset pl.imgw.hydro_daily --station CODE --variables Q --format csv --output /data/q_daily.csv
+statystyk series frequency --input-file /data/q_daily.csv --value-column Q --date-column date --json
+```
+
+A JSON file whose `schema` is `hydrolog-series/1` (Archiwista's series of a station) is
+read as the two columns `date` or `year` and its variable (`Q`, `H`, `P`); the same
+series inside Archiwista's hand-off `nogat-handoff/1` is read as well, with the
+hand-off's `attribution` and `terms_notice` as the lines of the run (Hydrolog's
+ADR-0068). Missing values (empty cells, `null`, `NaN`) are removed before the analysis
+with the notice `missing_values_removed`.
+
+### IMGW-PIB's half-years
+
+`series frequency`, `series homogeneity` and `series seasonality` also take IMGW-PIB's
+half-year and annual characteristics, the dataset `pl.imgw.hydro_semiannual` that
+Obserwator exports: `half_year_file` (CSV or JSON), or `half_years`, the same records
+inline (for REST, which takes no path). `parameter` (`Q` or `H`; also `T` for
+seasonality) picks their columns. The annual maximum of a year is the larger of the
+winter (November to April) and summer (May to October) maxima, the annual minimum the
+smaller of the minima; a year without both half-years is left out and named in the
+notice `incomplete_years`.
+
+```bash
+obserwator series export --dataset pl.imgw.hydro_semiannual --station CODE --format csv --output /data/q_half_years.csv
+statystyk series seasonality --half-year-file /data/q_half_years.csv --parameter Q --json
+```
+
+### Hydrological years
+
+A dated series is read by hydrological years: 1 November to 31 October, named after
+the year in which they end (the year 2024 runs from 1 November 2023). `first_year` and
+`last_year` choose the period; by default it runs from the first to the last year with
+a value. The annual maxima of a daily series come from complete years only: a year
+missing a day is skipped and named in `incomplete_years`. A reference period shorter
+than 30 years adds the notice `short_reference_period`.
+
+### The providers' lines
+
+The lines that a data provider's terms require (IMGW-PIB, ČHMÚ) come from the input:
+the attribution columns of an Obserwator export, the `attribution` and `terms_notice`
+of a hand-off, or the option `attribution`. They return in the envelope's
+`attribution` and `terms_notice`; pass them on with the result (Hydrolog's ADR-0028).
+
+## 3. The analyses
+
+### Frequency of annual maxima: `series frequency`
+
+Fits distributions to annual maxima and gives their quantiles for return periods.
+
+- `distribution`: `all` (default), `gev`, `log_normal`, `pearson3`, `weibull`.
+- `fit_method`: `l_moments` (default), `mle`, `moments`, `least_squares` or `all`
+  (Hydrolog's ADR-0021, ADR-0055).
+- `return_periods`: default 2, 5, 10, 20, 50, 100, 500, 1000 years.
+- `confidence_level`: the level of the quantiles' `intervals`, one or a list (default
+  0.95): a parametric bootstrap for L-moments, the delta method for maximum
+  likelihood, none for moments and least squares (Hydrolog's ADR-0074).
+
+```bash
+statystyk series frequency --input-file /data/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100 --confidence-level 0.9 --json
+```
+
+Read `best_distribution` (lowest AIC), then `distributions[]`: each with
+`parameters`, `quantiles` for `return_periods`, `intervals`, `ks_statistic` and
+`ks_p_value` (indicative), `ad_statistic` with `ad_critical_values` (L-moments only,
+Hydrolog's ADR-0048) and `aic`; `empirical` holds the plotting positions of the sample.
+Fewer than 30 years add `short_record` (KZGW 2017), fewer than 10 `small_sample`.
+
+### Trend: `series trend`
+
+The Mann-Kendall test of a monotonic trend with Sen's slope and its confidence
+interval. `method` has one choice, `mann_kendall`, its default. Below 10 values the
+p-value is exact and no slope interval is given (Hydrolog's ADR-0049).
+
+```bash
+statystyk series trend --input-file /data/annual_maxima.csv --value-column Qmax --year-column year --json
+```
+
+Read `trend_detected` (the p-value below `alpha`), `trend_direction`, `p_value` and
+`p_value_method`, `sen_slope` (per year with years, per step without them) and
+`sen_slope_lower`, `sen_slope_upper`.
+
+### Homogeneity: `series homogeneity`
+
+Mann-Whitney U, the two-sample Kolmogorov-Smirnov test and Pettitt's test of annual
+maxima (Hydrolog's ADR-0022, ADR-0079). `split_year` is the first year of the second
+part; by default the first half of the values (`n // 2`) is the first part.
+
+```bash
+statystyk series homogeneity --input-file /data/q_daily.csv --value-column Q --date-column date --json
+```
+
+Read each test's `homogeneous` (`mann_whitney`, `kolmogorov_smirnov`, `pettitt`; false
+when its p-value is below `alpha`), Pettitt's `change_point_year`, and `before` and
+`after`, the parts' years, count, mean and median.
+
+### Harmonics: `series harmonics`
+
+Fits 1 to 4 harmonics (`harmonics`, default 2) of the annual cycle to a daily series,
+over the whole period and per year.
+
+```bash
+statystyk series harmonics --input-file /data/q_daily.csv --value-column Q --date-column date --json
+```
+
+Read `period`: its `mean`, `harmonics[]` (`amplitude`, `phase_day` counted from 1
+November, `explained_variance`) and `r_squared`, and the same per year in `years[]`;
+years with too few values are named in the notices `short_years_left_out` or
+`years_without_fit`.
+
+### Seasonality: `series seasonality`
+
+The circular mean date and the concentration of the dates of the annual maxima
+(`statistic` `max`, default) or minima (`min`), from a daily series or from IMGW-PIB's
+half-years.
+
+```bash
+statystyk series seasonality --input-file /data/q_daily.csv --value-column Q --date-column date --statistic max --json
+```
+
+Read `mean_date` and `mean_day` (counted from 1 January), `concentration` (0 spread
+evenly, 1 one date) and `winter_share`, `summer_share`.
+
+### Threshold events: `series threshold-events`
+
+Events of consecutive days at or above (`direction` `above`) or below (`below`) a
+`threshold` in the unit of the series; `min_duration_days` drops shorter events,
+`max_gap_days` merges events parted by fewer days. An event counts in the year it
+starts.
+
+```bash
+statystyk series threshold-events --input-file /data/q_daily.csv --value-column Q --date-column date --threshold 10 --min-duration-days 2 --json
+```
+
+Read `n_events`, `days_beyond`, `max_duration_days`, `events[]` and `years[]`.
+
+### Duration curve: `series duration-curve`
+
+The flow (or stage) duration curve of a daily series, optionally of one calendar
+`month`: values at `exceedance_percents`, the curve, the classes of `bin_method`
+`width` (`bin_width`, e.g. 10 cm for H) or `log` (`bin_count`, for Q) with the modal
+class, and the median annual curve with its `intervals` (order statistics of the
+complete years, Hydrolog's ADR-0074).
+
+```bash
+statystyk series duration-curve --input-file /data/q_daily.csv --value-column Q --date-column date --bin-method log --json
+```
+
+## 4. The daily and monthly statistics
+
+`aggregate daily` gives the minimum, mean, median, maximum and count of every day of
+the hydrological year over all years; `aggregate monthly` the minimum, mean, median,
+maximum, standard deviation, coefficient of variation and skewness of each calendar
+month, with the confidence interval of the long-term mean of the month at
+`confidence_level` (a Student t interval on the yearly means of the month, Hydrolog's
+ADR-0049). Every month needs values, else `calculation_error`; a month with one value
+or values of one year leaves its spread or interval `null` with a notice.
+
+```bash
+statystyk aggregate daily --input-file /data/q_daily.csv --value-column Q --date-column date --json
+statystyk aggregate monthly --input-file /data/q_daily.csv --value-column Q --date-column date --json
+```
+
+## 5. Results, notices and versions
+
+A command returns `statystyk-result/1`: `result` with its own `schema`
+(`statystyk-<group>-<verb>/1`, JSON Schemas in `src/statystyk/schemas/`),
+`computation_version`, `formula_versions` (the version of each formula spec used),
+`notices`, `inputs` (the options after normalization) and, when the input carries them,
+`attribution` and `terms_notice`. Values keep the unit of the input; `NaN` and
+infinities are `null`. An error is a `statystyk-error/1` document with a code of
+Nogat's registry; in Python it is raised as a `statystyk.SzkarpawaError` subclass.
+
+`notices` are non-fatal warnings (`level`, `code`, `message`, `details`); decide by
+`code`. The statistics' own codes: `missing_values_removed`, `incomplete_years`,
+`short_reference_period`, `short_years_left_out`, `years_without_fit`,
+`undated_extremes`, `single_value_month`, `single_year_month`, `homogeneity_rejected`,
+`small_sample`, `short_record`, `ks_test_approximate`, `distribution_left_out`,
+`outside_support`, `interval_not_computed`; the framework adds
+`outside_applicability` and others (`statystyk commands schema` lists each command's).
+
+`computation_version` is an integer per command (Nogat CMP-2.9), 1 for every command of
+this release. It is raised whenever the command's result or error for the same input
+and options can change: store it with a result and compute again when it differs. The
+reference corpus `tests/reference/<group>/<verb>.json` guards it.
+
+## 6. Python modules
+
+`statystyk.run_command` and the other catalog functions are the stable entry points;
+`statystyk.operations` has one typed function per command (`series_frequency`,
+`series_trend`, ..., `aggregate_monthly`). The computations behind them:
+
+| Module | Contents |
+|---|---|
+| `statystyk.extremes` | `FrequencyAnalysis` (fits of annual maxima, `fit_gev`, `fit_log_normal`, `fit_pearson3`, `fit_weibull`, `fit_all`), `FrequencyAnalysisResult` |
+| `statystyk.frequency` | the estimators (`fit_l_moments`, `fit_moments`, `fit_maximum_likelihood`, `fit_least_squares`), quantile functions, `anderson_darling`, `akaike_information_criterion`, sample moments and L-moments |
+| `statystyk.intervals` | the quantile intervals (`quantile_interval_bootstrap`, `quantile_interval_delta`) |
+| `statystyk.stationarity` | `mann_kendall_test`, `sen_slope`, `sen_interval` |
+| `statystyk.homogeneity` | `homogeneity_tests`, `pettitt`, `ks_exact` |
+| `statystyk.harmonics` | `harmonic_fit`, `annual_cycle` |
+| `statystyk.seasonality` | `circular_mean`, `extreme_seasonality`, `daily_extremes`, `half_year_extremes` |
+| `statystyk.events` | `threshold_events`, `threshold_runs` |
+| `statystyk.duration` | `duration_curve`, `exceedance_values`, `annual_median_interval` |
+| `statystyk.aggregates` | `calculate_daily_statistics`, `calculate_monthly_statistics`, `sample_standard_deviation`, `coefficient_of_variation`, `fisher_pearson_skewness`, `mean_interval_half_width` |
+| `statystyk.half_years` | `HalfYearValues`, `annual_extremes_from_half_years`, `has_values` |
+| `statystyk.catalog.inputs` | `load_series`, `read_table`, `load_half_years` |
+
+Each formula is declared by its spec (Nogat's computation standard) in the `SPECS` or
+`TIER_B` of its module; [FORMULAS.md](FORMULAS.md) is generated from them.
+
+```python
+import numpy as np
+
+from statystyk.catalog.inputs import load_half_years, load_series
+from statystyk.extremes import FrequencyAnalysis
+from statystyk.half_years import annual_extremes_from_half_years
+from statystyk.homogeneity import homogeneity_tests
+from statystyk.stationarity import mann_kendall_test
+
+maxima = np.array([312.0, 287.5, 401.2, 355.9, 298.4, 420.7, 389.1, 450.3, 433.8, 470.2])
+
+gev = FrequencyAnalysis(maxima, np.array([10.0, 100.0])).fit_gev(fit_method="l_moments")
+print(gev.distribution_name, gev.quantiles.round(1).tolist())  # gev [468.4, 509.0]
+
+trend = mann_kendall_test(maxima, alpha=0.05)
+print(trend.trend_detected, round(trend.sen_slope, 3))  # True 17.578
+
+tests = homogeneity_tests(maxima, np.arange(2001, 2011), split_year=2006)
+print(tests.mann_whitney.homogeneous, tests.pettitt.change_point_year)  # False 2006
+
+series = load_series(input_file="q_daily.csv", value_column="Q", date_column="date")
+half_years = load_half_years("q_half_years.csv", "Q")
+extremes = annual_extremes_from_half_years(half_years, "max")
+print(extremes.years, extremes.values, extremes.dates, extremes.incomplete_years)
+```
+
+The classes emit Python warnings (`statystyk._warnings`: `ShortRecord`,
+`SmallSample`, `KsTestApproximate`, ...) where a command emits notices.
+
+## 7. Batches, MCP and REST
+
+`commands batch` runs catalog calls of a JSON Lines file (`input_file`, one
+`{"command": ..., "options": {...}}` per line) or inline (`calls`) in one process; the
+envelope's `items` hold each call's outcome, `status` is `partial` or `failed` when
+calls fail. With `--output` it writes the outcomes to a file (`--check` plans,
+`--force` replaces).
+
+`statystyk mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]` serves the
+commands as MCP tools over stdio; paths must be absolute and inside an allowed
+directory (`forbidden` otherwise). `statystyk server [--host HOST] [--port PORT]`
+serves `/api/v1/<group>/<verb>`, `GET /api/v1/server` and `GET /api/v1/openapi.json`;
+it takes no path, so give `values` and `dates` or `half_years`, and `commands batch`
+and `config show` need `STATYSTYK_API_KEY` in the header `X-API-Key`. The client
+configurations are in the [README](../README.md#mcp-server).
+
+## Hydrolog's names
+
+Statystyk was cut from Hydrolog `0.12.0` ([ADR-001](decisions/001-the-cut-from-hydrolog.md)).
+The options and results are unchanged; the names are not, and Statystyk keeps no alias
+(Hydrolog maps `hydrolog stats <old>` to these commands through `0.14.x`).
+
+| Hydrolog `0.12.0` | Statystyk |
+|---|---|
+| `stats flood-frequency`, `hydrolog_stats_flood_frequency`, `hydrolog-stats-flood-frequency/1` | `series frequency`, `statystyk_series_frequency`, `statystyk-series-frequency/1` |
+| `stats mann-kendall` | `series trend` (new option `method`, default `mann_kendall`) |
+| `stats homogeneity` | `series homogeneity` |
+| `stats harmonics` | `series harmonics` |
+| `stats seasonality` | `series seasonality` |
+| `stats threshold-events` | `series threshold-events` |
+| `stats duration-curve` | `series duration-curve` |
+| `stats daily` | `aggregate daily` |
+| `stats monthly` | `aggregate monthly` |
+| `hydrolog.operations.stats_flood_frequency`, ... | `statystyk.operations.series_frequency`, ... |
+| `hydrolog.operations.FloodFrequencyResult` | `statystyk.operations.FrequencyResult` |
+| `hydrolog.statistics.FloodFrequencyAnalysis` (`high_flows`) | `statystyk.extremes.FrequencyAnalysis` |
+| `hydrolog.statistics.<module>` | `statystyk.<module>` |
+| `hydrolog.statistics.characteristic` (daily, monthly, half-years) | `statystyk.aggregates`, `statystyk.half_years` |
+| `hydrolog.catalog.inputs` | `statystyk.catalog.inputs` |
+| `hydrolog.HydrologError` | `statystyk.SzkarpawaError` |
+| `HYDROLOG_*` settings | `STATYSTYK_*` |
+
+The operation ids and result schemas of the other commands follow the same pattern:
+`hydrolog_stats_<verb>` → `statystyk_<group>_<verb>`, `hydrolog-stats-<verb>/1` →
+`statystyk-<group>-<verb>/1`.

@@ -1,0 +1,332 @@
+# Statystyk — specification
+
+**Date:** 2026-12-07
+**Status:** living specification of version `0.1.0` (`0.1.0.dev0` on `develop`, not
+released): the general statistics cut from Hydrolog `0.12.0`, step S1 of Nogat's plan
+[`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md);
+decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
+[FORMULAS.md](FORMULAS.md) (generated from the specs).
+**Dependency:** Szkarpawa `v0.2.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+the catalog and dispatch, the envelope `statystyk-result/1`, the error registry, the
+CLI, the MCP and REST servers, the guides, the formula machinery and
+`szkarpawa.testing` (corpus, formulas). NumPy and SciPy for the computations.
+**Standard:** Nogat 1.8 (DEVELOPMENT_STANDARDS, AGENT_INTERFACE, COMPUTATIONS).
+
+Document conventions: names of the code, options and fields in `code`; „ADR-001” is
+Statystyk's record, „ADR-00NN” (four digits) Hydrolog's, inherited; „CMP-”, „AGI-”,
+„DEV-”, „ECO-” are Nogat's requirements and decisions.
+
+## 1. Purpose and users
+
+### 1.1 Problem
+
+Hydrolog `0.12.0` held the general statistics of a series (frequency, trend,
+homogeneity, harmonics, seasonality, threshold events, duration curves, daily and
+monthly statistics) beside its hydrology. Obserwator calls them for every station's
+series, and meteorology (Meteorolog) and oceanography (Oceanolog) need the same
+statistics without Hydrolog's domain. Nogat ECO-105 makes them a tool of their own that
+the domain tools use and that uses no domain.
+
+### 1.2 Purpose
+
+Statystyk computes the general statistics of a series, offline, from numbers or local
+files, through four interfaces with one catalog (Python, CLI, MCP, REST). Its results
+for the moved commands equal Hydrolog `0.12.0`'s on the same inputs (S1's check), and
+each command publishes a `computation_version` so that stored results can be carried
+across releases (CMP-2.9).
+
+### 1.3 Boundaries
+
+Statystyk is not:
+
+- a source of data: it fetches nothing (Obserwator exports series, Archiwista hands
+  them off);
+- a hydrological tool: the characteristic values WQ to NNQ, low flows and their
+  sequences, baseflow, the regime, signatures, runoff volumes, rating curves and
+  everything about watersheds stay in Hydrolog (ADR-001);
+- a meteorological one: precipitation, SPI, spells, temperature and snow statistics
+  are Hydrolog's `meteo` group, then Meteorolog's;
+- a store: it writes no file but the one named by `--output` of `commands guide` and
+  `commands batch`, and keeps no cache;
+- a GUI: people use Hydrolog's or Obserwator's.
+
+Two domain traces are kept on purpose (ADR-001): IMGW-PIB's half-year inputs of
+three commands and the hydrological year (1 November to 31 October) of dated series.
+
+### 1.4 Users and modes
+
+| User | Mode |
+|---|---|
+| An engineer or researcher | CLI, Python |
+| An AI agent | MCP (`statystyk mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
+| Obserwator (step O1) | its registry runs `statystyk series ...` and stores the envelopes |
+| Hydrolog (step H1) | its aliases `hydrolog stats <old>` dispatch to Statystyk through `0.14.x`; its GUI uses the library |
+| Meteorolog, Oceanolog | the library (`statystyk.<module>`) |
+| A web client, Latarnik | REST (`statystyk server`) |
+
+## 2. Glossary
+
+| Term | Meaning |
+|---|---|
+| Hydrological year | 1 November to 31 October, named after the year in which it ends |
+| Complete year | a hydrological year with a value on every day |
+| Annual maxima (minima) | the largest (smallest) value of each complete year, or of each year of IMGW-PIB's half-years |
+| Half-years | IMGW-PIB's characteristics of the winter (XI–IV) and summer (V–X) half-year of each year: minimum, mean, maximum, with dates (`pl.imgw.hydro_semiannual`) |
+| Envelope | the document `statystyk-result/1` a command returns |
+| Result schema | the id of a command's document, `statystyk-<group>-<verb>/1` |
+| Notice | a non-fatal warning in the envelope, `{level, code, message, details}` |
+| Formula spec | the declaration of a formula (Tier A) or a calendar or run (Tier B) by Nogat's computation standard, with its version |
+| Computation version | an integer per command, raised whenever its result for the same input can change (CMP-2.9) |
+| Reference corpus | recorded cases per command with their canonical results, `tests/reference/` |
+| Providers' lines | `attribution` and `terms_notice`, the lines a data provider's terms require (DEV §20) |
+
+## 3. Use cases
+
+- **UC-01. Frequency of a station's floods.** An Obserwator export of daily discharge →
+  `series homogeneity` (is the sample homogeneous?) → `series frequency` (quantiles of
+  `T` = 10, 50, 100 years with 95 % intervals; the best distribution by AIC).
+- **UC-02. Trend of annual values.** Annual maxima with their years → `series trend`
+  (Mann-Kendall, Sen's slope per year with its interval).
+- **UC-03. Season of floods.** IMGW-PIB's half-years → `series seasonality` (mean date,
+  concentration, winter and summer shares).
+- **UC-04. Regime of a series.** A daily series → `series harmonics`, `aggregate
+  daily`, `aggregate monthly`, `series duration-curve`.
+- **UC-05. Exceedances.** A daily series and a threshold → `series threshold-events`
+  (events, days beyond, per year).
+- **UC-06. A registry of results.** Obserwator stores envelopes and recomputes a result
+  only when the command's `computation_version` differs from the stored one (C3).
+- **UC-07. An agent.** Discovers the commands (`commands list`, `commands schema`),
+  checks, runs, reads `result` and `notices` (AGI-8).
+
+## 4. Commands
+
+Every command has `computation_version` 1 in this release, a route
+`/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
+`not_found`, `data_error`, `calculation_error` and `forbidden`. Every analysis takes the
+providers' lines as `attribution` (a list of lines) besides those of its input. The
+input of a series is one of the groups below (the catalog's `one_of`): inline
+values, or a file with its columns, or IMGW-PIB's half-years.
+
+### 4.1 `series frequency` (Hydrolog's `stats flood-frequency`)
+
+- **Input:** `values` (annual maxima, or daily values with `dates`), or `input_file`
+  with `value_column` (and `date_column` for a daily series), or `half_year_file` /
+  `half_years` with `parameter` (`Q`, `H`); `first_year`, `last_year`.
+- **Options:** `distribution` (`all`, `log_normal`, `gev`, `pearson3`, `weibull`;
+  default `all`), `fit_method` (`mle`, `moments`, `l_moments`, `least_squares`, `all`;
+  default `l_moments`), `return_periods` (each > 1; default 2, 5, 10, 20, 50, 100,
+  500, 1000), `confidence_level` (one or a list in (0, 1); default 0.95).
+- **Result `statystyk-series-frequency/1`:** `n_years`, `annual_maxima`,
+  `hydrological_years`, `incomplete_years`, `source`, `fit_method`,
+  `best_distribution` (lowest AIC), `distributions[]` (`distribution_name`,
+  `fit_method`, `parameters`, `return_periods`, `quantiles`, `densities`,
+  `exceedance_probabilities`, `ks_statistic`, `ks_p_value`, `ks_valid`,
+  `ad_statistic`, `ad_critical_values` (L-moments fits only, by a parametric
+  bootstrap, ADR-0048), `aic`, `intervals[]` with `confidence_level`, `ci_method`,
+  `ci_lower`, `ci_upper`, `ci_samples`), `empirical` (`values_sorted`,
+  `exceedance_prob`, `return_periods`).
+- **Rules:** the annual maxima of a daily series come from complete hydrological years;
+  the estimators refuse a sample by the preconditions of their specs and a distribution
+  that cannot be fitted is left out with a notice (ADR-0021, ADR-0055); intervals by a
+  bootstrap for L-moments and the delta method for maximum likelihood, none for
+  moments and least squares (ADR-0074). Typical range: at least 30 years (KZGW 2017).
+- **Notices:** `short_record` (< 30 years), `small_sample` (< 10), `ks_test_approximate`,
+  `distribution_left_out`, `outside_support`, `interval_not_computed`,
+  `incomplete_years`, `missing_values_removed`.
+
+### 4.2 `series trend` (Hydrolog's `stats mann-kendall`)
+
+- **Input:** `values` (3 to 5,000, in time order) with optional `years`, or
+  `input_file` with `value_column` and optional `year_column`.
+- **Options:** `alpha` (default 0.05), `method` (`mann_kendall`, the one choice and
+  default; Hydrolog's result unchanged).
+- **Result `statystyk-series-trend/1`:** `s_statistic`, `var_s` (with the correction
+  for ties), `z_score`, `p_value`, `p_value_method` (`exact` below 10 values,
+  `normal` otherwise, ADR-0049), `trend_detected` (`p_value` < `alpha`),
+  `trend_direction`, `significance_level`, `sen_slope`, `sen_intercept`,
+  `sen_slope_lower`, `sen_slope_upper` (the interval of 1 − `alpha`; `null` below 10
+  values).
+- **Notices:** `missing_values_removed`.
+
+### 4.3 `series homogeneity` (Hydrolog's `stats homogeneity`)
+
+- **Input:** as `series frequency`, and `years` or `year_column` for annual values.
+- **Options:** `split_year` (the first year of the second part; default: the first
+  `n // 2` values form the first part), `alpha` (default 0.05).
+- **Result `statystyk-series-homogeneity/1`:** `n_years`, `split_index`, `split_year`,
+  `before` and `after` (`first_year`, `last_year`, `n`, `mean`, `median`; ADR-0079),
+  `mann_whitney` and `kolmogorov_smirnov` (`statistic`, `p_value`, `homogeneous`),
+  `pettitt` (also `change_point_index`, `change_point_year`), `significance_level`,
+  `source`, `hydrological_years`.
+- **Rules:** a test is homogeneous when its p-value is at least `alpha`; the K-S p is
+  exact, also with ties (ADR-0022, ADR-0049).
+- **Notices:** `homogeneity_rejected`, `incomplete_years`, `missing_values_removed`.
+
+### 4.4 `series harmonics` (Hydrolog's `stats harmonics`)
+
+- **Input:** a daily series (`values` and `dates`, or `input_file` with
+  `value_column` and `date_column`); `first_year`, `last_year`.
+- **Options:** `harmonics` (1 to 4; default 2).
+- **Result `statystyk-series-harmonics/1`:** `n_harmonics`, `period_days` (365.25),
+  `first_year`, `last_year`, `period_years`, `period` (`mean`, `harmonics[]` with
+  `amplitude`, `phase_day` counted from 1 November and `explained_variance`,
+  `r_squared`, `n_values`) and `years[]` (the same per year, with `year`).
+- **Notices:** `short_years_left_out`, `years_without_fit`, `short_reference_period`.
+
+### 4.5 `series seasonality` (Hydrolog's `stats seasonality`)
+
+- **Input:** a daily series, or `half_year_file` / `half_years`; `parameter` (`Q`,
+  `H`, `T`), `first_year`, `last_year`.
+- **Options:** `statistic` (`max`, `min`; default `max`).
+- **Result `statystyk-series-seasonality/1`:** `statistic`, `parameter`, `source`
+  (`daily`, `half_years`), `first_year`, `last_year`, `period_years`, `years[]`
+  (`year`, `value`, `date`), `mean_day` (from 1 January), `mean_date`,
+  `concentration` (0 to 1), `winter_share`, `summer_share`.
+- **Rules:** a daily series counts only complete years; the extreme of the half-years
+  is the larger maximum (the winter one on a tie) or the smaller minimum, dated by its
+  half-year (`statystyk.half_years.annual_extremes_from_half_years`).
+- **Notices:** `incomplete_years`, `undated_extremes`, `short_reference_period`.
+
+### 4.6 `series threshold-events` (Hydrolog's `stats threshold-events`)
+
+- **Input:** a daily series; `first_year`, `last_year`.
+- **Options:** `threshold` (required, in the unit of the series), `direction`
+  (`above`: values ≥ threshold, default; `below`: values < threshold),
+  `min_duration_days` (default 1), `max_gap_days` (default 0).
+- **Result `statystyk-series-threshold-events/1`:** the options, `first_year`,
+  `last_year`, `period_years`, `n_days`, `n_missing_days`, `days_beyond`, `n_events`,
+  `max_duration_days`, `events[]` (`start_date`, `end_date`, `duration_days`,
+  `days_beyond`, `missing_days`, `peak`, `peak_date`, `hydrological_year`,
+  `open_start`, `open_end`), `years[]` (`year`, `days_beyond`, `n_events`,
+  `days_with_data`, `days`).
+- **Rules:** an event counts in the year in which it starts.
+
+### 4.7 `series duration-curve` (Hydrolog's `stats duration-curve`)
+
+- **Input:** a daily series; `first_year`, `last_year`, `month` (1 to 12).
+- **Options:** `exceedance_percents` (default 1, 5, 10, 30, 50, 70, 90, 95, 99),
+  `bin_method` (`width`, `log`; default `width`), `bin_width` (default 10),
+  `bin_count` (default 40), `confidence_level` (default 0.95).
+- **Result `statystyk-series-duration-curve/1`:** `first_year`, `last_year`,
+  `period_years`, `month`, `n_values`, `min`, `max`, `mean`, `median`,
+  `exceedance_percents`, `values`, `curve_exceedance_percents`, `curve_values`,
+  `bin_method`, `bin_width`, `bin_count`, `classes[]` (`lower`, `upper`, `days`,
+  `share_percent`, `days_with_higher`, `days_with_lower`, `months`), `modal_class`,
+  `annual_median_values`, `intervals[]` (of the median annual curve: order statistics
+  of the complete years, ADR-0074).
+- **Notices:** `interval_not_computed`, `short_reference_period`.
+
+### 4.8 `aggregate daily` (Hydrolog's `stats daily`)
+
+- **Input:** a daily series.
+- **Result `statystyk-aggregate-daily/1`:** `day_of_year`, `min_values`,
+  `mean_values`, `median_values`, `max_values`, `count`, per day of the hydrological
+  year over all years; days without values are not in the arrays.
+
+### 4.9 `aggregate monthly` (Hydrolog's `stats monthly`)
+
+- **Input:** a daily series with values in all twelve months (else
+  `calculation_error`).
+- **Options:** `confidence_level` (default 0.95).
+- **Result `statystyk-aggregate-monthly/1`:** `months`, `min_values`, `mean_values`,
+  `median_values`, `max_values`, `std_values`, `cv_values`, `skewness_values`,
+  `ci_lower`, `ci_upper` (Student's t on the yearly means of the month, ADR-0049),
+  `confidence_level`.
+- **Notices:** `single_value_month`, `single_year_month`.
+
+### 4.10 The framework's commands
+
+`config show`, `commands list`, `commands schema`, `commands guide` and `commands
+batch` are Szkarpawa's, the same in every tool on it (AGI-2.4, AGI-3.8, DEV-18.6).
+
+## 5. Inputs
+
+| Input | Read by | Notes |
+|---|---|---|
+| `values`, `dates`, `years` | every analysis | inline; dates ISO `YYYY-MM-DD`, strictly increasing |
+| CSV | `input_file` | comma or semicolon, a header row; a column found by its name without the unit (`Q` → `Q [m3/s]`); Obserwator's export unchanged, its attribution columns read as providers' lines |
+| JSON table | `input_file` | records, columns or a list of numbers |
+| `hydrolog-series/1` | `input_file` | columns `date` or `year` and the variable (ADR-0068) |
+| `nogat-handoff/1` | `input_file` | its payload `hydrolog-series/1`; its `attribution` and `terms_notice` the lines of the run; another payload is refused (`handoff_payload`) |
+| IMGW-PIB half-years | `half_year_file`, `half_years` | `frequency`, `homogeneity`, `seasonality`; `parameter` picks the columns (ADR-0030 of Hydrolog) |
+
+Malformed input is `data_error` with `details.path` and `details.reason`; a path
+outside the MCP server's `--allow-dir` is `forbidden`; the REST server refuses every
+path option.
+
+## 6. Architecture
+
+```
+statystyk/
+├── tool.py         # TOOL: the Tool of Szkarpawa (groups, notices, ranges, formula modules, guide)
+├── catalog/        # series.py, aggregate.py (Command, Option); inputs.py (readers); notices.py
+├── operations/     # one function per command (series.py, aggregate.py, _analysis.py, _common.py)
+├── frequency.py, extremes.py, intervals.py         # fits, FrequencyAnalysis, quantile intervals
+├── stationarity.py, homogeneity.py                 # Mann-Kendall, Sen; the homogeneity tests
+├── harmonics.py, seasonality.py, events.py, duration.py, aggregates.py, half_years.py
+├── _types.py, _hydrological_year.py                # plotting positions; the hydrological year
+├── _formulas.py, _ranges.py, _warnings.py, _attribution.py
+├── guide.py, _data/agents/                         # the guide's texts and templates
+├── schemas/        # the JSON Schemas of the result documents (generated)
+└── cli.py          # main(): szkarpawa.cli.main(TOOL)
+```
+
+Szkarpawa makes the Python functions (`statystyk.run_command`, ...), the CLI, the MCP
+server and the REST server from `TOOL`; Statystyk adds no interface code of its own.
+Every published name carries the prefix `statystyk` (`statystyk-result/1`,
+`statystyk_<group>_<verb>`, `STATYSTYK_*`, `[statystyk]` of `nogat.toml`).
+
+## 7. Computation standard
+
+- **Formulas.** Each Tier A formula (an estimator, a test, a quantile function) is
+  declared once by its `FormulaSpec` in the `SPECS` of its module, each Tier B
+  formula (a calendar, a run) by its `TierBSpec` in `TIER_B`; `_formulas.FORMULA_MODULES`
+  lists the modules and `DELEGATED` the computations left to SciPy with their smoke
+  tests (CMP-2.4). `docs/FORMULAS.md` and `formulas/<name>.toml` are generated from
+  them (`scripts/generate_formulas.py`); the envelope's `formula_versions` names the
+  version of each spec a run used (ADR-0063 of Hydrolog).
+- **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
+  property tests on each spec (CMP-6.5, CMP-6.9); frozen oracles (R's `lmomco`,
+  `extRemes`, the trend and regime data sets) are in `tests/oracles/`; the simulated
+  coverage of the intervals runs nightly, never in the gate (CMP-6.11).
+- **Computation versions.** `computation_version` per command (C1), 1 for each in this
+  release (a moved command keeps its version). It is raised whenever the result or
+  error for the same input and options can change: a formula, a default, input
+  handling, a dependency's numerics; a new option whose default keeps the result
+  needs none, a new output field does.
+- **Reference corpus.** `tests/reference/<group>/<verb>.json` holds, per command, its
+  version and cases with their canonical result and SHA-256 (C2,
+  `szkarpawa.testing.corpus`). A changed result under an unchanged version fails the
+  tests and names the command; a dependency update whose only differences are floating
+  values within a relative 1e-12 is re-recorded without a bump, in a commit that names
+  the dependency and the largest difference.
+
+## 8. Settings
+
+From the command-line option, `STATYSTYK_<KEY>`, `NOGAT_<KEY>`, `nogat.toml`
+(`[statystyk]`, then `[nogat]`, at `NOGAT_CONFIG` or in the user config directory),
+then the default (DEV-18.1): `lang` (`pl`), `log_level` (`warning`), `data_dir`,
+`state_dir` (the REST server's logs in `<state_dir>/statystyk/logs`), `request_limit`
+(300), `request_window` (60). Credentials from the environment only: the REST server's
+key `STATYSTYK_API_KEY` or the file in `STATYSTYK_API_KEY_FILE`. `config show` lists
+each with its source; `.env.example` describes them.
+
+## 9. Non-functional requirements
+
+- Offline: no network request in any command.
+- Deterministic: the same input and options give the same result on the same
+  dependencies; the bootstrap intervals use fixed seeds.
+- Machine output is English JSON (`NaN` and infinities as `null`); human output Polish
+  by default, English with `--lang en`.
+- Errors carry the codes of Nogat's registry, the same in Python, the CLI's exit code,
+  MCP and REST.
+- The guides `AGENTS.md` (at most 200 lines and 16 KiB) and `llms.txt` are generated
+  from the catalog and compared byte for byte in the tests.
+- Python 3.12 or newer; `mypy --strict` on `src/`; coverage at least 80 %.
+
+## 10. Versions
+
+`0.1.0` is the first release, tagged after review (S1). Semantic versioning (REL-1.1):
+in 0.y a minor release may break the interface. A new command, option or optional
+result field is additive within a result schema's `/1` (AGI-4.1); a removed or renamed
+one is a new schema version and a minor release of 0.y.

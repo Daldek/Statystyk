@@ -1,0 +1,79 @@
+# Changelog
+
+All notable changes to Statystyk. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
+
+## [Unreleased]
+
+The first version of Statystyk: the general statistics of a series cut from Hydrolog
+`0.12.0` (`cf9e0e1`) with their git history, on the framework Szkarpawa `v0.2.0`
+(step S1 of Nogat's plan `2026-12-06-computation-tools`;
+[ADR-001](docs/decisions/001-the-cut-from-hydrolog.md)). On the inputs they share,
+its results equal Hydrolog `0.12.0`'s.
+
+### Added
+
+- Nine commands, each with `computation_version` 1 and a result schema
+  `statystyk-<group>-<verb>/1`, from the CLI (`statystyk`), the MCP server
+  (`statystyk mcp`), the REST server (`statystyk server`, `/api/v1/<group>/<verb>`)
+  and Python (`statystyk.run_command`):
+  - `series frequency`: quantiles of annual maxima for return periods (GEV,
+    log-normal, Pearson III, Weibull; maximum likelihood, moments, L-moments, least
+    squares) with their intervals and goodness of fit;
+  - `series trend`: the Mann-Kendall test with Sen's slope and its interval;
+  - `series homogeneity`: Mann-Whitney U, two-sample Kolmogorov-Smirnov and Pettitt,
+    with the parts before and after the split;
+  - `series harmonics`: harmonics of the annual cycle of a daily series;
+  - `series seasonality`: the mean date and concentration of annual maxima or minima;
+  - `series threshold-events`: events and days above or below a threshold;
+  - `series duration-curve`: the duration curve with class counts, the modal class and
+    the interval of the median annual curve;
+  - `aggregate daily`: statistics per day of the hydrological year;
+  - `aggregate monthly`: monthly statistics with the confidence interval of the mean.
+- The framework's commands `config show` and `commands list|schema|guide|batch`, the
+  envelope `statystyk-result/1`, the error document `statystyk-error/1` and the
+  settings `STATYSTYK_*` (Szkarpawa).
+- The Python modules `statystyk.frequency`, `extremes` (`FrequencyAnalysis`),
+  `intervals`, `homogeneity`, `stationarity`, `harmonics`, `seasonality`, `events`,
+  `duration`, `aggregates` (the daily and monthly statistics and the four estimators:
+  standard deviation, coefficient of variation, skewness, interval of the mean),
+  `half_years` (`HalfYearPart`, `HalfYearValues`, `HalfYearExtremes`,
+  `annual_extremes_from_half_years`, `has_values`), `operations` (one function per
+  command) and `catalog.inputs` (`Series`, `SeriesColumns`, `Table`, `read_table`,
+  `load_series`, `load_half_years`).
+- Inputs: values inline, CSV and JSON tables (an Obserwator export loads unchanged),
+  `hydrolog-series/1` alone or in a `nogat-handoff/1`, and IMGW-PIB's half-year
+  characteristics (`half_year_file`, `half_years`, `parameter`) for `series frequency`,
+  `series homogeneity` and `series seasonality`; a dated series is read by
+  hydrological years (1 November to 31 October).
+- The reference corpus `tests/reference/<group>/<verb>.json`, which guards the
+  computation versions (`szkarpawa.testing.corpus`, Nogat CMP-2.9).
+- `AGENTS.md`, `llms.txt` and the block for a consumer's `AGENTS.md`, generated from the
+  catalog (`statystyk commands guide`).
+
+### Changed (from Hydrolog `0.12.0`)
+
+- Command names (Nogat plan, question 4, option A): `stats flood-frequency` →
+  `series frequency`, `stats mann-kendall` → `series trend`, `stats homogeneity` →
+  `series homogeneity`, `stats harmonics` → `series harmonics`, `stats seasonality` →
+  `series seasonality`, `stats threshold-events` → `series threshold-events`,
+  `stats duration-curve` → `series duration-curve`, `stats daily` → `aggregate daily`,
+  `stats monthly` → `aggregate monthly`; the operation ids
+  (`statystyk_<group>_<verb>`), the operations (`series_frequency`, ...,
+  `aggregate_monthly`), the result schemas (`hydrolog-stats-flood-frequency/1` →
+  `statystyk-series-frequency/1`, ...) and the routes follow. Statystyk has no alias
+  of the former names; Hydrolog maps `hydrolog stats <old>` to them through `0.14.x`.
+- `series trend` has the option `method`, whose one choice and default
+  `mann_kendall` gives Hydrolog's result unchanged.
+- `hydrolog.statistics.FloodFrequencyAnalysis` is `statystyk.extremes.FrequencyAnalysis`
+  and `hydrolog.operations.FloodFrequencyResult` is
+  `statystyk.operations.FrequencyResult`; the other modules keep their names under
+  `statystyk` (`hydrolog.statistics.characteristic` is `statystyk.aggregates` and
+  `statystyk.half_years`).
+- `statystyk.seasonality.half_year_extremes` takes the annual extremes from
+  `annual_extremes_from_half_years` instead of Hydrolog's
+  `characteristic_values_from_half_years`, which stays in Hydrolog; the extremes and
+  their dates are the same.
+- Errors are Szkarpawa's classes (`statystyk.SzkarpawaError` for `HydrologError`),
+  with the same codes, exit codes and details.
