@@ -46,6 +46,7 @@ from szkarpawa import (
 )
 from szkarpawa.exceptions import (
     CalculationError,
+    InputDataError,
     InvalidParameterError,
     SzkarpawaError,
 )
@@ -58,8 +59,15 @@ from statystyk._hydrological_year import (
     incomplete_years_details,
 )
 from statystyk._types import EmpiricalFrequency
-from statystyk.catalog.inputs import Series, load_half_years, load_series
+from statystyk.catalog.inputs import (
+    Columns,
+    Series,
+    load_columns,
+    load_half_years,
+    load_series,
+)
 from statystyk.catalog.notices import notice
+from statystyk.directions import Convention, MeanVector, Rose, mean_vector, rose
 from statystyk.duration import (
     DEFAULT_PERCENTS,
     DurationCurve,
@@ -86,6 +94,7 @@ from statystyk.harmonics import (
 )
 from statystyk.homogeneity import HomogeneityResult, homogeneity_tests
 from statystyk.intervals import confidence_levels
+from statystyk.joint import JointFrequency, joint_frequency
 from statystyk.operations._analysis import (
     check_choice,
     check_open_unit_interval,
@@ -116,6 +125,9 @@ __all__ = [
     "series_frequency",
     "series_harmonics",
     "series_homogeneity",
+    "series_joint_frequency",
+    "series_mean_vector",
+    "series_rose",
     "series_seasonality",
     "series_threshold_events",
     "series_trend",
@@ -1501,3 +1513,282 @@ def series_homogeneity(
     if rejected:
         notices.append(notice("homogeneity_rejected", tests=rejected, alpha=level))
     return OperationOutput(result, [*notices, *numeric])
+
+
+# --- directions and joint classes -----------------------------------------------------
+
+
+def _from_file(error: InvalidParameterError, loaded: Columns) -> SzkarpawaError:
+    """Return the error of a value read from a file as the file's, with its row."""
+    option = error.details.get("option")
+    index = error.details.get("index")
+    if not isinstance(option, str) or option not in loaded.columns or index is None:
+        return error
+    column = loaded.columns[option]
+    row = int(index) + 1
+    value = error.details.get("value")
+    return InputDataError(
+        f"{loaded.source}: row {row}, column {column!r}: {error}",
+        details={
+            "path": loaded.source,
+            "reason": error.details.get("reason"),
+            "column": column,
+            "row": row,
+            "value": value,
+        },
+        hint=error.hint,
+    )
+
+
+def _missing_pairs(missing: int, total: int) -> list[Notice]:
+    if missing == 0:
+        return []
+    return [
+        notice("missing_values_removed", missing=missing, total=total, first_date=None)
+    ]
+
+
+def _direction_columns(
+    directions: Sequence[float] | None,
+    magnitudes: Sequence[float] | None,
+    input_file: str | os.PathLike[str] | None,
+    direction_column: str | None,
+    magnitude_column: str | None,
+    *,
+    magnitudes_optional: bool,
+) -> Columns:
+    return load_columns(
+        inline={"directions": directions, "magnitudes": magnitudes},
+        input_file=input_file,
+        columns={
+            "directions": ("direction_column", direction_column),
+            "magnitudes": ("magnitude_column", magnitude_column),
+        },
+        optional=("magnitudes",) if magnitudes_optional else (),
+    )
+
+
+def series_rose(
+    *,
+    directions: Sequence[float] | None = None,
+    magnitudes: Sequence[float] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
+    direction_column: str | None = None,
+    magnitude_column: str | None = None,
+    bounds: Sequence[float],
+    sectors: int = 16,
+    calm: float | None = None,
+    convention: Convention = "from",
+    attribution: list[str] | None = None,
+) -> OperationOutput:
+    """Count directions by sector and magnitudes by class (``series rose``).
+
+    The rose of a wind, current or wave series (:func:`statystyk.directions.rose`):
+    the pairs per direction sector (sector 0 centred on north) and magnitude class
+    (``[b_k, b_(k+1))``, the last class open), the calms apart, with their shares of
+    the pairs counted. A pair whose magnitude lies below ``calm`` is a calm whatever
+    its direction; any other pair with a missing value is left out with a notice.
+    Periods (years, seasons, months) and drawings are the callers': they call the
+    command once per period.
+
+    Parameters
+    ----------
+    directions : sequence of float, optional
+        Inline bearings from 0 to 360 degrees, clockwise from north.
+    magnitudes : sequence of float, optional
+        Inline magnitudes (speeds, heights), one per direction, at least 0.
+    input_file : str or os.PathLike, optional
+        CSV or JSON file with the two columns (instead of the inline lists).
+    direction_column, magnitude_column : str, optional
+        Columns of ``input_file`` with the directions and the magnitudes.
+    bounds : sequence of float
+        The lower bounds of the magnitude classes, strictly increasing, at least 0.
+    sectors : int, optional
+        The number of equal direction sectors, 4 to 360, by default 16.
+    calm : float, optional
+        A magnitude below it is a calm; by default none is.
+    convention : {"from", "to"}, optional
+        Whether the directions give where the quantity comes from (wind, waves; the
+        default) or goes to (currents); it names the result.
+    attribution : list of str, optional
+        Lines of the providers of the data; the envelope carries them, with those of
+        ``input_file``.
+
+    Returns
+    -------
+    OperationOutput
+        ``result`` is a :class:`~statystyk.directions.Rose`; a notice reports the
+        pairs left out for a missing value.
+
+    Raises
+    ------
+    InvalidParameterError
+        If the sources are inconsistent, an inline value is refused or ``bounds``,
+        ``sectors``, ``calm`` or ``convention`` is.
+    NotFoundError, InputDataError
+        If the file does not exist, cannot be read or holds a refused value.
+    CalculationError
+        If every pair is missing.
+    """
+    cite(attribution)
+    loaded = _direction_columns(
+        directions,
+        magnitudes,
+        input_file,
+        direction_column,
+        magnitude_column,
+        magnitudes_optional=False,
+    )
+    try:
+        result: Rose = rose(
+            loaded.values["directions"],
+            loaded.values["magnitudes"],
+            sectors=sectors,
+            bounds=bounds,
+            calm=calm,
+            convention=convention,
+        )
+    except InvalidParameterError as error:
+        raise _from_file(error, loaded) from None
+    size = len(loaded.values["directions"])
+    return OperationOutput(result, _missing_pairs(result.missing, size))
+
+
+def series_mean_vector(
+    *,
+    directions: Sequence[float] | None = None,
+    magnitudes: Sequence[float] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
+    direction_column: str | None = None,
+    magnitude_column: str | None = None,
+    convention: Convention = "from",
+    attribution: list[str] | None = None,
+) -> OperationOutput:
+    """Average directions with magnitudes as vectors (``series mean-vector``).
+
+    The resultant vector of a series (:func:`statystyk.directions.mean_vector`): the
+    mean east and north components, the resultant direction and magnitude, the mean
+    magnitude and the steadiness (persistence), their ratio. Without magnitudes every
+    vector has length 1. Pairs with a missing value are left out with a notice.
+
+    Parameters
+    ----------
+    directions : sequence of float, optional
+        Inline bearings from 0 to 360 degrees, clockwise from north.
+    magnitudes : sequence of float, optional
+        Inline magnitudes, one per direction, at least 0; by default unit vectors.
+    input_file : str or os.PathLike, optional
+        CSV or JSON file with the columns (instead of the inline lists).
+    direction_column, magnitude_column : str, optional
+        Columns of ``input_file`` with the directions and the magnitudes (the latter
+        optional).
+    convention : {"from", "to"}, optional
+        Whether the directions give where the quantity comes from (the default) or
+        goes to; the resultant direction is in the same convention.
+    attribution : list of str, optional
+        Lines of the providers of the data.
+
+    Returns
+    -------
+    OperationOutput
+        ``result`` is a :class:`~statystyk.directions.MeanVector`; a notice reports
+        the pairs left out.
+
+    Raises
+    ------
+    InvalidParameterError
+        If the sources are inconsistent, an inline value or ``convention`` is refused.
+    NotFoundError, InputDataError
+        If the file does not exist, cannot be read or holds a refused value.
+    CalculationError
+        If every pair is missing.
+    """
+    cite(attribution)
+    loaded = _direction_columns(
+        directions,
+        magnitudes,
+        input_file,
+        direction_column,
+        magnitude_column,
+        magnitudes_optional=True,
+    )
+    try:
+        result: MeanVector = mean_vector(
+            loaded.values["directions"],
+            loaded.values.get("magnitudes"),
+            convention=convention,
+        )
+    except InvalidParameterError as error:
+        raise _from_file(error, loaded) from None
+    size = len(loaded.values["directions"])
+    return OperationOutput(result, _missing_pairs(result.missing, size))
+
+
+def series_joint_frequency(
+    *,
+    x_values: Sequence[float] | None = None,
+    y_values: Sequence[float] | None = None,
+    input_file: str | os.PathLike[str] | None = None,
+    x_column: str | None = None,
+    y_column: str | None = None,
+    x_bounds: Sequence[float],
+    y_bounds: Sequence[float],
+    attribution: list[str] | None = None,
+) -> OperationOutput:
+    """Count pairs of two magnitudes by their classes (``series joint-frequency``).
+
+    The joint frequency table (scatter table) of two magnitudes
+    (:func:`statystyk.joint.joint_frequency`), e.g. the significant wave height and
+    the peak period: the pairs per class of each (``[b_k, b_(k+1))``, the last class
+    open), their shares and the margins. Pairs with a missing value are left out with
+    a notice.
+
+    Parameters
+    ----------
+    x_values, y_values : sequence of float, optional
+        Inline magnitudes, one pair per position.
+    input_file : str or os.PathLike, optional
+        CSV or JSON file with the two columns (instead of the inline lists).
+    x_column, y_column : str, optional
+        Columns of ``input_file`` with the two magnitudes.
+    x_bounds, y_bounds : sequence of float
+        The lower bounds of the classes of each magnitude, strictly increasing, at
+        least 0.
+    attribution : list of str, optional
+        Lines of the providers of the data.
+
+    Returns
+    -------
+    OperationOutput
+        ``result`` is a :class:`~statystyk.joint.JointFrequency`; a notice reports the
+        pairs left out.
+
+    Raises
+    ------
+    InvalidParameterError
+        If the sources are inconsistent, an inline value or the bounds are refused.
+    NotFoundError, InputDataError
+        If the file does not exist, cannot be read or holds a refused value.
+    CalculationError
+        If every pair is missing.
+    """
+    cite(attribution)
+    loaded = load_columns(
+        inline={"x_values": x_values, "y_values": y_values},
+        input_file=input_file,
+        columns={
+            "x_values": ("x_column", x_column),
+            "y_values": ("y_column", y_column),
+        },
+    )
+    try:
+        result: JointFrequency = joint_frequency(
+            loaded.values["x_values"],
+            loaded.values["y_values"],
+            x_bounds=x_bounds,
+            y_bounds=y_bounds,
+        )
+    except InvalidParameterError as error:
+        raise _from_file(error, loaded) from None
+    size = len(loaded.values["x_values"])
+    return OperationOutput(result, _missing_pairs(result.missing, size))

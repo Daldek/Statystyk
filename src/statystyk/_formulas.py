@@ -27,6 +27,8 @@ FORMULA_MODULES: Final[tuple[str, ...]] = (
     "statystyk.events",
     "statystyk.seasonality",
     "statystyk.harmonics",
+    "statystyk.directions",
+    "statystyk.joint",
     "statystyk.aggregates",
     "statystyk.half_years",
     "statystyk._hydrological_year",

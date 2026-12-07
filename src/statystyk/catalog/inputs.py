@@ -7,6 +7,9 @@ work with:
 * :func:`load_series` -- ``values`` with ``dates`` or ``years`` inline *or*
   ``input_file`` + ``value_column`` (+ ``date_column`` or ``year_column``) ->
   :class:`Series` (NumPy arrays; dates as ``datetime64[D]``, years as integers);
+* :func:`load_columns` -- several numeric columns of one table, inline lists *or*
+  ``input_file`` with a column option each -> :class:`Columns` (a direction with its
+  magnitude, two magnitudes of a joint table);
 * :func:`load_half_years` -- IMGW-PIB's half-year characteristics of one variable from
   Obserwator's export of ``pl.imgw.hydro_semiannual`` *or* its records inline
   (``half_years``) -> :class:`~statystyk.half_years.HalfYearValues`;
@@ -99,9 +102,11 @@ if TYPE_CHECKING:
 __all__ = [
     "HANDOFF_SCHEMA",
     "SERIES_SCHEMA",
+    "Columns",
     "Series",
     "SeriesColumns",
     "Table",
+    "load_columns",
     "load_half_years",
     "load_series",
     "read_table",
@@ -924,8 +929,10 @@ class Series:
         )
 
 
-def _inline_numbers(values: Sequence[object] | NDArray[Any]) -> NDArray[np.float64]:
-    source = _Source(option="values")
+def _inline_numbers(
+    values: Sequence[object] | NDArray[Any], option: str = "values"
+) -> NDArray[np.float64]:
+    source = _Source(option=option)
     if isinstance(values, str) or not isinstance(values, Sequence | np.ndarray):
         source.fail("must be a list of numbers", reason="type")
     if isinstance(values, np.ndarray):
@@ -1131,6 +1138,140 @@ def load_series(
     return Series(
         values=numbers_array, dates=date_array, source="inline", years=year_array
     )
+
+
+@dataclass(frozen=True, eq=False)
+class Columns:
+    """Numeric columns of one table: inline lists or the columns of a file.
+
+    Attributes
+    ----------
+    values : dict of str to numpy.ndarray
+        The ``float64`` values of each column, keyed by the option of its inline list
+        (``NaN`` marks a missing value), all of one length; an optional column left out
+        is absent.
+    source : str
+        ``"inline"`` or the path of the file the columns were read from.
+    columns : dict of str to str
+        The name in the file of each column read, keyed like ``values``; empty for
+        inline lists.
+    """
+
+    values: dict[str, NDArray[np.float64]]
+    source: str
+    columns: dict[str, str]
+
+
+def load_columns(
+    *,
+    inline: Mapping[str, Sequence[object] | NDArray[Any] | None],
+    input_file: str | os.PathLike[str] | None,
+    columns: Mapping[str, tuple[str, str | None]],
+    optional: Sequence[str] = (),
+) -> Columns:
+    """Load several numeric columns from inline lists or from one file.
+
+    Exactly one source is used: the inline lists, or ``input_file`` with a column
+    option for each list.
+
+    Parameters
+    ----------
+    inline : mapping of str to sequence of float or None
+        Each inline list by its option (``{"directions": [...], "magnitudes":
+        [...]}``); ``None`` where not given. ``None`` items are missing values.
+    input_file : str or os.PathLike, optional
+        CSV or JSON file (see :func:`read_table`) instead of the inline lists.
+    columns : mapping of str to (str, str or None)
+        For each key of ``inline``, the name of its column option and its value
+        (``{"directions": ("direction_column", "dir")}``).
+    optional : sequence of str, optional
+        The keys that may be left out; the others are required.
+
+    Returns
+    -------
+    Columns
+        The values of the columns given, their source and their names in the file.
+
+    Raises
+    ------
+    InvalidParameterError
+        If both sources or neither are given, a required list or column option is
+        missing, a column option is given with inline lists, an inline item is not a
+        number, or the inline lists are empty or of different lengths.
+    NotFoundError
+        If ``input_file`` does not exist.
+    InputDataError
+        If the file is malformed, lacks a column, has no data rows or a bad number.
+    """
+    given_inline = any(value is not None for value in inline.values())
+    if given_inline == (input_file is not None):
+        options = [option for option, _ in columns.values()]
+        raise InvalidParameterError(
+            f"Give either inline {_listed(list(inline))} or 'input_file'",
+            details={
+                "option": "input_file"
+                if input_file is not None
+                else next(iter(inline)),
+                "reason": "one_of",
+                "groups": [list(inline), ["input_file", *options]],
+            },
+        )
+    out: dict[str, NDArray[np.float64]] = {}
+    if input_file is not None:
+        table = read_table(input_file)
+        names: dict[str, str] = {}
+        for key, (option, name) in columns.items():
+            if name is None:
+                if key in optional:
+                    continue
+                raise InvalidParameterError(
+                    f"Option {option!r} is required with 'input_file'",
+                    details={
+                        "option": option,
+                        "reason": "required",
+                        "available": list(table.columns),
+                    },
+                    hint=f"Available columns: {_listed(table.columns)}.",
+                )
+            names[key] = table.resolve_column(name, option=option)
+            out[key] = table.numbers(name, option=option)
+        if table.n_rows == 0:
+            _Source(path=table.source).fail("the file has no data rows", reason="empty")
+        return Columns(values=out, source=str(table.source), columns=names)
+    for option, name in columns.values():
+        if name is not None:
+            raise InvalidParameterError(
+                f"Option {option!r} applies to 'input_file', not to inline values",
+                details={"option": option, "reason": "conflict"},
+            )
+    for key, value in inline.items():
+        if value is None:
+            if key in optional:
+                continue
+            raise InvalidParameterError(
+                f"Option {key!r} is required with inline values",
+                details={"option": key, "reason": "required"},
+            )
+        out[key] = _inline_numbers(value, key)
+    first, *others = out
+    for key in others:
+        if len(out[key]) != len(out[first]):
+            raise InvalidParameterError(
+                f"Options {first!r} and {key!r}: {len(out[first])} and "
+                f"{len(out[key])} values; give one per row",
+                details={
+                    "option": key,
+                    "reason": "length_mismatch",
+                    first: len(out[first]),
+                    key: len(out[key]),
+                },
+            )
+    if len(out[first]) == 0:
+        raise InvalidParameterError(
+            f"Option {first!r}: must not be an empty list",
+            details={"option": first, "reason": "empty"},
+        )
+    return Columns(values=out, source="inline", columns={})
 
 
 # --- IMGW-PIB's half-year characteristics ---------------------------------------------

@@ -1,0 +1,233 @@
+{
+  "command": "series mean-vector",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "input_file": "tests/fixtures/wind_hourly.csv",
+        "direction_column": "wind_direction",
+        "magnitude_column": "wind_speed"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-mean-vector/1",
+          "convention": "from",
+          "unit_vectors": false,
+          "mean_east": -4.325307944534381,
+          "mean_north": -2.1489387947030054,
+          "resultant_direction": 243.5804770641957,
+          "resultant_magnitude": 4.829723258990295,
+          "mean_magnitude": 5.935869565217393,
+          "steadiness": 0.8136505032541788,
+          "count": 92,
+          "missing": 4
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 4,
+              "total": 96,
+              "first_date": null
+            }
+          }
+        ]
+      },
+      "sha256": "5cfbc5b1de9d5c57f653467e1e4e5230b94a52b3cf47332d17bef66b80b7500c"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "input_file": "tests/fixtures/wind_hourly.csv",
+        "direction_column": "wind_direction"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-mean-vector/1",
+          "convention": "from",
+          "unit_vectors": true,
+          "mean_east": -0.7296626815301789,
+          "mean_north": -0.32731084369356217,
+          "resultant_direction": 245.84003086099187,
+          "resultant_magnitude": 0.799712459085891,
+          "mean_magnitude": 1.0,
+          "steadiness": 0.799712459085891,
+          "count": 93,
+          "missing": 3
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 3,
+              "total": 96,
+              "first_date": null
+            }
+          }
+        ]
+      },
+      "sha256": "8b1f5ff062f34adcc07643a487fce10c2f7f1765ee7fefcd313c556196365109"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "directions": [
+          10.0,
+          45.0,
+          80.0,
+          190.0,
+          200.0,
+          215.0,
+          30.0,
+          20.0
+        ],
+        "magnitudes": [
+          0.12,
+          0.35,
+          0.08,
+          0.22,
+          0.41,
+          0.18,
+          0.05,
+          0.27
+        ],
+        "convention": "to"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-mean-vector/1",
+          "convention": "to",
+          "unit_vectors": false,
+          "mean_east": 0.022847574660099165,
+          "mean_north": -0.00910057654567481,
+          "resultant_direction": 111.7182311603395,
+          "resultant_magnitude": 0.024593335709343942,
+          "mean_magnitude": 0.21,
+          "steadiness": 0.11711112242544734,
+          "count": 8,
+          "missing": 0
+        },
+        "notices": []
+      },
+      "sha256": "195217bbbae81a64a7807789cde4799715c6f84bbddc84b76f23d855ea849610"
+    },
+    {
+      "name": "zero-magnitudes",
+      "options": {
+        "directions": [
+          10.0,
+          200.0
+        ],
+        "magnitudes": [
+          0.0,
+          0.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-mean-vector/1",
+          "convention": "from",
+          "unit_vectors": false,
+          "mean_east": 0.0,
+          "mean_north": 0.0,
+          "resultant_direction": null,
+          "resultant_magnitude": 0.0,
+          "mean_magnitude": 0.0,
+          "steadiness": null,
+          "count": 2,
+          "missing": 0
+        },
+        "notices": []
+      },
+      "sha256": "cc984c5722d0fb94bcc8aa743bc41427935f9adc1204e8f66ee844d1395ec623"
+    },
+    {
+      "name": "north-and-full-circle",
+      "options": {
+        "directions": [
+          360.0,
+          0.0,
+          359.0,
+          1.0
+        ],
+        "magnitudes": [
+          2.0,
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-mean-vector/1",
+          "convention": "from",
+          "unit_vectors": false,
+          "mean_east": -1.474514954580286e-16,
+          "mean_north": 1.999847695156391,
+          "resultant_direction": 0.0,
+          "resultant_magnitude": 1.999847695156391,
+          "mean_magnitude": 2.0,
+          "steadiness": 0.9999238475781955,
+          "count": 4,
+          "missing": 0
+        },
+        "notices": []
+      },
+      "sha256": "4868b9e0413ac25debd9fa0c695094c3fcfca5482d2e2fcc088e78f17ef4badf"
+    },
+    {
+      "name": "error-file-direction-out-of-range",
+      "options": {
+        "input_file": "tests/fixtures/direction_pairs.json",
+        "direction_column": "direction",
+        "magnitude_column": "speed"
+      },
+      "canonical": {
+        "error": {
+          "code": "data_error",
+          "details": {
+            "path": "$CASE/tests/fixtures/direction_pairs.json",
+            "reason": "out_of_range",
+            "column": "direction",
+            "row": 3,
+            "value": 999.0
+          }
+        }
+      },
+      "sha256": "1c21b66c7429c4a693e84df68b104562d2ed6b7aae5ace141f1cb012ba3b803e"
+    },
+    {
+      "name": "error-negative-magnitude",
+      "options": {
+        "directions": [
+          10.0,
+          20.0
+        ],
+        "magnitudes": [
+          1.0,
+          -1.0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "magnitudes",
+            "reason": "negative",
+            "index": 1,
+            "value": -1.0
+          }
+        }
+      },
+      "sha256": "92ad9032d1620c3bdc64f657412571e023718bcae9538c6358bef1b22e053565"
+    }
+  ]
+}
