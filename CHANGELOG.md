@@ -4,13 +4,15 @@ All notable changes to Statystyk. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-07
 
-The first version of Statystyk: the general statistics of a series cut from Hydrolog
+The first release of Statystyk: the general statistics of a series cut from Hydrolog
 `0.12.0` (`cf9e0e1`) with their git history, on the framework Szkarpawa `v0.3.0`
 (step S1 of Nogat's plan `2026-12-06-computation-tools`;
 [ADR-001](docs/decisions/001-the-cut-from-hydrolog.md)). On the inputs they share,
-its results equal Hydrolog `0.12.0`'s.
+its results equal Hydrolog `0.12.0`'s. A tool depends on it by this tag, `statystyk @
+git+https://github.com/Daldek/Statystyk@v0.1.0` (Nogat REL-5.1). An individual
+release by Nogat REL-2.1, requested by the author on 2026-12-07.
 
 ### Added
 
