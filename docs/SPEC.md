@@ -1,8 +1,8 @@
 # Statystyk — specification
 
 **Date:** 2026-12-07
-**Status:** living specification of version `0.1.0` (`0.1.0.dev0` on `develop`, not
-released): the general statistics cut from Hydrolog `0.12.0`, step S1 of Nogat's plan
+**Status:** living specification of version `0.1.0` (tag `v0.1.0`, 2026-12-07): the
+general statistics cut from Hydrolog `0.12.0`, step S1 of Nogat's plan
 [`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md);
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 [FORMULAS.md](FORMULAS.md) (generated from the specs).
@@ -326,7 +326,7 @@ each with its source; `.env.example` describes them.
 
 ## 10. Versions
 
-`0.1.0` is the first release, tagged after review (S1). Semantic versioning (REL-1.1):
+`0.1.0` is the first release, tagged on 2026-12-07 (S1). Semantic versioning (REL-1.1):
 in 0.y a minor release may break the interface. A new command, option or optional
 result field is additive within a result schema's `/1` (AGI-4.1); a removed or renamed
 one is a new schema version and a minor release of 0.y.
