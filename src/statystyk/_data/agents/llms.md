@@ -4,7 +4,7 @@
 
 Statystyk does not fetch measurement series, which Obserwator exports to CSV and Archiwista hands off as `hydrolog-series/1`, and it computes no hydrological quantities (characteristic flows, low flows, baseflow, hydrographs), which Hydrolog does. A dated series is read by hydrological years (1 November to 31 October).
 
-Interfaces: Python (<!-- statystyk:python_example -->), the CLI (`statystyk <group> <verb> --option value --json`), the MCP server (`statystyk mcp --allow-dir DIR`; a tool is an `operation_id`) and the REST server (`statystyk server`, `POST /api/v1/<group>/<verb>`). Install with `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.1.0"`; the extras are `mcp`, `server` and `all`.
+Interfaces: Python (<!-- statystyk:python_example -->), the CLI (`statystyk <group> <verb> --option value --json`), the MCP server (`statystyk mcp --allow-dir DIR`; a tool is an `operation_id`) and the REST server (`statystyk server`, `POST /api/v1/<group>/<verb>`). Install with `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.2.0"`; the extras are `mcp`, `server` and `all`.
 
 Work in four steps: discover (`statystyk commands list`, `statystyk commands schema --command NAME`), check (`--check` for commands that write a file), run, read (`result`, `notices`). A result is a `statystyk-result/1` envelope with the command's `computation_version`; an error is a `statystyk-error/1` document whose `code` is one of: <!-- statystyk:error_codes -->.
 
