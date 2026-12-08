@@ -14,7 +14,7 @@ Use it on numbers or local CSV/JSON files; it computes offline, with no network 
 
 ## Install
 
-Python >= 3.12: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.2.0"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
+Python >= 3.12: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.2.1"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
 
 ## Interfaces
 
