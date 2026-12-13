@@ -383,6 +383,7 @@ The operation ids and result schemas of the other commands follow the same patte
 
 ## Installation options
 
+Statystyk is not on PyPI; install it from its tag.
 The tagged release is `v0.2.1` (Python 3.12 or newer). For a Python project use
 `uv add "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.2.1"`;
 for the CLI with MCP and REST dependencies use
