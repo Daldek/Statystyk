@@ -43,14 +43,14 @@ Statystyk is not:
   them off);
 - a hydrological tool: the characteristic values WQ to NNQ, low flows and their
   sequences, baseflow, the regime, signatures, runoff volumes, rating curves and
-  everything about watersheds stay in Hydrolog (ADR-001);
+  everything about watersheds stay in Hydrolog ([ADR-001](decisions/001-the-cut-from-hydrolog.md));
 - a meteorological one: precipitation, SPI, spells, temperature and snow statistics
   are Hydrolog's `meteo` group, then Meteorolog's;
 - a store: it writes no file but the one named by `--output` of `commands guide` and
   `commands batch`, and keeps no cache;
 - a GUI: people use Hydrolog's or Obserwator's.
 
-Two domain traces are kept on purpose (ADR-001): IMGW-PIB's half-year inputs of
+Two domain traces are kept on purpose ([ADR-001](decisions/001-the-cut-from-hydrolog.md)): IMGW-PIB's half-year inputs of
 three commands and the hydrological year (1 November to 31 October) of dated series.
 
 ### 1.4 Users and modes
@@ -321,7 +321,7 @@ Every published name carries the prefix `statystyk` (`statystyk-result/1`,
   declared once by its `FormulaSpec` in the `SPECS` of its module, each Tier B
   formula (a calendar, a run) by its `TierBSpec` in `TIER_B`; `_formulas.FORMULA_MODULES`
   lists the modules and `DELEGATED` the computations left to SciPy with their smoke
-  tests (CMP-2.4). `docs/FORMULAS.md` and `formulas/<name>.toml` are generated from
+  tests (CMP-2.4). [`docs/FORMULAS.md`](FORMULAS.md) and `formulas/<name>.toml` are generated from
   them (`scripts/generate_formulas.py`); the envelope's `formula_versions` names the
   version of each spec a run used (ADR-0063 of Hydrolog).
 - **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
@@ -369,7 +369,7 @@ each with its source; `.env.example` describes them.
 ## 10. Versions
 
 `0.1.0` is the first release, tagged on 2026-12-07 (S1); `0.2.0` (2026-12-07) adds the
-rose, the mean vector and the joint table (ADR-002); `0.2.1` (2026-12-08) only re-pins
+rose, the mean vector and the joint table ([ADR-002](decisions/002-direction-rose-mean-vector-joint-frequency.md)); `0.2.1` (2026-12-08) only re-pins
 Szkarpawa `v0.4.0`. Semantic versioning (REL-1.1):
 in 0.y a minor release may break the interface. A new command, option or optional
 result field is additive within a result schema's `/1` (AGI-4.1); a removed or renamed
