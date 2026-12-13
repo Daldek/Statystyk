@@ -1,41 +1,43 @@
-# Statystyk: general statistics of a series for engineers and researchers
+# Statystyk: statistics of measured series for engineers and researchers
 
-Statystyk analyses time series: trends, extremes, homogeneity, seasonal patterns and
-duration curves, plus direction roses and joint frequency tables. Use its CLI or Python
-library with measurements already exported to a local file; it does not fetch data.
+## What it is
 
-## Install
+Statystyk computes the statistics of a measured series: the frequency of annual
+maxima with return-period quantiles, trends, homogeneity, harmonics, seasonality,
+threshold events, duration curves, daily and monthly statistics, direction roses,
+mean vectors and joint frequency tables. It reads numbers or local files that you
+exported and downloads nothing. Engineers and researchers use it through its CLI,
+its Python library or its MCP and REST servers.
 
-1. Install Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. Install the tagged release (not on PyPI):
+## Installation
 
-   ```sh
-   uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.2.1"
-   ```
+Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-3. Check the installed tool:
-
-   ```sh
-   statystyk --version
-   statystyk commands list
-   ```
-
-For the Python library or optional MCP/REST servers, see the [usage guide](docs/USAGE.md).
+```sh
+uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.2.1"
+statystyk --version
+```
 
 ## First use
 
-```sh
-statystyk commands schema --command "series trend"
-statystyk series trend --values 312,287.5,401.2,355.9,298.4,420.7,389.1,450.3,433.8,470.2 --json
-statystyk series frequency --input-file /data/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100 --json
-```
+1. List the commands: `statystyk commands list`.
+2. See the options of one command: `statystyk commands schema --command "series trend"`.
+3. Test a series for a trend:
 
-Replace `/data/q_daily.csv` with your own dated CSV series. See the [usage guide](docs/USAGE.md)
-for file formats, options, worked examples and the other interfaces.
+   ```sh
+   statystyk series trend --values 312,287.5,401.2,355.9,298.4,420.7,389.1,450.3,433.8,470.2 --json
+   ```
+
+4. Compute flood quantiles from your own dated CSV series:
+
+   ```sh
+   statystyk series frequency --input-file q_daily.csv --value-column Q --date-column date --return-periods 10,50,100 --json
+   ```
 
 ## More
 
-- [Usage guide](docs/USAGE.md) · [Changelog](CHANGELOG.md) · [MIT licence](LICENSE)
-- [Specification](docs/SPEC.md) · [Decisions](docs/DECISIONS.md) · [Formulas](docs/FORMULAS.md)
+- [Usage guide](docs/USAGE.md)
+- [Changelog](CHANGELOG.md)
+- [Licence](LICENSE)
 
-Author: Piotr de Bever ([Daldek](https://github.com/Daldek)).
+MIT licence · Author: Piotr de Bever ([Daldek](https://github.com/Daldek))

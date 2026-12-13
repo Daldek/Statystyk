@@ -13,7 +13,7 @@ Command groups: `series`, `aggregate`, `config`, `commands`.
 ## Documentation
 
 - [AGENTS.md](https://raw.githubusercontent.com/Daldek/Statystyk/main/AGENTS.md): the full guide for agents: interfaces, envelope, error codes, command index, typical flows
-- [README.md](https://raw.githubusercontent.com/Daldek/Statystyk/main/README.md): what Statystyk is for, installation, quick start and MCP client configuration
+- [README.md](https://raw.githubusercontent.com/Daldek/Statystyk/main/README.md): what Statystyk is for, installation and first use
 - [Usage](https://raw.githubusercontent.com/Daldek/Statystyk/main/docs/USAGE.md): task-oriented guide to the commands, the inputs and the Python modules, and the names of Hydrolog 0.12.0
 - [Specification](https://raw.githubusercontent.com/Daldek/Statystyk/main/docs/SPEC.md): what each command computes, its inputs, results, notices and versions
 - [Changelog](https://raw.githubusercontent.com/Daldek/Statystyk/main/CHANGELOG.md): changes per release
