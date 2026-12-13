@@ -1,6 +1,6 @@
 # Statystyk — specification
 
-**Date:** 2026-12-08
+**Date:** 2026-12-13
 **Status:** living specification of version `0.2.1` (tag `v0.2.1`, 2026-12-08): the
 general statistics cut from Hydrolog `0.12.0`, step S1 of Nogat's plan
 [`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md);
@@ -59,7 +59,7 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 |---|---|
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`statystyk mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
-| Obserwator (step O1) | its registry runs `statystyk series ...` and stores the envelopes |
+| Obserwator (step O1, planned) | its registry runs `statystyk series ...` and stores the envelopes |
 | Hydrolog (step H1) | its aliases `hydrolog stats <old>` dispatch to Statystyk through `0.14.x`; its GUI uses the library |
 | Meteorolog, Oceanolog | the library (`statystyk.<module>`) |
 | A web client, Latarnik | REST (`statystyk server`) |
@@ -302,6 +302,7 @@ statystyk/
 ├── frequency.py, extremes.py, intervals.py         # fits, FrequencyAnalysis, quantile intervals
 ├── stationarity.py, homogeneity.py                 # Mann-Kendall, Sen; the homogeneity tests
 ├── harmonics.py, seasonality.py, events.py, duration.py, aggregates.py, half_years.py
+├── directions.py, joint.py                         # the rose and the mean vector; the joint table
 ├── _types.py, _hydrological_year.py                # plotting positions; the hydrological year
 ├── _formulas.py, _ranges.py, _warnings.py, _attribution.py
 ├── guide.py, _data/agents/                         # the guide's texts and templates
@@ -334,10 +335,13 @@ Every published name carries the prefix `statystyk` (`statystyk-result/1`,
   needs none, a new output field does.
 - **Reference corpus.** `tests/reference/<group>/<verb>.json` holds, per command, its
   version and cases with their canonical result and SHA-256 (C2,
-  `szkarpawa.testing.corpus`). A changed result under an unchanged version fails the
-  tests and names the command; a dependency update whose only differences are floating
-  values within a relative 1e-12 is re-recorded without a bump, in a commit that names
-  the dependency and the largest difference.
+  `szkarpawa.testing.corpus`). The check compares the values: non-float values must be
+  identical, floats within the case's bound, a relative 1e-12, or 1e-6 for a case its
+  recording author flags `iterative` (the six `series frequency` cases of iterative
+  fits); the SHA-256 identifies the recording and is not compared. A changed result
+  under an unchanged version fails the tests and names the command; a dependency
+  update whose cases all hold may be recorded again without a bump, in a commit that
+  names the dependency.
 
 ## 8. Settings
 
