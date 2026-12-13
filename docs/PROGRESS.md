@@ -32,13 +32,16 @@ under the author's delegation (question 4, option A;
 
 ## Next
 
-- [ ] H1 (Hydrolog `0.14.0`): Hydrolog depends on Statystyk; `hydrolog stats <old>` for
-  the nine commands become aliases with the notice `deprecated` through `0.14.x`,
-  removed in `0.15.0`; its GUI on Statystyk's library.
-- [ ] M1 (Meteorolog `0.1.0`): the meteorological statistics and the wind rose on
-  Statystyk `v0.2.0`.
-- [ ] X1 (Oceanolog `0.1.0`): its general analyses, the current and wave roses on
-  Statystyk `v0.2.0`.
+- [x] H1 (Hydrolog `0.14.0`, 2026-12-08): Hydrolog depends on Statystyk; `hydrolog stats
+  <old>` for the nine commands are aliases with the notice `deprecated` through
+  `0.14.x`, removed in `0.15.0`; its GUI on Statystyk's library. Hydrolog `0.14.2`
+  pins `v0.2.1`.
+- [x] M1 (Meteorolog `0.1.0`, 2026-12-08): the meteorological statistics and the wind
+  rose on Statystyk `v0.2.0`; Meteorolog `0.1.1` pins `v0.2.1`.
+- [x] X1 (Oceanolog `0.1.0`, 2026-12-08): its general analyses, the current and wave
+  roses on Statystyk `v0.2.0`; Oceanolog `0.1.1` and `0.2.0` pin `v0.2.1`.
+- [x] Nogat's release set `v0.9.0` (2026-12-13) installs Statystyk `v0.2.1` with
+  Hydrolog `v0.14.2`.
 - [ ] O1 (Obserwator): its registry calls `statystyk series ...` and fingerprints results
   by `(program, command, computation_version)` (C3).
 - [ ] R1 (Retman, Latarnik): the routes of Statystyk.

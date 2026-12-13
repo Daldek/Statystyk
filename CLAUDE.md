@@ -2,8 +2,9 @@
 
 Statystyk computes the general statistics of a series (frequency of annual maxima,
 trend, homogeneity, harmonics, seasonality, threshold events, duration curves, daily
-and monthly statistics). Profile `tool` (DEV-1.1), on the framework Szkarpawa (pinned
-by its tag `v0.3.0`): Statystyk declares `statystyk.tool.TOOL` and Szkarpawa makes its
+and monthly statistics, direction roses, the mean vector and joint frequency tables).
+Profile `tool` (DEV-1.1), on the framework Szkarpawa (pinned by its tag `v0.4.0`):
+Statystyk declares `statystyk.tool.TOOL` and Szkarpawa makes its
 Python API, CLI (`statystyk`), MCP server (`statystyk mcp`), REST server
 (`statystyk server`) and agent guides. It computes offline and keeps no store. It was
 cut from Hydrolog `0.12.0` with its git history (ADR-001). User documentation:
@@ -62,7 +63,9 @@ uv run statystyk commands guide --format llms --output llms.txt --force
 ```
 
 Record the corpus only for a new command or a raised version (or a dependency update
-within the relative 1e-12, named in the commit). Python 3.12 or newer. The tests are
+whose cases all hold, named in the commit): a float holds within its case's bound, a
+relative 1e-12, or 1e-6 for a case flagged `iterative` (Szkarpawa `v0.3.0`). Python
+3.12 or newer. The tests are
 offline; the tests marked `nightly` are deselected by default and by the gate: before
 each release run `uv run pytest -m nightly`, then `uv run scripts/generate_formulas.py`,
 and commit `tests/fixtures/formulas/interval-coverage.json` with `docs/FORMULAS.md`.
@@ -83,6 +86,7 @@ src/statystyk/
 ├── extremes.py      # FrequencyAnalysis (Hydrolog's FloodFrequencyAnalysis)
 ├── intervals.py     # quantile intervals: bootstrap, delta method
 ├── stationarity.py, homogeneity.py, harmonics.py, seasonality.py, events.py, duration.py
+├── directions.py, joint.py   # the direction rose and the mean vector; the joint table (ADR-002)
 ├── aggregates.py    # daily and monthly statistics, four estimators
 ├── half_years.py    # IMGW-PIB's half-years and their annual extremes
 ├── _types.py, _hydrological_year.py   # plotting positions; the hydrological year
@@ -118,9 +122,10 @@ this repository (DEV-17.5); a need in another project is a `request` issue there
 Registry entry: [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosystem.yaml)
 (Statystyk). Depends on Szkarpawa (tag). Inputs come from Obserwator (CSV exports,
 IMGW-PIB's half-years) and Archiwista (`hydrolog-series/1`, `nogat-handoff/1`).
-Consumers: Hydrolog (its aliases `hydrolog stats <old>` through `0.14.x` and its GUI,
-step H1), Obserwator (its registry, O1), Meteorolog (M1), Oceanolog (X1), Retman and
-Latarnik (R1).
+Consumers, each pinning `v0.2.1`: Hydrolog (its aliases `hydrolog stats <old>` through
+`0.14.x` and its GUI, step H1), Meteorolog (M1) and Oceanolog (X1). Planned:
+Obserwator (its registry, O1), Retman and Latarnik (R1). Statystyk `v0.2.1` is a
+member of Nogat's release set `v0.9.0`, which installs it with Hydrolog.
 
 ## Deviations
 
