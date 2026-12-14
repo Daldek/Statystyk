@@ -1,8 +1,8 @@
-# tool: R 4.5.3 (2026-03-11), linux x86_64 (conda-forge), run once by the research ResFloodFrequency
+# tool: R 4.5.3 (2026-03-11), linux x86_64 (conda-forge), run once by the flood-frequency audit of 2026-11-18
 # packages: lmom 3.3 (Hosking), lmomco 2.5.8 (Asquith)
 # platform: linux x86_64
 # date: 2026-11-18
-# script: tests/oracles/oracle_r.R (its paths those of that run), whose JSON output this file
+# script: tests/oracles/oracle_r.R (its paths replaced by documentation values), whose JSON output this file
 #   holds field by field, as R printed it (15 significant digits); never regenerated into this
 #   file (Nogat CMP-6.4).
 # samples: frequency_ml_samples.csv (the datasets of oracle_r.R, one value per line).

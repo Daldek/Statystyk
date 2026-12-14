@@ -30,7 +30,7 @@
     "case_id": "VF94-WEIBULL-INTERP-1-9",
     "source": {
       "citation": "Vogel, R.M. and Fennessey, N.M. (1994). Flow-duration curves. I: New interpretation and confidence intervals. Journal of Water Resources Planning and Management 120(4), 485-504 (the authors' copy)",
-      "locator": "pp. 488-489, eqs. (2a) and (3): Q_p,2 = (1 - theta) q(i) + theta q(i+1), i = [(n + 1) p], theta = (n + 1) p - i, applied to the observations 1 to 9 (the case of the research of 2026-11-18, FDC-WEIBULL-INTERP-1-9)",
+      "locator": "pp. 488-489, eqs. (2a) and (3): Q_p,2 = (1 - theta) q(i) + theta q(i+1), i = [(n + 1) p], theta = (n + 1) p - i, applied to the observations 1 to 9 (the audit case of 2026-11-18, FDC-WEIBULL-INTERP-1-9)",
       "url": "https://sites.tufts.edu/richardvogel/files/2019/04/flowDuration1.pdf",
       "access": "open"
     },
@@ -55,7 +55,7 @@
     "case_id": "NIST-R6-ENDS-1-9",
     "source": {
       "citation": "NIST/SEMATECH (2012). e-Handbook of Statistical Methods, section 7.2.6.2, Percentiles",
-      "locator": "Estimation of percentiles: for k = 0 the minimum, any p <= 1/(N + 1) set to it; for k >= N the maximum, any p >= N/(N + 1) set to it; applied to the observations 1 to 9 (the end values of the research case FDC-WEIBULL-INTERP-1-9)",
+      "locator": "Estimation of percentiles: for k = 0 the minimum, any p <= 1/(N + 1) set to it; for k >= N the maximum, any p >= N/(N + 1) set to it; applied to the observations 1 to 9 (the end values of the audit case FDC-WEIBULL-INTERP-1-9)",
       "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm",
       "access": "open"
     },
@@ -77,7 +77,7 @@
     "case_id": "POOLING-GAP-STRICT-2",
     "source": {
       "citation": "WMO (2008). Manual on Low-flow Estimation and Prediction, WMO-No. 1029, Operational Hydrology Report No. 50 (Gustard, A. and Demuth, S., eds.)",
-      "locator": "sect. 8.2, p. 72: the IT method pools deficits 'if they occur less than a predefined number of days, t_min, apart' (the research case POOLING-GAP-STRICT, t_min 2)",
+      "locator": "sect. 8.2, p. 72: the IT method pools deficits 'if they occur less than a predefined number of days, t_min, apart' (the audit case POOLING-GAP-STRICT, t_min 2)",
       "url": "https://library.wmo.int/idurl/4/32176",
       "access": "open"
     },
@@ -106,7 +106,7 @@
     "case_id": "POOLING-GAP-STRICT-3",
     "source": {
       "citation": "WMO (2008). Manual on Low-flow Estimation and Prediction, WMO-No. 1029, Operational Hydrology Report No. 50 (Gustard, A. and Demuth, S., eds.)",
-      "locator": "sect. 8.2, p. 72: the IT method pools deficits 'if they occur less than a predefined number of days, t_min, apart' (the research case POOLING-GAP-STRICT, t_min 3)",
+      "locator": "sect. 8.2, p. 72: the IT method pools deficits 'if they occur less than a predefined number of days, t_min, apart' (the audit case POOLING-GAP-STRICT, t_min 3)",
       "url": "https://library.wmo.int/idurl/4/32176",
       "access": "open"
     },
@@ -135,7 +135,7 @@
     "case_id": "POOLING-NONE-0",
     "source": {
       "citation": "WMO (2008). Manual on Low-flow Estimation and Prediction, WMO-No. 1029, Operational Hydrology Report No. 50 (Gustard, A. and Demuth, S., eds.)",
-      "locator": "sect. 8.2, p. 71: a deficit starts when the flow goes below the threshold and ends as soon as it returns above it (the research case POOLING-GAP-STRICT, no pooling)",
+      "locator": "sect. 8.2, p. 71: a deficit starts when the flow goes below the threshold and ends as soon as it returns above it (the audit case POOLING-GAP-STRICT, no pooling)",
       "url": "https://library.wmo.int/idurl/4/32176",
       "access": "open"
     },
@@ -238,7 +238,7 @@
     "case_id": "VOLUME-1M3S-YEAR",
     "source": {
       "citation": "BIPM (2019). The International System of Units (SI), 9th edition, version 4.01; IMGW-PIB, Słownik hydrologiczny, entry 54 (rok hydrologiczny)",
-      "locator": "table 8: the day, 1 d = 86 400 s; the hydrological year from 1 November to 31 October (the research case VOLUME-1M3S-YEAR)",
+      "locator": "table 8: the day, 1 d = 86 400 s; the hydrological year from 1 November to 31 October (the audit case VOLUME-1M3S-YEAR)",
       "url": "https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf",
       "access": "open"
     },
@@ -263,7 +263,7 @@
     "case_id": "FDC-CLASSES-DECIMAL-WIDTH-BOUNDARY",
     "source": {
       "citation": "Searcy, J.K. (1959). Flow-duration curves. Manual of Hydrology, Part 2, Low-flow techniques. U.S. Geological Survey Water-Supply Paper 1542-A",
-      "locator": "figs. 4-5 (form 9-217c): 'number of days when discharge was equal to or greater than that shown in first two columns and less than that shown on next line' (the research case FDC-CLASSES-DECIMAL-WIDTH-BOUNDARY, fixed by ADR-0048)",
+      "locator": "figs. 4-5 (form 9-217c): 'number of days when discharge was equal to or greater than that shown in first two columns and less than that shown on next line' (the audit case FDC-CLASSES-DECIMAL-WIDTH-BOUNDARY, fixed by ADR-0048)",
       "url": "https://pubs.usgs.gov/wsp/1542a/report.pdf",
       "access": "open"
     },

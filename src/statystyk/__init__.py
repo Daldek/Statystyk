@@ -5,7 +5,7 @@ extremes with the intervals of its quantiles, the Mann-Kendall trend test with S
 slope, the homogeneity tests of a split series, the harmonics of the annual cycle, the
 seasonality of annual extremes, events beyond a threshold, duration curves and the
 daily and monthly statistics. They were cut from Hydrolog 0.12.0 with their history
-(Nogat plan 2026-12-06-computation-tools, step S1; docs/decisions/001). Version 0.2.0
+(docs/decisions/001). Version 0.2.0
 added the direction rose, the mean vector and the joint frequency table that
 Meteorolog and Oceanolog share (docs/decisions/002).
 

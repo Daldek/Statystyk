@@ -2,8 +2,7 @@
 
 **Date:** 2026-12-13
 **Status:** living specification of version `0.2.1` (tag `v0.2.1`, 2026-12-08): the
-general statistics cut from Hydrolog `0.12.0`, step S1 of Nogat's plan
-[`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md);
+general statistics cut from Hydrolog `0.12.0`;
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 [FORMULAS.md](FORMULAS.md) (generated from the specs).
 **Dependency:** Szkarpawa `v0.4.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
@@ -31,7 +30,7 @@ the domain tools use and that uses no domain.
 
 Statystyk computes the general statistics of a series, offline, from numbers or local
 files, through four interfaces with one catalog (Python, CLI, MCP, REST). Its results
-for the moved commands equal Hydrolog `0.12.0`'s on the same inputs (S1's check), and
+for the moved commands equal Hydrolog `0.12.0`'s on the same inputs, and
 each command publishes a `computation_version` so that stored results can be carried
 across releases (CMP-2.9).
 
@@ -59,8 +58,8 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 |---|---|
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`statystyk mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
-| Obserwator (step O1, planned) | its registry runs `statystyk series ...` and stores the envelopes |
-| Hydrolog (step H1) | its aliases `hydrolog stats <old>` dispatch to Statystyk through `0.14.x`; its GUI uses the library |
+| Obserwator (planned) | its registry runs `statystyk series ...` and stores the envelopes |
+| Hydrolog | its aliases `hydrolog stats <old>` dispatch to Statystyk through `0.14.x`; its GUI uses the library |
 | Meteorolog, Oceanolog | the library (`statystyk.<module>`) |
 | A web client, Latarnik | REST (`statystyk server`) |
 
@@ -368,7 +367,7 @@ each with its source; `.env.example` describes them.
 
 ## 10. Versions
 
-`0.1.0` is the first release, tagged on 2026-12-07 (S1); `0.2.0` (2026-12-07) adds the
+`0.1.0` is the first release, tagged on 2026-12-07; `0.2.0` (2026-12-07) adds the
 rose, the mean vector and the joint table ([ADR-002](decisions/002-direction-rose-mean-vector-joint-frequency.md)); `0.2.1` (2026-12-08) only re-pins
 Szkarpawa `v0.4.0`. Semantic versioning (REL-1.1):
 in 0.y a minor release may break the interface. A new command, option or optional

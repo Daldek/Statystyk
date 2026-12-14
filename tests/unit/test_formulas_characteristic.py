@@ -429,7 +429,7 @@ def test_the_half_year_extremes_of_klodzko_1971_2015_are_exact():
 
 
 def test_a_day_of_the_hydrological_year_after_february_pools_two_dates():
-    """The day numbering of ``aggregate daily`` (research finding 9, documented):
+    """The day numbering of ``aggregate daily`` (documented):
     day 121 is 29 February of a leap year and 1 March of a common one, day 366 holds
     the 31 October of leap years only."""
     dates = np.array(
