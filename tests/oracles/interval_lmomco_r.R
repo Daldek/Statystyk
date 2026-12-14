@@ -3,7 +3,7 @@
 # gives for the quantiles of the L-moments fits of the Polana maxima, Hydrolog's
 # parent distributions of the parametric bootstrap.
 #
-# Run once, from the repository root, by the R of the research ResFloodFrequency
+# Run once, from the repository root, by the R of the flood-frequency audit
 # (R 4.5.3, lmomco 2.5.8):
 #   Rscript tests/oracles/interval_lmomco_r.R [tests/oracles/interval_lmomco_r.csv]
 # It writes the CSV with its metadata header and refuses to overwrite it: a frozen

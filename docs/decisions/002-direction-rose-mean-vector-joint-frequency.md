@@ -2,25 +2,20 @@
 
 - Status: accepted
 - Date: 2026-12-07
-- Deciders: Statystyk's owner with Meteorolog's and Oceanolog's developers, under
-  Nogat's plan approved by Fable on 2026-12-06 (delegated by the author) and its design
-  W added by the author on 2026-12-07
-- Builds on: Nogat's plan
-  [`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md),
-  design W (W1 the wind rose and mean vector, W2 the current rose and persistence, W4
-  the wave rose and the joint table of Hm0 and Tp) and A (dependencies go one way:
-  Meteorolog and Oceanolog use Statystyk); [ADR-001](001-the-cut-from-hydrolog.md)
+- Deciders: Statystyk's maintainer with Meteorolog's and Oceanolog's developers
+- Builds on: Nogat ECO-105 (dependencies go one way: Meteorolog and Oceanolog use
+  Statystyk); [ADR-001](001-the-cut-from-hydrolog.md)
 
 ## Context
 
-Meteorolog (step M1) needs the wind rose and the mean wind with its steadiness;
-Oceanolog (step X1) the current rose by depth, the persistence of currents, the wave
+Meteorolog needs the wind rose and the mean wind with its steadiness;
+Oceanolog the current rose by depth, the persistence of currents, the wave
 rose and the scatter table of significant wave height and peak period. The counting is
 the same in all of them: pairs of a direction and a magnitude by direction sector and
 magnitude class, calms apart, and the resultant of the pairs as vectors. Two copies
 would be two definitions of a sector's edge, a calm and a share, and two fixes per
 defect. Meteorolog and Oceanolog may depend on Statystyk and on nothing of each other
-(plan, design A), so the shared statistic belongs here, as a general one.
+(ECO-105), so the shared statistic belongs here, as a general one.
 
 ## Decision
 
@@ -78,4 +73,4 @@ defect. Meteorolog and Oceanolog may depend on Statystyk and on nothing of each 
   (Meteorolog's and Oceanolog's need). A weighted rose would be a new option whose
   default keeps today's results.
 - The directional spread and the swell/wind-sea split need spectra, which the in situ
-  product lacks (plan W4); nothing of them is here.
+  product lacks; nothing of them is here.

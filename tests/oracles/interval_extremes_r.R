@@ -3,7 +3,7 @@
 # on the samples of frequency_ml_samples.csv (annual maxima) and on the negated annual
 # minima of station 223207 (WMO-No. 1029, table 7.1), the low-flow use.
 #
-# Run once, from the repository root, by the R of the research ResFloodFrequency
+# Run once, from the repository root, by the R of the flood-frequency audit
 # (R 4.5.3, extRemes 2.2.1):
 #   Rscript tests/oracles/interval_extremes_r.R [tests/oracles/interval_extremes_r.csv]
 # It writes the CSV with its metadata header and refuses to overwrite it: a frozen

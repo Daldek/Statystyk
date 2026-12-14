@@ -729,8 +729,8 @@ def test_alpha_of_one_is_refused_by_the_catalog(command):
 def test_sens_interval_needs_six_values_without_ties():
     """sen_slope gives no interval of 5 values without ties at alpha 0.05.
 
-    M1 = (10 - 1.95996 sqrt(16.667)) / 2 = 0.9992 < 1 (finding 8 of the research
-    trend-regime: the description said fewer than 5); 6 values have one.
+    M1 = (10 - 1.95996 sqrt(16.667)) / 2 = 0.9992 < 1 (an earlier description said
+    fewer than 5); 6 values have one.
     """
     five = np.array([1.0, 3.0, 2.0, 5.0, 4.0])
     six = np.array([1.0, 3.0, 2.0, 5.0, 4.0, 6.0])

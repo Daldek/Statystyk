@@ -626,8 +626,8 @@
    "the example's conclusion on p. 42 names epsilon = 4.5, alpha = 0.0420, lambda = 1.235, which table 3.9 does not use: its quantiles are those of 4.0, 1.341, 0.0448"
   ],
   "second_source": {
-   "citation": "Hydrolog's research ResFloodFrequency (2026-11-18): the examples of KZGW 2017 recomputed with scipy (check_kzgw.py) from their printed parameters",
-   "locator": "~/tmp/research-ResFloodFrequency/plmethod/check_kzgw.py, kept with the research's notes",
+   "citation": "Hydrolog's recomputation of 2026-11-18: the examples of KZGW 2017 recomputed with scipy (check_kzgw.py) from their printed parameters",
+   "locator": "check_kzgw.py, the recomputation script (not published)",
    "access": "author-provided"
   },
   "status": "second_source"
@@ -677,8 +677,8 @@
    "the example's conclusion on p. 42 names epsilon = 4.5, alpha = 0.0420, lambda = 1.235, which table 3.9 does not use: its quantiles are those of 4.0, 1.341, 0.0448"
   ],
   "second_source": {
-   "citation": "Hydrolog's research ResFloodFrequency (2026-11-18): the examples of KZGW 2017 recomputed with scipy (check_kzgw.py) from their printed parameters",
-   "locator": "~/tmp/research-ResFloodFrequency/plmethod/check_kzgw.py, kept with the research's notes",
+   "citation": "Hydrolog's recomputation of 2026-11-18: the examples of KZGW 2017 recomputed with scipy (check_kzgw.py) from their printed parameters",
+   "locator": "check_kzgw.py, the recomputation script (not published)",
    "access": "author-provided"
   },
   "status": "second_source"
@@ -735,8 +735,8 @@
    "p of the table is the exceedance probability, T = 100 / p"
   ],
   "second_source": {
-   "citation": "Hydrolog's research ResFloodFrequency (2026-11-18): the examples of KZGW 2017 recomputed with scipy (check_kzgw.py) from their printed parameters",
-   "locator": "~/tmp/research-ResFloodFrequency/plmethod/check_kzgw.py, kept with the research's notes",
+   "citation": "Hydrolog's recomputation of 2026-11-18: the examples of KZGW 2017 recomputed with scipy (check_kzgw.py) from their printed parameters",
+   "locator": "check_kzgw.py, the recomputation script (not published)",
    "access": "author-provided"
   },
   "status": "second_source"
@@ -792,8 +792,8 @@
    "p of the table is the exceedance probability, T = 100 / p"
   ],
   "second_source": {
-   "citation": "Hydrolog's research ResFloodFrequency (2026-11-18): the examples of KZGW 2017 recomputed with scipy (check_kzgw.py) from their printed parameters",
-   "locator": "~/tmp/research-ResFloodFrequency/plmethod/check_kzgw.py, kept with the research's notes",
+   "citation": "Hydrolog's recomputation of 2026-11-18: the examples of KZGW 2017 recomputed with scipy (check_kzgw.py) from their printed parameters",
+   "locator": "check_kzgw.py, the recomputation script (not published)",
    "access": "author-provided"
   },
   "status": "second_source"

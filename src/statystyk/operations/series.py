@@ -395,7 +395,7 @@ def _half_years_of_period(
     return half
 
 
-# The variables of the frequency commands' half-year file (plan 2026-11-13, D9).
+# The variables of the frequency commands' half-year file.
 _FREQUENCY_PARAMETERS: tuple[str, ...] = ("Q", "H")
 
 

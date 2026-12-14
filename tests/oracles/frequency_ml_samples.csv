@@ -2,7 +2,7 @@
 # them (one value per line, in its order): floods11, Hydrolog's unit-test sample _FLOODS
 # [m3/s]; portpirie, evd::portpirie, the annual maximum sea levels at Port Pirie
 # 1923-1987 [m] (Coles 2001); ozone, R's airquality$Ozone without NA [ppb]; and the
-# seeded draws of the research ResFloodFrequency (2026-11-18): gev_c-0.1_n30 (GEV
+# seeded draws of the flood-frequency audit (2026-11-18): gev_c-0.1_n30 (GEV
 # c = -0.1, n = 30), pe3_g1.0_n50 (Pearson III, skewness 1, n = 50), ln_s0.6_n40
 # (log-normal s = 0.6, n = 40), wei_k1.5_n35 (Weibull shape 1.5, n = 35).
 dataset,value
