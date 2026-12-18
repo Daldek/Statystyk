@@ -386,7 +386,7 @@ STATION_ANALYSES = [
     pytest.param("series seasonality", {"statistic": "min"}, id="seasonality"),
     pytest.param("series harmonics", {"harmonics": 1}, id="harmonics"),
 ]
-"""The commands of the station analyses (plan 2026-11-13) and their own options."""
+"""The commands of the station analyses and their own options."""
 
 
 class TestStationAnalyses:

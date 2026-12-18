@@ -4,13 +4,20 @@ All notable changes to Statystyk. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.2.2] - 2026-12-18
+
+### Changed
+
+- The working documents (progress note, plans) are kept outside the repository and the
+  documentation is neutral (Nogat ECO-116, DOC-1.9).
+
 ## [0.2.1] - 2026-12-08
 
 A patch that only re-pins Szkarpawa to `v0.4.0` (a command replaced by another
 program's command, for Hydrolog `0.14.0`'s aliases), so that Statystyk installs beside
 the tools on Szkarpawa `0.4.0`: one environment holds one Szkarpawa. Statystyk
 declares no `replaced_by`; its catalog, interfaces and results are unchanged. A hotfix
-from `v0.2.0` by Nogat REL-2.4, approved by the author on 2026-12-08. A tool pins
+from `v0.2.0` by Nogat REL-2.4. A tool pins
 `statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.1` (Nogat REL-5.1).
 
 ### Changed
@@ -20,10 +27,9 @@ from `v0.2.0` by Nogat REL-2.4, approved by the author on 2026-12-08. A tool pin
 
 ## [0.2.0] - 2026-12-07
 
-The direction rose, the mean vector and the joint frequency table for Meteorolog
-(step M1) and Oceanolog (step X1) of Nogat's plan `2026-12-06-computation-tools`;
-new public API, so a minor (REL-1.1). Still on Szkarpawa `v0.3.0`. A tool pins
-`statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.0` (Nogat REL-5.1).
+The direction rose, the mean vector and the joint frequency table for Meteorolog and
+Oceanolog; new public API, so a minor (REL-1.1). Still on Szkarpawa `v0.3.0`. A tool
+pins `statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.0` (Nogat REL-5.1).
 
 ### Added
 
@@ -51,11 +57,10 @@ new public API, so a minor (REL-1.1). Still on Szkarpawa `v0.3.0`. A tool pins
 
 The first release of Statystyk: the general statistics of a series cut from Hydrolog
 `0.12.0` (`cf9e0e1`) with their git history, on the framework Szkarpawa `v0.3.0`
-(step S1 of Nogat's plan `2026-12-06-computation-tools`;
-[ADR-001](docs/decisions/001-the-cut-from-hydrolog.md)). On the inputs they share,
+([ADR-001](docs/decisions/001-the-cut-from-hydrolog.md)). On the inputs they share,
 its results equal Hydrolog `0.12.0`'s. A tool depends on it by this tag, `statystyk @
 git+https://github.com/Daldek/Statystyk@v0.1.0` (Nogat REL-5.1). An individual
-release by Nogat REL-2.1, requested by the author on 2026-12-07.
+release by Nogat REL-2.1.
 
 ### Added
 
@@ -101,7 +106,7 @@ release by Nogat REL-2.1, requested by the author on 2026-12-07.
 
 ### Changed (from Hydrolog `0.12.0`)
 
-- Command names (Nogat plan, question 4, option A): `stats flood-frequency` →
+- Command names (option A in AGI-3.1's shape, ADR-001): `stats flood-frequency` →
   `series frequency`, `stats mann-kendall` → `series trend`, `stats homogeneity` →
   `series homogeneity`, `stats harmonics` → `series harmonics`, `stats seasonality` →
   `series seasonality`, `stats threshold-events` → `series threshold-events`,

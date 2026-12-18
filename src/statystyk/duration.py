@@ -10,7 +10,7 @@ R6 of Hyndman and Fan, NIST/SEMATECH e-Handbook, 7.2.6.2) and the end values hol
 beyond the extreme positions. The classes count the days of each class of values from
 the highest down, with the cumulative days „including higher” and „including lower”
 and their split by hydrological month, as Searcy's (1959) total-period method counts
-them (Byczkowski 1996; the author's table of 2024). The classes and the days the curve
+them (Byczkowski 1996). The classes and the days the curve
 takes are Tier B (:data:`TIER_B`); ``docs/FORMULAS.md`` shows the equations, ranges
 and sources. Searcy (1959) and WMO-No. 1029 (sect. 6.1) give the days of a class
 their share i/N of the record; the positions of the curve are m / (n + 1).

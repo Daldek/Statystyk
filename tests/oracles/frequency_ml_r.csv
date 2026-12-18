@@ -1,6 +1,6 @@
 # Frozen oracle (Nogat CMP-6.4): maximum likelihood by R 4.5.3 (linux x86_64) on the
 # samples of frequency_ml_samples.csv, run once on 2026-11-18 by oracle_r.R (this
-# directory; the research ResFloodFrequency, its paths those of that run) with evd
+# directory; the flood-frequency audit, its paths replaced by documentation values) with evd
 # 2.3.7.1 (fgev), extRemes 2.2.1 (fevd, method MLE), ismev 1.43 (gev.fit) and lmomco
 # 2.5.8 (mle2par from the L-moments' parameters), extracted from its JSON output;
 # never regenerated into this file. Conventions: gev is (location, scale, xi of Coles

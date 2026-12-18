@@ -6,7 +6,7 @@ estimate, over the shapes short of the limit where the density is infinite at a 
 (Smith 1985). Up to 0.8.1 it called scipy's ``fit``, which starts from the scale 1 and
 stopped far from the maximum on samples of hundreds of m³/s (Hydrolog's sample
 FLOODS11: Q100 2.5e12 m³/s). The evidence (Nogat CMP-6): the frozen R oracle of
-``tests/oracles`` (evd, extRemes, ismev, lmomco), the research's cases (Coles' Port
+``tests/oracles`` (evd, extRemes, ismev, lmomco), the comparison's cases (Coles' Port
 Pirie, FLOODS11), SciPy's sign of the GEV shape (CMP-6.3), the preconditions, and
 seeded samples of 30 fits against an independent search (Powell's method on the raw
 values). Each tolerance gives its reason.
@@ -201,7 +201,7 @@ def test_a_singular_maximum_of_lmomco_is_refused(row):
     assert caught.value.details["fit_method"] == "mle"
 
 
-# --- the research's cases -------------------------------------------------------------
+# --- the comparison's cases -----------------------------------------------------------
 
 
 def test_port_pirie_is_coles_fit():

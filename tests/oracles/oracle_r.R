@@ -4,7 +4,7 @@ suppressPackageStartupMessages({
   library(lmom); library(lmomco); library(evd); library(extRemes); library(ismev)
   library(goftest); library(jsonlite)
 })
-dir <- "/home/claude-agent/tmp/research-ResFloodFrequency/data"
+dir <- "/srv/data/flood-frequency/data"
 names_ <- c("floods11", "ozone", "portpirie", "gev_c-0.1_n30", "pe3_g1.0_n50", "ln_s0.6_n40", "wei_k1.5_n35")
 T <- c(2, 5, 10, 20, 50, 100, 500, 1000)
 F <- 1 - 1 / T
@@ -48,7 +48,7 @@ for (nm in names_) {
   if (all(x > 0)) { lx <- log(x); r$ln2_mle <- list(meanlog = mean(lx), sdlog = sqrt(mean((lx - mean(lx))^2))) }
   res[[nm]] <- r
 }
-write(toJSON(res, auto_unbox = TRUE, digits = NA, pretty = TRUE), "/home/claude-agent/tmp/research-ResFloodFrequency/oracle_r.json")
+write(toJSON(res, auto_unbox = TRUE, digits = NA, pretty = TRUE), "/srv/data/flood-frequency/oracle_r.json")
 cat("R", R.version.string, "lmom", as.character(packageVersion("lmom")), "lmomco", as.character(packageVersion("lmomco")),
     "evd", as.character(packageVersion("evd")), "extRemes", as.character(packageVersion("extRemes")),
     "ismev", as.character(packageVersion("ismev")), "goftest", as.character(packageVersion("goftest")), "\n")

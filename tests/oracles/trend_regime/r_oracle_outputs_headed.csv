@@ -1,5 +1,5 @@
-# tool: R 4.4.3 (2025-02-28), run once by the research ResTrendRegime (Nogat's audit of
-#   2026-11-18) as r_oracle.R records it in r_oracle_meta.txt
+# tool: R 4.4.3 (2025-02-28), run once in Nogat's trend and regime audit of
+#   2026-11-18, as r_oracle.R records it in r_oracle_meta.txt
 # packages: trend 1.1.10 (Pohlert), Kendall 2.2.2 (McLeod), modifiedmk 1.6 (Patakamuri and
 #   O'Brien), stats of R 4.4.3
 # platform: x86_64-conda-linux-gnu

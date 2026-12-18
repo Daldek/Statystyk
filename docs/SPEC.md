@@ -1,9 +1,8 @@
 # Statystyk — specification
 
-**Date:** 2026-12-08
+**Date:** 2026-12-13
 **Status:** living specification of version `0.2.1` (tag `v0.2.1`, 2026-12-08): the
-general statistics cut from Hydrolog `0.12.0`, step S1 of Nogat's plan
-[`2026-12-06-computation-tools`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-06-computation-tools.md);
+general statistics cut from Hydrolog `0.12.0`;
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 [FORMULAS.md](FORMULAS.md) (generated from the specs).
 **Dependency:** Szkarpawa `v0.4.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
@@ -31,7 +30,7 @@ the domain tools use and that uses no domain.
 
 Statystyk computes the general statistics of a series, offline, from numbers or local
 files, through four interfaces with one catalog (Python, CLI, MCP, REST). Its results
-for the moved commands equal Hydrolog `0.12.0`'s on the same inputs (S1's check), and
+for the moved commands equal Hydrolog `0.12.0`'s on the same inputs, and
 each command publishes a `computation_version` so that stored results can be carried
 across releases (CMP-2.9).
 
@@ -43,14 +42,14 @@ Statystyk is not:
   them off);
 - a hydrological tool: the characteristic values WQ to NNQ, low flows and their
   sequences, baseflow, the regime, signatures, runoff volumes, rating curves and
-  everything about watersheds stay in Hydrolog (ADR-001);
+  everything about watersheds stay in Hydrolog ([ADR-001](decisions/001-the-cut-from-hydrolog.md));
 - a meteorological one: precipitation, SPI, spells, temperature and snow statistics
   are Hydrolog's `meteo` group, then Meteorolog's;
 - a store: it writes no file but the one named by `--output` of `commands guide` and
   `commands batch`, and keeps no cache;
 - a GUI: people use Hydrolog's or Obserwator's.
 
-Two domain traces are kept on purpose (ADR-001): IMGW-PIB's half-year inputs of
+Two domain traces are kept on purpose ([ADR-001](decisions/001-the-cut-from-hydrolog.md)): IMGW-PIB's half-year inputs of
 three commands and the hydrological year (1 November to 31 October) of dated series.
 
 ### 1.4 Users and modes
@@ -59,8 +58,8 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 |---|---|
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`statystyk mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
-| Obserwator (step O1) | its registry runs `statystyk series ...` and stores the envelopes |
-| Hydrolog (step H1) | its aliases `hydrolog stats <old>` dispatch to Statystyk through `0.14.x`; its GUI uses the library |
+| Obserwator (planned) | its registry runs `statystyk series ...` and stores the envelopes |
+| Hydrolog | its aliases `hydrolog stats <old>` dispatch to Statystyk through `0.14.x`; its GUI uses the library |
 | Meteorolog, Oceanolog | the library (`statystyk.<module>`) |
 | A web client, Latarnik | REST (`statystyk server`) |
 
@@ -302,6 +301,7 @@ statystyk/
 ├── frequency.py, extremes.py, intervals.py         # fits, FrequencyAnalysis, quantile intervals
 ├── stationarity.py, homogeneity.py                 # Mann-Kendall, Sen; the homogeneity tests
 ├── harmonics.py, seasonality.py, events.py, duration.py, aggregates.py, half_years.py
+├── directions.py, joint.py                         # the rose and the mean vector; the joint table
 ├── _types.py, _hydrological_year.py                # plotting positions; the hydrological year
 ├── _formulas.py, _ranges.py, _warnings.py, _attribution.py
 ├── guide.py, _data/agents/                         # the guide's texts and templates
@@ -320,7 +320,7 @@ Every published name carries the prefix `statystyk` (`statystyk-result/1`,
   declared once by its `FormulaSpec` in the `SPECS` of its module, each Tier B
   formula (a calendar, a run) by its `TierBSpec` in `TIER_B`; `_formulas.FORMULA_MODULES`
   lists the modules and `DELEGATED` the computations left to SciPy with their smoke
-  tests (CMP-2.4). `docs/FORMULAS.md` and `formulas/<name>.toml` are generated from
+  tests (CMP-2.4). [`docs/FORMULAS.md`](FORMULAS.md) and `formulas/<name>.toml` are generated from
   them (`scripts/generate_formulas.py`); the envelope's `formula_versions` names the
   version of each spec a run used (ADR-0063 of Hydrolog).
 - **Generated tests.** `szkarpawa.testing.formulas` runs Nogat's range, type and
@@ -334,10 +334,13 @@ Every published name carries the prefix `statystyk` (`statystyk-result/1`,
   needs none, a new output field does.
 - **Reference corpus.** `tests/reference/<group>/<verb>.json` holds, per command, its
   version and cases with their canonical result and SHA-256 (C2,
-  `szkarpawa.testing.corpus`). A changed result under an unchanged version fails the
-  tests and names the command; a dependency update whose only differences are floating
-  values within a relative 1e-12 is re-recorded without a bump, in a commit that names
-  the dependency and the largest difference.
+  `szkarpawa.testing.corpus`). The check compares the values: non-float values must be
+  identical, floats within the case's bound, a relative 1e-12, or 1e-6 for a case its
+  recording author flags `iterative` (the six `series frequency` cases of iterative
+  fits); the SHA-256 identifies the recording and is not compared. A changed result
+  under an unchanged version fails the tests and names the command; a dependency
+  update whose cases all hold may be recorded again without a bump, in a commit that
+  names the dependency.
 
 ## 8. Settings
 
@@ -364,8 +367,8 @@ each with its source; `.env.example` describes them.
 
 ## 10. Versions
 
-`0.1.0` is the first release, tagged on 2026-12-07 (S1); `0.2.0` (2026-12-07) adds the
-rose, the mean vector and the joint table (ADR-002); `0.2.1` (2026-12-08) only re-pins
+`0.1.0` is the first release, tagged on 2026-12-07; `0.2.0` (2026-12-07) adds the
+rose, the mean vector and the joint table ([ADR-002](decisions/002-direction-rose-mean-vector-joint-frequency.md)); `0.2.1` (2026-12-08) only re-pins
 Szkarpawa `v0.4.0`. Semantic versioning (REL-1.1):
 in 0.y a minor release may break the interface. A new command, option or optional
 result field is additive within a result schema's `/1` (AGI-4.1); a removed or renamed

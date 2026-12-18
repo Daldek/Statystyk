@@ -348,8 +348,8 @@ commands as MCP tools over stdio; paths must be absolute and inside an allowed
 directory (`forbidden` otherwise). `statystyk server [--host HOST] [--port PORT]`
 serves `/api/v1/<group>/<verb>`, `GET /api/v1/server` and `GET /api/v1/openapi.json`;
 it takes no path, so give `values` and `dates` or `half_years`, and `commands batch`
-and `config show` need `STATYSTYK_API_KEY` in the header `X-API-Key`. The client
-configurations are in the [README](../README.md#mcp-server).
+and `config show` need `STATYSTYK_API_KEY` in the header `X-API-Key`. MCP client
+configurations are [below](#mcp-server).
 
 ## Hydrolog's names
 
@@ -380,3 +380,141 @@ The options and results are unchanged; the names are not, and Statystyk keeps no
 The operation ids and result schemas of the other commands follow the same pattern:
 `hydrolog_stats_<verb>` → `statystyk_<group>_<verb>`, `hydrolog-stats-<verb>/1` →
 `statystyk-<group>-<verb>/1`.
+
+## Installation options
+
+Statystyk is not on PyPI; install it from its tag.
+The tagged release is `v0.2.1` (Python 3.12 or newer). For a Python project use
+`uv add "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.2.1"`;
+for the CLI with MCP and REST dependencies use
+`uv tool install "statystyk[all] @ git+https://github.com/Daldek/Statystyk.git@v0.2.1"`.
+With pip: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.2.1"`.
+The optional extras are `mcp` (MCP SDK), `server` (Starlette and uvicorn), and `all`
+(both); the ordinary install runs every analysis without them.
+
+## For AI agents
+
+- [llms.txt](../llms.txt) and [AGENTS.md](../AGENTS.md) state the scope, the workflow, the
+  error codes and typical flows (frequency from an Obserwator export, seasonality and
+  trend of IMGW-PIB's annual extremes); both are generated from the command catalog.
+  `statystyk commands guide --format agents` (or `llms`) prints them;
+  `--format agents-md-block --inject AGENTS.md` puts a compact block into another
+  repository's AGENTS.md.
+- The catalog is served by the tool: `statystyk commands list` and
+  `statystyk commands schema --command "series frequency"`; in MCP the tools
+  `statystyk_commands_list` and `statystyk_commands_schema`; `--schema` after any
+  command prints its description instead of running it.
+- Work in four steps: discover, check, run, read. A result is a `statystyk-result/1`
+  envelope, an error a `statystyk-error/1` document. The analyses write no file;
+  `commands guide` and `commands batch` write one with `--output`, `--check` returns
+  the plan and an existing file is replaced only with `--force`.
+
+## MCP server
+
+`statystyk mcp` (extra `mcp`) serves the catalog over stdio: one tool per command, named
+by its `operation_id`, with its input schema and the envelope as output. Replace
+`/path/to/data` with the directory that holds your input files.
+
+Claude Code:
+
+```sh
+claude mcp add statystyk -- uvx --from "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.2.1" statystyk mcp --allow-dir /path/to/data
+```
+
+Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` and
+`"type": "stdio"`):
+
+```json
+{
+  "mcpServers": {
+    "statystyk": {
+      "command": "uvx",
+      "args": [
+        "--from", "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.2.1",
+        "statystyk", "mcp", "--allow-dir", "/path/to/data"
+      ]
+    }
+  }
+}
+```
+
+- `--allow-dir DIR` (repeatable): the only directories in which tools read files;
+  without it every path option is refused (`forbidden`), while values given inline
+  still work.
+- `--allow-writes`: lets `commands guide` and `commands batch` write inside the allowed
+  directories; without it they run as `check` and return the plan.
+- `--tools FAMILIES`: comma-separated families, a command group (`series`,
+  `aggregate`, `config`, `commands`) or `core` (`series frequency`, `commands list`,
+  `commands schema`).
+
+## REST server
+
+`statystyk server` (extra `server`) serves the catalog over HTTP on `127.0.0.1:8070`
+(`--host`, `--port`): each command at `/api/v1/<group>/<verb>` (`POST` with the
+options as a JSON object for the analyses) answering the `statystyk-result/1`
+envelope, errors as `application/problem+json`, `GET /api/v1/server`
+(`nogat-server/1`), `GET /api/v1/openapi.json` and the jobs of `commands batch` at
+`POST /api/v1/jobs` (`nogat-job/1`). The server takes no file path: the data come in
+the request (`values` and `dates`, or `half_years`). `commands batch` and `config show`
+need the key `STATYSTYK_API_KEY` in the header `X-API-Key`.
+
+```bash
+curl -s -X POST http://127.0.0.1:8070/api/v1/series/trend -H 'Content-Type: application/json' -d '{"values": [312, 287.5, 401.2, 355.9, 298.4, 420.7, 389.1, 450.3, 433.8, 470.2]}'
+```
+
+## Errors and exit codes
+
+An error exits with a registry code and, with `--json`, ends stderr with a
+`statystyk-error/1` JSON line (`code`, `title`, `message`, `hint`, `details`,
+`exit_code`); Python raises `statystyk.SzkarpawaError` subclasses with the same `code`,
+`details` and `hint`, MCP returns the document in an `isError` result and REST in a
+problem document. The shared registry:
+[ERROR_REGISTRY.md](https://github.com/Daldek/Nogat/blob/main/standards/ERROR_REGISTRY.md).
+
+| Code | Exit | Typical cause |
+|---|---|---|
+| `validation_error` | 2 | missing, unknown or out-of-range option |
+| `not_found` | 3 | unknown command or missing input file |
+| `conflict` | 4 | the output file of `commands guide` or `commands batch` exists |
+| `missing_dependency` | 6 | the extra `mcp` or `server` is not installed |
+| `data_error` | 7 | malformed CSV or JSON, a missing column |
+| `forbidden` | 12 | a path outside `--allow-dir` |
+| `calculation_error` | 13 | valid input without a result (too few values, no fit) |
+
+Also `internal_error` (1), `io_error` (9), `cancelled` (130) and `terminated` (143).
+
+```python
+import json
+
+import statystyk
+
+try:
+    statystyk.run_command("series trend", values=[1.0, 2.0], alpha=1.5)
+except statystyk.SzkarpawaError as error:
+    print(json.dumps({"code": error.code, "exit_code": error.exit_code, "details": error.details}))
+```
+
+```json output
+{"code": "validation_error", "exit_code": 2, "details": {"option": "alpha", "reason": "exclusive_maximum", "exclusive_maximum": 1, "value": 1.5}}
+```
+
+## Data and settings
+
+Statystyk downloads nothing, needs no account and keeps no store or cache. Input is
+numbers or local files: CSV (comma or semicolon) and JSON tables, `hydrolog-series/1`
+alone or in Archiwista's `nogat-handoff/1`, and IMGW-PIB's half-year characteristics as
+Obserwator exports them. The data keep the licence of their source; the providers'
+lines of an input (its attribution columns, a hand-off's `attribution` and
+`terms_notice`, or the option `attribution`) are carried into the envelope, to pass on
+with the result. A command writes only the file named by `--output`.
+
+Settings (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`,
+`request_window`) come from, in order: the command-line option, `STATYSTYK_<KEY>`,
+`NOGAT_<KEY>`, `nogat.toml` (section `[statystyk]`, then `[nogat]`) in the user config
+directory or at `NOGAT_CONFIG`, then the default. The variables: `STATYSTYK_LANG`,
+`STATYSTYK_LOG_LEVEL`, `STATYSTYK_DATA_DIR`, `STATYSTYK_STATE_DIR`,
+`STATYSTYK_REQUEST_LIMIT`, `STATYSTYK_REQUEST_WINDOW` (each before its `NOGAT_<KEY>`),
+`NOGAT_CONFIG`, and the server's key `STATYSTYK_API_KEY` or `STATYSTYK_API_KEY_FILE`;
+[.env.example](../.env.example) describes each. `statystyk config show` prints every
+setting with its source.
+

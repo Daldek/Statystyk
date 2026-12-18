@@ -1,4 +1,4 @@
-"""The batch and IMGW-PIB's half-years in frequency commands (plan 2026-11-13, S2).
+"""The batch and IMGW-PIB's half-years in frequency commands.
 
 ``commands batch`` is Szkarpawa's, tested there on its toy tool; the tests here run
 Statystyk's commands in it: their lines, the paths of their files and the path policy.

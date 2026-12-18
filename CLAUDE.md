@@ -2,8 +2,9 @@
 
 Statystyk computes the general statistics of a series (frequency of annual maxima,
 trend, homogeneity, harmonics, seasonality, threshold events, duration curves, daily
-and monthly statistics). Profile `tool` (DEV-1.1), on the framework Szkarpawa (pinned
-by its tag `v0.3.0`): Statystyk declares `statystyk.tool.TOOL` and Szkarpawa makes its
+and monthly statistics, direction roses, the mean vector and joint frequency tables).
+Profile `tool` (DEV-1.1), on the framework Szkarpawa (pinned by its tag `v0.4.0`):
+Statystyk declares `statystyk.tool.TOOL` and Szkarpawa makes its
 Python API, CLI (`statystyk`), MCP server (`statystyk mcp`), REST server
 (`statystyk server`) and agent guides. It computes offline and keeps no store. It was
 cut from Hydrolog `0.12.0` with its git history (ADR-001). User documentation:
@@ -62,7 +63,9 @@ uv run statystyk commands guide --format llms --output llms.txt --force
 ```
 
 Record the corpus only for a new command or a raised version (or a dependency update
-within the relative 1e-12, named in the commit). Python 3.12 or newer. The tests are
+whose cases all hold, named in the commit): a float holds within its case's bound, a
+relative 1e-12, or 1e-6 for a case flagged `iterative` (Szkarpawa `v0.3.0`). Python
+3.12 or newer. The tests are
 offline; the tests marked `nightly` are deselected by default and by the gate: before
 each release run `uv run pytest -m nightly`, then `uv run scripts/generate_formulas.py`,
 and commit `tests/fixtures/formulas/interval-coverage.json` with `docs/FORMULAS.md`.
@@ -83,6 +86,7 @@ src/statystyk/
 ├── extremes.py      # FrequencyAnalysis (Hydrolog's FloodFrequencyAnalysis)
 ├── intervals.py     # quantile intervals: bootstrap, delta method
 ├── stationarity.py, homogeneity.py, harmonics.py, seasonality.py, events.py, duration.py
+├── directions.py, joint.py   # the direction rose and the mean vector; the joint table (ADR-002)
 ├── aggregates.py    # daily and monthly statistics, four estimators
 ├── half_years.py    # IMGW-PIB's half-years and their annual extremes
 ├── _types.py, _hydrological_year.py   # plotting positions; the hydrological year
@@ -98,29 +102,32 @@ scripts/  gate.sh, check-commits.sh, generate_formulas.py, generate_result_schem
 
 | For | Read |
 |---|---|
-| Current state, next steps | [docs/PROGRESS.md](docs/PROGRESS.md) |
 | What each command computes | [docs/SPEC.md](docs/SPEC.md) |
 | Using it | [docs/USAGE.md](docs/USAGE.md), [README.md](README.md) |
 | Why it is the way it is | [docs/DECISIONS.md](docs/DECISIONS.md) (and Hydrolog's inherited records) |
 | Formulas and sources | [docs/FORMULAS.md](docs/FORMULAS.md) (generated) |
 | Changes for users | [CHANGELOG.md](CHANGELOG.md) |
-| Why it exists | Nogat's plan `docs/plans/2026-12-06-computation-tools.md` (S1), ECO-105 to ECO-108 |
+| Why it exists | Nogat ECO-105 to ECO-108 |
 
 ## Session workflow
 
-Start (DEV-17.1): read this file and `docs/PROGRESS.md`, run `git status` and
+Start (DEV-17.1): read this file and the progress note, run `git status` and
 `git log --oneline -10`, confirm the branch, list the open GitHub issues labelled
-`request`. End (DEV-17.3): update `docs/PROGRESS.md` before the last commit. Change only
-this repository (DEV-17.5); a need in another project is a `request` issue there.
+`request`. The progress note and the plans are kept outside the repository (ECO-116);
+the host's local agent configuration says where. Work on a topic branch from `develop`
+(DEV-3.1). End: update the progress note (DEV-17.3) and the CHANGELOG (DOC-7.2) before
+the last commit. Change only this repository (DEV-17.5); a need in another project is a
+`request` issue there.
 
 ## Cross-project context
 
 Registry entry: [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosystem.yaml)
 (Statystyk). Depends on Szkarpawa (tag). Inputs come from Obserwator (CSV exports,
 IMGW-PIB's half-years) and Archiwista (`hydrolog-series/1`, `nogat-handoff/1`).
-Consumers: Hydrolog (its aliases `hydrolog stats <old>` through `0.14.x` and its GUI,
-step H1), Obserwator (its registry, O1), Meteorolog (M1), Oceanolog (X1), Retman and
-Latarnik (R1).
+Consumers, each pinning `v0.2.1`: Hydrolog (its aliases `hydrolog stats <old>` through
+`0.14.x` and its GUI), Meteorolog and Oceanolog. Planned: Obserwator (its registry),
+Retman and Latarnik. Statystyk `v0.2.1` is a
+member of Nogat's release set `v0.9.0`, which installs it with Hydrolog.
 
 ## Deviations
 
