@@ -478,7 +478,8 @@
             {
               "name": "--exceedance-percents",
               "required": false,
-              "type": "string"
+              "type": "string",
+              "unit": "%"
             },
             {
               "name": "--first-year",
@@ -938,7 +939,8 @@
             {
               "name": "--directions",
               "required": false,
-              "type": "string"
+              "type": "string",
+              "unit": "degree"
             },
             {
               "name": "--input-file",
@@ -1018,7 +1020,8 @@
             {
               "name": "--directions",
               "required": false,
-              "type": "string"
+              "type": "string",
+              "unit": "degree"
             },
             {
               "name": "--input-file",
@@ -1218,12 +1221,14 @@
             {
               "name": "--max-gap-days",
               "required": false,
-              "type": "string"
+              "type": "string",
+              "unit": "d"
             },
             {
               "name": "--min-duration-days",
               "required": false,
-              "type": "string"
+              "type": "string",
+              "unit": "d"
             },
             {
               "name": "--quiet",
