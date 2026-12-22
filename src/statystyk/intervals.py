@@ -30,8 +30,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.special import ndtri, polygamma
 from scipy.stats import genextreme, pearson3
-from szkarpawa._formulas import checked_inputs, checked_outputs
-from szkarpawa._serialization import JsonResultMixin
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.exceptions import InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Constant,

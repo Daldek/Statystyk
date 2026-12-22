@@ -63,8 +63,7 @@ from typing import Final, NamedTuple, cast
 import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import norm
-from szkarpawa._formulas import checked_inputs, checked_outputs
-from szkarpawa._serialization import JsonResultMixin
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.exceptions import InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Constant,

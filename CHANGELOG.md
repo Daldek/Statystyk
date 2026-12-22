@@ -4,6 +4,28 @@ All notable changes to Statystyk. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [Unreleased]
+
+### Added
+
+- The library API other tools import, public in `statystyk.__all__` and imported from
+  `statystyk` itself (Nogat AGI-7.1): `TOOL`, `EmpiricalFrequency`,
+  `LowFlowEmpiricalFrequency`, `compute_plotting_positions`,
+  `compute_non_exceedance_positions`, `exceedance_values`, `FittedParameters`,
+  `fit_maximum_likelihood`, `gev_quantiles`, `ConfidenceInterval`,
+  `confidence_levels`, `interval_entries`, `intervals_not_computed`,
+  `quantile_interval_delta`, `threshold_runs`, `mean_vector`, `rose`,
+  `sector_indices`, `check_bounds`, `joint_frequency`, `series_frequency`,
+  `FrequencyResult` and `NOTICES`. Each is loaded on first use, so importing the
+  package still loads no numerical library; `tests/contract/test_public_api.py` keeps
+  their behaviour. The modules they live in stay private.
+
+### Changed
+
+- Statystyk takes Szkarpawa's formula checks, `FORMULA_ERRORS` and `JsonResultMixin`
+  from `szkarpawa`, not from its private `_formulas` and `_serialization` (needs
+  Szkarpawa's next release).
+
 ## [0.2.2] - 2026-12-18
 
 ### Changed
