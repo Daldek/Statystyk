@@ -1,0 +1,1427 @@
+{
+  "programs": [
+    {
+      "commands": [
+        {
+          "name": "aggregate daily",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--value-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--values",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "aggregate monthly",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--confidence-level",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--value-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--values",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands batch",
+          "options": [
+            {
+              "name": "--calls",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--check",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--force",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands guide",
+          "options": [
+            {
+              "name": "--check",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--force",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--format",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--inject",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands list",
+          "options": [
+            {
+              "name": "--cursor",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--limit",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands schema",
+          "options": [
+            {
+              "name": "--command",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--cursor",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--limit",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "config show",
+          "options": [
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "mcp",
+          "options": [
+            {
+              "name": "--allow-dir",
+              "required": false,
+              "type": "array"
+            },
+            {
+              "name": "--allow-writes",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--tools",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "series duration-curve",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--bin-count",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--bin-method",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--bin-width",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--confidence-level",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--exceedance-percents",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--month",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--value-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--values",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "series frequency",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--confidence-level",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--distribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--fit-method",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--half-year-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--half-years",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--parameter",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--return-periods",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--value-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--values",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "series harmonics",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--harmonics",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--value-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--values",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "series homogeneity",
+          "options": [
+            {
+              "name": "--alpha",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--half-year-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--half-years",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--parameter",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--split-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--value-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--values",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--year-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--years",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "series joint-frequency",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--x-bounds",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--x-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--x-values",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--y-bounds",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--y-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--y-values",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "series mean-vector",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--convention",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--directions",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--magnitude-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--magnitudes",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "series rose",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--bounds",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--calm",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--convention",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--directions",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--magnitude-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--magnitudes",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--sectors",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "series seasonality",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--half-year-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--half-years",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--parameter",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--statistic",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--value-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--values",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "series threshold-events",
+          "options": [
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--date-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--dates",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--direction",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--first-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--max-gap-days",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--min-duration-days",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--threshold",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--value-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--values",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "series trend",
+          "options": [
+            {
+              "name": "--alpha",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--method",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--value-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--values",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--year-column",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--years",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "name": "server",
+          "options": [
+            {
+              "default": "127.0.0.1",
+              "name": "--host",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": 8070,
+              "name": "--port",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "statystyk",
+          "options": [
+            {
+              "name": "--json",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "required": false,
+              "type": "boolean"
+            }
+          ]
+        }
+      ],
+      "name": "statystyk"
+    }
+  ],
+  "schema": "statystyk-cli/1"
+}

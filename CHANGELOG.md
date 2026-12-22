@@ -19,6 +19,12 @@ All notable changes to Statystyk. The format follows
   `FrequencyResult` and `NOTICES`. Each is loaded on first use, so importing the
   package still loads no numerical library; `tests/contract/test_public_api.py` keeps
   their behaviour. The modules they live in stay private.
+- `interface/`, the snapshot of Statystyk's public interfaces (Nogat AGI-4.5): its
+  catalog, command line, MCP tools, OpenAPI and routes, library, configuration
+  defaults and error codes, written by Szkarpawa (`uv run python -m
+  szkarpawa.testing.interface write --tool statystyk.tool:TOOL --directory
+  interface`); the gate fails while it is stale
+  (`tests/contract/test_interface_snapshot.py`).
 
 ### Changed
 

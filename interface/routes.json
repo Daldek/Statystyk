@@ -1,0 +1,260 @@
+{
+  "apps": [
+    {
+      "name": "api",
+      "routes": [
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/aggregate/daily"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/aggregate/monthly"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/batch"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/guide"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/list"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/schema"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/config/show"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "_to_page",
+          "path": "/api/v1/docs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/docs/"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/docs/nogat-api-docs.css"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/docs/nogat-api-docs.js"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "start_job",
+          "path": "/api/v1/jobs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "read_job",
+          "path": "/api/v1/jobs/{job_id}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "cancel_job",
+          "path": "/api/v1/jobs/{job_id}/cancel"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "job_result",
+          "path": "/api/v1/jobs/{job_id}/result"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "describe_api",
+          "path": "/api/v1/openapi.json"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/series/duration-curve"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/series/frequency"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/series/harmonics"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/series/homogeneity"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/series/joint-frequency"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/series/mean-vector"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/series/rose"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/series/seasonality"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/series/threshold-events"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/series/trend"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "describe_server",
+          "path": "/api/v1/server"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/{rest:path}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "health",
+          "path": "/health"
+        }
+      ]
+    }
+  ],
+  "schema": "statystyk-routes/1"
+}
