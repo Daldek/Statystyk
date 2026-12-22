@@ -24,7 +24,7 @@ import hypothesis.strategies as st
 import numpy as np
 import pytest
 from hypothesis import given
-from szkarpawa._formula_versions import recording
+from szkarpawa import recording_formulas as recording
 from szkarpawa.exceptions import InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Case,

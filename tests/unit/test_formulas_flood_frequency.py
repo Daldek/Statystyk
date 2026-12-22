@@ -29,7 +29,7 @@ from scipy.stats import (
     weibull_min,
 )
 from scipy.stats.mstats import plotting_positions
-from szkarpawa._formula_versions import recording
+from szkarpawa import recording_formulas as recording
 from szkarpawa.exceptions import InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Case,

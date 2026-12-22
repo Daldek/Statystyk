@@ -26,7 +26,7 @@ from hypothesis import example, given
 from numpy.typing import NDArray
 from scipy.stats import skew, variation
 from scipy.stats import t as t_dist
-from szkarpawa._formula_versions import recording
+from szkarpawa import recording_formulas as recording
 from szkarpawa.exceptions import InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Case,

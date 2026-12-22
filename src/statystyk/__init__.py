@@ -14,14 +14,24 @@ registry, the five functions that drive any command of the catalog (AGI-2.1) --
 :func:`list_commands`, :func:`command_schema`, :func:`validate_command`,
 :func:`check_command` and :func:`run_command` -- and the two that write and read its
 command lines, :func:`format_command` and :func:`parse_command`. The catalog is
-declared once in :data:`statystyk.tool.TOOL`, from which Szkarpawa makes the command
-line, the MCP and REST servers and the agent guides. The statistics live in their
+declared once in :data:`TOOL`, from which Szkarpawa makes the command line, the MCP
+and REST servers and the agent guides; a GUI that serves Statystyk builds its server
+from it. The statistics live in their
 modules (:mod:`statystyk.extremes`, :mod:`statystyk.stationarity`,
 :mod:`statystyk.homogeneity`...) and the operation of each command in
 :mod:`statystyk.operations`.
 
+The library of the tools that compute with Statystyk on their own arrays (Hydrolog,
+Meteorolog, Oceanolog) is public too, imported from ``statystyk`` itself: empirical
+frequencies and plotting positions, the fitted GEV and its quantiles with their
+confidence intervals, exceedance values of a duration curve, runs beyond a
+threshold, the direction rose, the mean vector and the joint frequency table, the
+frequency analysis of a series and the registry of Statystyk's notices. The modules
+they live in are not public: they may change without notice.
+
 Importing the package reads no files, uses no network and imports no numerical
-library: the functions import the catalog when they are first called.
+library: the functions import the catalog when they are first called, and each name
+of the library its module when it is first used.
 """
 
 from __future__ import annotations
@@ -45,29 +55,122 @@ from szkarpawa.exceptions import (
 if TYPE_CHECKING:
     from szkarpawa import CommandResult, Document, ParsedCommand
 
+    from statystyk._types import (
+        EmpiricalFrequency,
+        LowFlowEmpiricalFrequency,
+        compute_non_exceedance_positions,
+        compute_plotting_positions,
+    )
+    from statystyk.catalog.notices import NOTICES
+    from statystyk.directions import mean_vector, rose, sector_indices
+    from statystyk.duration import exceedance_values
+    from statystyk.events import threshold_runs
+    from statystyk.frequency import (
+        FittedParameters,
+        fit_maximum_likelihood,
+        gev_quantiles,
+    )
+    from statystyk.intervals import (
+        ConfidenceInterval,
+        confidence_levels,
+        interval_entries,
+        intervals_not_computed,
+        quantile_interval_delta,
+    )
+    from statystyk.joint import check_bounds, joint_frequency
+    from statystyk.operations.series import FrequencyResult, series_frequency
+    from statystyk.tool import TOOL
+
 __version__ = "0.2.2"
 __author__ = "Piotr de Bever"
 
+_LIBRARY: dict[str, str] = {
+    "ConfidenceInterval": "statystyk.intervals",
+    "EmpiricalFrequency": "statystyk._types",
+    "FittedParameters": "statystyk.frequency",
+    "FrequencyResult": "statystyk.operations.series",
+    "LowFlowEmpiricalFrequency": "statystyk._types",
+    "NOTICES": "statystyk.catalog.notices",
+    "TOOL": "statystyk.tool",
+    "check_bounds": "statystyk.joint",
+    "compute_non_exceedance_positions": "statystyk._types",
+    "compute_plotting_positions": "statystyk._types",
+    "confidence_levels": "statystyk.intervals",
+    "exceedance_values": "statystyk.duration",
+    "fit_maximum_likelihood": "statystyk.frequency",
+    "gev_quantiles": "statystyk.frequency",
+    "interval_entries": "statystyk.intervals",
+    "intervals_not_computed": "statystyk.intervals",
+    "joint_frequency": "statystyk.joint",
+    "mean_vector": "statystyk.directions",
+    "quantile_interval_delta": "statystyk.intervals",
+    "rose": "statystyk.directions",
+    "sector_indices": "statystyk.directions",
+    "series_frequency": "statystyk.operations.series",
+    "threshold_runs": "statystyk.events",
+}
+"""The library names by the module that defines them, imported on first use."""
+
 __all__ = [
     "ERROR_CODES",
+    "NOTICES",
+    "TOOL",
     "CalculationError",
+    "ConfidenceInterval",
     "ConflictError",
+    "EmpiricalFrequency",
+    "FittedParameters",
     "ForbiddenPathError",
+    "FrequencyResult",
     "InputDataError",
     "InvalidParameterError",
+    "LowFlowEmpiricalFrequency",
     "MissingDependencyError",
     "NotFoundError",
     "OutputError",
     "SzkarpawaError",
     "__version__",
+    "check_bounds",
     "check_command",
     "command_schema",
+    "compute_non_exceedance_positions",
+    "compute_plotting_positions",
+    "confidence_levels",
+    "exceedance_values",
+    "fit_maximum_likelihood",
     "format_command",
+    "gev_quantiles",
+    "interval_entries",
+    "intervals_not_computed",
+    "joint_frequency",
     "list_commands",
+    "mean_vector",
     "parse_command",
+    "quantile_interval_delta",
+    "rose",
     "run_command",
+    "sector_indices",
+    "series_frequency",
+    "threshold_runs",
     "validate_command",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    """Import a name of the library from its module when it is first used."""
+    module = _LIBRARY.get(name)
+    if module is None:
+        raise AttributeError(f"module 'statystyk' has no attribute {name!r}")
+    import importlib
+
+    value = getattr(importlib.import_module(module), name)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    """List the public names, the library's among them."""
+    return sorted(set(globals()) | set(__all__))
 
 
 def list_commands(*, limit: int | None = None, cursor: str | None = None) -> Document:
