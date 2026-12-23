@@ -400,13 +400,13 @@ envelope's `items` hold each call's outcome, `status` is `partial` or `failed` w
 calls fail. With `--output` it writes the outcomes to a file (`--check` plans,
 `--force` replaces).
 
-`statystyk mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]` serves the
-commands as MCP tools over stdio; paths must be absolute and inside an allowed
-directory (`forbidden` otherwise). `statystyk server [--host HOST] [--port PORT]`
-serves `/api/v1/<group>/<verb>`, `GET /api/v1/server` and `GET /api/v1/openapi.json`;
-it takes no path, so give `values` and `dates` or `half_years`, and `commands batch`
-and `config show` need `STATYSTYK_API_KEY` in the header `X-API-Key`. MCP client
-configurations are [below](#mcp-server).
+`statystyk mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]` serves the commands
+as MCP tools over stdio; paths must be absolute and inside an allowed directory
+(`forbidden` otherwise). `statystyk server [--host HOST] [--port PORT]` serves
+`/api/v1/<group>/<verb>`, `GET /api/v1/server` and `GET /api/v1/openapi.json`; it takes
+no path, so give `values` and `dates` or `half_years`, and `commands batch` and
+`config show` need the server's key ([below](#rest-server)). MCP client configurations
+are [below](#mcp-server) too.
 
 ## Hydrolog's names
 
@@ -506,17 +506,30 @@ Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` a
 
 ## REST server
 
-`statystyk server` (extra `server`) serves the catalog over HTTP on `127.0.0.1:8070`
-(`--host`, `--port`): each command at `/api/v1/<group>/<verb>` (`POST` with the
-options as a JSON object for the analyses) answering the `statystyk-result/1`
-envelope, errors as `application/problem+json`, `GET /api/v1/server`
-(`nogat-server/1`), `GET /api/v1/openapi.json` and the jobs of `commands batch` at
-`POST /api/v1/jobs` (`nogat-job/1`). The server takes no file path: the data come in
-the request (`values` and `dates`, or `half_years`). `commands batch` and `config show`
-need the key `STATYSTYK_API_KEY` in the header `X-API-Key`.
+`statystyk server` (extra `server`) serves the catalog over HTTP on `127.0.0.1:8071`
+(`--host`, `--port`): each command at `/api/v1/<group>/<verb>` (`POST` with the options
+as a JSON object for the analyses) answering the `statystyk-result/1` envelope, errors
+as `application/problem+json`, `GET /api/v1/server` (`nogat-server/1`),
+`GET /api/v1/openapi.json` and the jobs of `commands batch` at `POST /api/v1/jobs`
+(`nogat-job/1`). The server takes no file path: the data come in the request (`values`
+and `dates`, or `half_years`). `commands batch` and `config show` need the run key in
+the header `X-API-Key`: the value alone in `~/.config/nogat/keys/statystyk-api.key`
+(Linux; mode `0600`), else in the file `STATYSTYK_API_KEY_FILE` names; without a key
+they answer `401`.
+
+The port is the setting `port`, else 8071. The server answers for `localhost`, the
+loopback addresses and `--host`; name in `hosts` a public name, a container's name or
+the address behind `--host 0.0.0.0`, or it answers `403`. One client gets
+`request_limit` requests in `request_window` seconds and `job_limit` active jobs, else
+`429`. With `keys/statystyk-front.key` (else the file `STATYSTYK_FRONT_KEY_FILE` names),
+a line `<client> <64 hexadecimal digits>` per key, every request but `/health` needs
+`Authorization: Bearer <key>`, each key has the limits for itself, and `commands batch`
+and `config show` answer `403`. A key in a variable, a blank `*_FILE` variable or a file
+open to others stops the start. These rules are Szkarpawa's ([its
+guide](https://github.com/Daldek/Szkarpawa/blob/main/docs/USAGE.md#the-server)).
 
 ```bash
-curl -s -X POST http://127.0.0.1:8070/api/v1/series/trend -H 'Content-Type: application/json' -d '{"values": [312, 287.5, 401.2, 355.9, 298.4, 420.7, 389.1, 450.3, 433.8, 470.2]}'
+curl -s -X POST http://127.0.0.1:8071/api/v1/series/trend -H 'Content-Type: application/json' -d '{"values": [312, 287.5, 401.2, 355.9, 298.4, 420.7, 389.1, 450.3, 433.8, 470.2]}'
 ```
 
 ## Errors and exit codes
@@ -565,13 +578,12 @@ lines of an input (its attribution columns, a hand-off's `attribution` and
 `terms_notice`, or the option `attribution`) are carried into the envelope, to pass on
 with the result. A command writes only the file named by `--output`.
 
-Settings (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`,
-`request_window`) come from, in order: the command-line option, `STATYSTYK_<KEY>`,
-`NOGAT_<KEY>`, `nogat.toml` (section `[statystyk]`, then `[nogat]`) in the user config
-directory or at `NOGAT_CONFIG`, then the default. The variables: `STATYSTYK_LANG`,
-`STATYSTYK_LOG_LEVEL`, `STATYSTYK_DATA_DIR`, `STATYSTYK_STATE_DIR`,
-`STATYSTYK_REQUEST_LIMIT`, `STATYSTYK_REQUEST_WINDOW` (each before its `NOGAT_<KEY>`),
-`NOGAT_CONFIG`, and the server's key `STATYSTYK_API_KEY` or `STATYSTYK_API_KEY_FILE`;
-[.env.example](../.env.example) describes each. `statystyk config show` prints every
-setting with its source.
+Settings (`lang`, `log_level`, `data_dir`, `state_dir` and the server's `port`, `hosts`,
+`request_limit`, `request_window`, `job_limit`) come from, in order: the command-line
+option, `STATYSTYK_<KEY>`, `NOGAT_<KEY>`, `nogat.toml` (section `[statystyk]`, then
+`[nogat]`) in the user config directory or at `NOGAT_CONFIG`, then the default;
+[.env.example](../.env.example) describes each variable. `port` is Statystyk's own:
+`STATYSTYK_PORT` or `[statystyk]`, no shared key. The server's keys stand in files
+([REST server](#rest-server)). `statystyk config show` prints every setting with its
+source.
 
