@@ -15,6 +15,8 @@ All notable changes to Statystyk. The format follows
 
 ### Changed
 
+- The install commands of the README, USAGE and the agent guides name the
+  release that runs (they named `v0.2.1`); the contract suite compares them with it.
 - Statystyk imports only Szkarpawa's public names (Nogat AGI-7.1); it needs the release of
   Szkarpawa after 0.6.0, whose changes come with it: a page of `commands schema` ends
   before 20,000 characters.
