@@ -72,8 +72,7 @@ from typing import Any, Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa._formulas import checked_inputs, checked_outputs
-from szkarpawa._serialization import JsonResultMixin
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.exceptions import CalculationError, InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Constraint,

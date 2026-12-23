@@ -1,0 +1,169 @@
+{
+  "exports": [
+    {
+      "name": "CalculationError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "ConfidenceInterval",
+      "signature": "class (confidence_level: float, ci_method: str | None, ci_lower: NDArray[numpy.float64] | None, ci_upper: NDArray[numpy.float64] | None, ci_samples: int | None)"
+    },
+    {
+      "name": "ConflictError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "ERROR_CODES",
+      "signature": "constant: builtins.mappingproxy"
+    },
+    {
+      "name": "EmpiricalFrequency",
+      "signature": "class (values_sorted: NDArray[numpy.float64], exceedance_prob: NDArray[numpy.float64], return_periods: NDArray[numpy.float64])"
+    },
+    {
+      "name": "FittedParameters",
+      "signature": "class (shape: 'float', loc: 'float', scale: 'float')"
+    },
+    {
+      "name": "ForbiddenPathError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "FrequencyResult",
+      "signature": "class (n_years: int, annual_maxima: list[float], hydrological_years: list[int] | None, best_distribution: str, distributions: list[statystyk.extremes.FrequencyAnalysisResult], empirical: statystyk._types.EmpiricalFrequency, incomplete_years: list[int] | None = None, fit_method: str = 'l_moments', source: str = 'values')"
+    },
+    {
+      "name": "InputDataError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "InvalidParameterError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "LowFlowEmpiricalFrequency",
+      "signature": "class (values_ascending: NDArray[numpy.float64], non_exceedance_probabilities: NDArray[numpy.float64], return_periods: NDArray[numpy.float64])"
+    },
+    {
+      "name": "MissingDependencyError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "NOTICES",
+      "signature": "constant: szkarpawa.catalog.notices.NoticeRegistry"
+    },
+    {
+      "name": "NotFoundError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "OutputError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "SzkarpawaError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "TOOL",
+      "signature": "constant: szkarpawa.tool.Tool"
+    },
+    {
+      "name": "__version__",
+      "signature": "constant: builtins.str"
+    },
+    {
+      "name": "check_bounds",
+      "signature": "(option: str, bounds: collections.abc.Sequence[float] | NDArray[Any]) -> NDArray[numpy.float64]"
+    },
+    {
+      "name": "check_command",
+      "signature": "(command: 'str', /, **options: 'Any') -> 'CommandResult'"
+    },
+    {
+      "name": "command_schema",
+      "signature": "(command: 'str', /) -> 'Document'"
+    },
+    {
+      "name": "compute_non_exceedance_positions",
+      "signature": "(values: NDArray[numpy.float64] | list[float] | tuple[float, ...], method: str = 'weibull') -> statystyk._types.LowFlowEmpiricalFrequency"
+    },
+    {
+      "name": "compute_plotting_positions",
+      "signature": "(values: NDArray[numpy.float64] | list[float] | tuple[float, ...], method: str = 'weibull') -> statystyk._types.EmpiricalFrequency"
+    },
+    {
+      "name": "confidence_levels",
+      "signature": "(confidence_level: float | collections.abc.Sequence[float] | NDArray[numpy.float64], option: str = 'confidence_level') -> tuple[float, ...]"
+    },
+    {
+      "name": "exceedance_values",
+      "signature": "(values: NDArray[numpy.float64] | collections.abc.Sequence[float], exceedance_percent: NDArray[numpy.float64] | collections.abc.Sequence[float]) -> NDArray[numpy.float64]"
+    },
+    {
+      "name": "fit_maximum_likelihood",
+      "signature": "(annual_maxima: NDArray[numpy.float64] | list[float] | tuple[float, ...], distribution: str) -> statystyk.frequency.FittedParameters"
+    },
+    {
+      "name": "format_command",
+      "signature": "(command: str, options: collections.abc.Mapping[str, Any] | None = None, run: collections.abc.Mapping[str, Any] | None = None) -> str"
+    },
+    {
+      "name": "gev_quantiles",
+      "signature": "(shape: float, loc: float, scale: float, return_periods_years: NDArray[numpy.float64] | list[float] | tuple[float, ...]) -> NDArray[numpy.float64]"
+    },
+    {
+      "name": "interval_entries",
+      "signature": "(levels: collections.abc.Sequence[float], method: str, lower: NDArray[numpy.float64], upper: NDArray[numpy.float64], samples: int | None = None) -> list[statystyk.intervals.ConfidenceInterval]"
+    },
+    {
+      "name": "intervals_not_computed",
+      "signature": "(levels: collections.abc.Sequence[float]) -> list[statystyk.intervals.ConfidenceInterval]"
+    },
+    {
+      "name": "joint_frequency",
+      "signature": "(x_values: collections.abc.Sequence[float] | NDArray[Any], y_values: collections.abc.Sequence[float] | NDArray[Any], *, x_bounds: collections.abc.Sequence[float] | NDArray[Any], y_bounds: collections.abc.Sequence[float] | NDArray[Any]) -> statystyk.joint.JointFrequency"
+    },
+    {
+      "name": "list_commands",
+      "signature": "(*, limit: 'int | None' = None, cursor: 'str | None' = None) -> 'Document'"
+    },
+    {
+      "name": "mean_vector",
+      "signature": "(directions: collections.abc.Sequence[float] | NDArray[Any], magnitudes: collections.abc.Sequence[float] | NDArray[Any] | None = None, *, convention: str = 'from') -> statystyk.directions.MeanVector"
+    },
+    {
+      "name": "parse_command",
+      "signature": "(line: 'str') -> 'ParsedCommand'"
+    },
+    {
+      "name": "quantile_interval_delta",
+      "signature": "(values: NDArray[numpy.float64] | list[float] | tuple[float, ...], distribution: str, shape: float, loc: float, scale: float, return_periods_years: NDArray[numpy.float64] | list[float] | tuple[float, ...], confidence_levels: NDArray[numpy.float64] | list[float] | tuple[float, ...], variable: str, extremes: str) -> statystyk.intervals.DeltaInterval"
+    },
+    {
+      "name": "rose",
+      "signature": "(directions: collections.abc.Sequence[float] | NDArray[Any], magnitudes: collections.abc.Sequence[float] | NDArray[Any], *, sectors: int = 16, bounds: collections.abc.Sequence[float] | NDArray[Any], calm: float | None = None, convention: str = 'from') -> statystyk.directions.Rose"
+    },
+    {
+      "name": "run_command",
+      "signature": "(command: 'str', /, **options: 'Any') -> 'CommandResult'"
+    },
+    {
+      "name": "sector_indices",
+      "signature": "(directions: NDArray[numpy.float64], sectors: int) -> NDArray[numpy.int64]"
+    },
+    {
+      "name": "series_frequency",
+      "signature": "(*, values: collections.abc.Sequence[float] | None = None, dates: collections.abc.Sequence[str] | None = None, input_file: str | os.PathLike[str] | None = None, value_column: str | None = None, date_column: str | None = None, half_year_file: str | os.PathLike[str] | None = None, half_years: collections.abc.Sequence[collections.abc.Mapping[str, Any]] | None = None, parameter: Literal['Q', 'H'] = 'Q', distribution: Literal['all', 'log_normal', 'gev', 'pearson3', 'weibull'] = 'all', return_periods: collections.abc.Sequence[float] = (2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 500.0, 1000.0), fit_method: Literal['mle', 'moments', 'l_moments', 'least_squares'] | Literal['all'] = 'l_moments', first_year: int | None = None, last_year: int | None = None, confidence_level: float | collections.abc.Sequence[float] = 0.95, attribution: list[str] | None = None) -> szkarpawa.catalog.envelope.OperationOutput"
+    },
+    {
+      "name": "threshold_runs",
+      "signature": "(beyond: NDArray[numpy.bool], *, min_duration_days: int = 1, max_gap_days: int = 0) -> tuple[NDArray[numpy.int64], NDArray[numpy.int64]]"
+    },
+    {
+      "name": "validate_command",
+      "signature": "(command: str, /, **options: Any) -> dict[str, Any]"
+    }
+  ],
+  "schema": "statystyk-library/1"
+}

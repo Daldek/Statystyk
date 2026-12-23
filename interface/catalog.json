@@ -1,0 +1,4034 @@
+{
+  "commands": [
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Maximum, mean, median, minimum and count for each day of the hydrological year (1 = 1 Nov, up to 366) over all years. Days are counted: from 1 Mar a leap year's day is one higher, so a later day pools two dates and day 366 holds leap years only. Use for daily regime curves; for monthly values use `aggregate monthly`. Needs dates; NaN is skipped. The result is arrays of equal length.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "statystyk aggregate daily --input-file tests/fixtures/daily_flows_3y.csv --value-column Q --date-column date",
+          "result": {
+            "count": [
+              3.0,
+              3.0,
+              3.0
+            ],
+            "day_of_year": [
+              1.0,
+              2.0,
+              3.0
+            ],
+            "max_values": [
+              2.88,
+              2.67,
+              7.7
+            ],
+            "min_values": [
+              2.57,
+              2.58,
+              2.64
+            ]
+          }
+        }
+      ],
+      "families": [
+        "aggregate"
+      ],
+      "function": "statystyk.operations.aggregate_daily",
+      "i18n": {
+        "pl": {
+          "description": "Maksimum, średnia, mediana, minimum i liczba obserwacji dla każdej doby roku hydrologicznego (1 = 1 XI, do 366) ze wszystkich lat. Doby są liczone: od 1 III doba roku przestępnego ma numer o 1 większy, więc dalsza doba łączy dwie daty, a doba 366 jest tylko z lat przestępnych. Do krzywych reżimu dobowego; wartości miesięczne daje `aggregate monthly`. Wymaga dat; NaN jest pomijane. Wynik to tablice o jednakowej długości.",
+          "rules": [
+            "Podaj daty z wartościami albo plik z kolumną dat.",
+            "Sprawdź `notices` pod kątem pominiętych braków danych.",
+            "Doby bez obserwacji nie występują w tablicach."
+          ],
+          "summary": "Oblicz statystyki dobowe z wielolecia szeregu dobowego"
+        }
+      },
+      "name": "aggregate daily",
+      "one_of": [
+        [
+          "values",
+          "dates"
+        ],
+        [
+          "input_file",
+          "value_column",
+          "date_column"
+        ]
+      ],
+      "operation_id": "statystyk_aggregate_daily",
+      "options": [
+        {
+          "description": "Series values in time order (e.g. daily discharge Q [m³/s] or stage H [cm]). Give long series in a file (`input_file`) instead of pasting them here.",
+          "i18n": {
+            "pl": {
+              "description": "Wartości szeregu w kolejności czasowej (np. przepływy dobowe Q [m³/s] albo stany H [cm]). Długie szeregi podawaj w pliku (`input_file`), nie wklejaj ich tutaj."
+            }
+          },
+          "items": "number",
+          "name": "values",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Dates of the values in ISO format `YYYY-MM-DD`, strictly increasing; as many as `values`.",
+          "i18n": {
+            "pl": {
+              "description": "Daty kolejnych wartości w formacie ISO `RRRR-MM-DD`, ściśle rosnące; tyle samo co `values`."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`).",
+          "examples": [
+            "tests/fixtures/daily_flows_3y.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z szeregiem, np. eksport szeregu z Obserwatora. Kolumny wskazują `value_column` i `date_column`. Szereg stacji `hydrolog-series/1`, sam albo w przekazaniu `nogat-handoff/1` z Archiwisty, ma kolumny `date` (wartości dobowe) albo `year` (roczne) i swojej zmiennej (np. `Q`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the value column in `input_file`; the name without the unit in square brackets is enough (`Q` finds `Q [m3/s]`).",
+          "examples": [
+            "Q"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z wartościami w `input_file`; wystarczy nazwa bez jednostki w nawiasie kwadratowym (`Q` wskazuje kolumnę `Q [m3/s]`)."
+            }
+          },
+          "name": "value_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with ISO dates `YYYY-MM-DD` in `input_file` (e.g. `date`).",
+          "examples": [
+            "date"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z datami ISO `RRRR-MM-DD` w `input_file` (np. `date`)."
+            }
+          },
+          "name": "date_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/aggregate/daily"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-aggregate-daily/1"
+      },
+      "rules": [
+        "Give dates with the values, or a file with a date column.",
+        "Check `notices` for skipped missing values.",
+        "Days without observations are not in the arrays."
+      ],
+      "summary": "Compute day-of-year statistics over all years of a daily series"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "For months 1–12: maximum, mean, median, minimum, standard deviation, variation coefficient, skewness and the confidence interval of the long-term mean from the yearly means of the month. The variation coefficient is null for a month with a value below 0 or all 0. Use for monthly regime tables; for daily values use `aggregate daily`.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "statystyk aggregate monthly --input-file tests/fixtures/daily_flows_3y.csv --value-column Q --date-column date --confidence-level 0.9",
+          "result": {
+            "ci_lower": [
+              5.18291,
+              6.29446,
+              6.92101
+            ],
+            "confidence_level": 0.9,
+            "mean_values": [
+              6.09946,
+              6.86659,
+              7.22269
+            ],
+            "months": [
+              1.0,
+              2.0,
+              3.0
+            ]
+          }
+        }
+      ],
+      "families": [
+        "aggregate"
+      ],
+      "function": "statystyk.operations.aggregate_monthly",
+      "i18n": {
+        "pl": {
+          "description": "Dla miesięcy 1–12: maksimum, średnia, mediana, minimum, odchylenie standardowe, współczynnik zmienności, skośność i przedział ufności średniej wieloletniej ze średnich miesiąca w kolejnych latach (wartości dobowe nie są niezależne). Współczynnik zmienności jest `null` dla miesiąca z wartością poniżej 0 albo z samych zer (wymaga prawdziwego zera, jak przepływ). Do tabel reżimu miesięcznego; wartości dobowe daje `aggregate daily`. Wymaga dat i wartości we wszystkich 12 miesiącach.",
+          "rules": [
+            "Podaj wartości ze wszystkich 12 miesięcy, inaczej wystąpi calculation_error.",
+            "Sprawdź `notices` (`single_value_month`, `single_year_month`): taki miesiąc ma `null` w miarach rozrzutu albo w przedziale ufności.",
+            "Wyniki są w jednostce szeregu."
+          ],
+          "summary": "Oblicz statystyki miesięczne z przedziałem ufności średniej (t-Studenta)"
+        }
+      },
+      "name": "aggregate monthly",
+      "one_of": [
+        [
+          "values",
+          "dates"
+        ],
+        [
+          "input_file",
+          "value_column",
+          "date_column"
+        ]
+      ],
+      "operation_id": "statystyk_aggregate_monthly",
+      "options": [
+        {
+          "description": "Series values in time order (e.g. daily discharge Q [m³/s] or stage H [cm]). Give long series in a file (`input_file`) instead of pasting them here.",
+          "i18n": {
+            "pl": {
+              "description": "Wartości szeregu w kolejności czasowej (np. przepływy dobowe Q [m³/s] albo stany H [cm]). Długie szeregi podawaj w pliku (`input_file`), nie wklejaj ich tutaj."
+            }
+          },
+          "items": "number",
+          "name": "values",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Dates of the values in ISO format `YYYY-MM-DD`, strictly increasing; as many as `values`.",
+          "i18n": {
+            "pl": {
+              "description": "Daty kolejnych wartości w formacie ISO `RRRR-MM-DD`, ściśle rosnące; tyle samo co `values`."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`).",
+          "examples": [
+            "tests/fixtures/daily_flows_3y.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z szeregiem, np. eksport szeregu z Obserwatora. Kolumny wskazują `value_column` i `date_column`. Szereg stacji `hydrolog-series/1`, sam albo w przekazaniu `nogat-handoff/1` z Archiwisty, ma kolumny `date` (wartości dobowe) albo `year` (roczne) i swojej zmiennej (np. `Q`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the value column in `input_file`; the name without the unit in square brackets is enough (`Q` finds `Q [m3/s]`).",
+          "examples": [
+            "Q"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z wartościami w `input_file`; wystarczy nazwa bez jednostki w nawiasie kwadratowym (`Q` wskazuje kolumnę `Q [m3/s]`)."
+            }
+          },
+          "name": "value_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with ISO dates `YYYY-MM-DD` in `input_file` (e.g. `date`).",
+          "examples": [
+            "date"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z datami ISO `RRRR-MM-DD` w `input_file` (np. `date`)."
+            }
+          },
+          "name": "date_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": 0.95,
+          "description": "Confidence level of the interval of the mean, in the open interval (0, 1), e.g. 0.95.",
+          "examples": [
+            0.9
+          ],
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Poziom ufności przedziału średniej, z przedziału otwartego (0, 1), np. 0,95."
+            }
+          },
+          "max": 1,
+          "name": "confidence_level",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/aggregate/monthly"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-aggregate-monthly/1"
+      },
+      "rules": [
+        "Give values for all 12 months, else calculation_error.",
+        "Check `notices` for `single_value_month` and `single_year_month` (null spread or interval).",
+        "Results are in the unit of the series."
+      ],
+      "summary": "Compute monthly statistics with a t-Student confidence interval of the mean"
+    },
+    {
+      "check": "commands batch",
+      "computation_version": 1,
+      "description": "Runs each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.",
+      "effects": {
+        "destructive": true,
+        "idempotent": true,
+        "network": false,
+        "read_only": false,
+        "writes": "replace"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "forbidden",
+        "io_error",
+        "conflict"
+      ],
+      "examples": [
+        {
+          "call": "statystyk commands batch --calls '[{\"command\":\"commands list\",\"options\":{\"limit\":1}},{\"command\":\"config show\",\"options\":{}}]'",
+          "result": {
+            "failed": [],
+            "n_calls": 2,
+            "n_failed": 0,
+            "n_ok": 2
+          }
+        },
+        {
+          "call": "statystyk commands batch --calls '[{\"command\":\"commands list\",\"options\":{\"limit\":1}},{\"command\":\"config show\",\"options\":{}}]' --output results.jsonl --check",
+          "result": {
+            "targets": [
+              {
+                "action": "write",
+                "option": "output"
+              }
+            ]
+          }
+        }
+      ],
+      "families": [
+        "commands"
+      ],
+      "function": "szkarpawa.catalog.meta.commands_batch",
+      "i18n": {
+        "pl": {
+          "description": "Uruchamia każde wywołanie, {\"command\": ..., \"options\": {...}}, z `input_file` albo `calls` w jednym procesie; wynik i to koperta wywołania i albo dokument jego błędu, tak jak drukuje je `--json`: wiersz i `output` albo, bez `output`, element i `results`. Nieudane wywołanie nie zatrzymuje pozostałych.",
+          "rules": [
+            "Czytaj `status`: `partial` albo `failed` wskazuje nieudane wywołania w `items`.",
+            "Ścieżki wiersza są względne do `input_file`; obowiązuje polityka ścieżek.",
+            "Wywołanie, które zapisuje plik albo korzysta z sieci, jest odrzucane (`not_in_batch`).",
+            "Przed zapisem pliku uruchom z `check`."
+          ],
+          "summary": "Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie."
+        }
+      },
+      "long": true,
+      "name": "commands batch",
+      "one_of": [
+        [
+          "input_file"
+        ],
+        [
+          "calls"
+        ]
+      ],
+      "operation_id": "statystyk_commands_batch",
+      "options": [
+        {
+          "description": "The calls: a UTF-8 JSON Lines file, one {\"command\": \"<name or operation_id>\", \"options\": {...}} per line, no blank lines. Relative paths in the options are taken from its directory.",
+          "i18n": {
+            "pl": {
+              "description": "Wywołania: plik JSON Lines w UTF-8, jedno {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}} w wierszu, bez pustych wierszy. Ścieżki względne w opcjach liczą się od jego katalogu."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The calls inline instead of `input_file`: a list of what its lines hold, {\"command\": \"<name or operation_id>\", \"options\": {...}}. Relative paths in the options are taken from the working directory.",
+          "examples": [
+            [
+              {
+                "command": "commands list",
+                "options": {
+                  "limit": 1
+                }
+              },
+              {
+                "command": "config show",
+                "options": {}
+              }
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Wywołania podane wprost zamiast `input_file`: lista tego, co zawierają jego wiersze, {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}}. Ścieżki względne w opcjach liczą się od katalogu roboczego."
+            }
+          },
+          "items": "object",
+          "name": "calls",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "JSON Lines file of the results, line i for call i, written when the last call is done; missing directories are created. An existing file is replaced only with `force`. Without it nothing is written and the result carries `results`.",
+          "examples": [
+            "results.jsonl"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik JSON Lines z wynikami, wiersz i dla wywołania i, zapisywany po ostatnim wywołaniu; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`. Bez niego nic nie jest zapisywane, a wynik zawiera `results`."
+            }
+          },
+          "name": "output",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": false,
+          "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
+          "i18n": {
+            "pl": {
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+            }
+          },
+          "name": "force",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": false,
+          "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing.",
+          "examples": [
+            true
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+            }
+          },
+          "name": "check",
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "rest": {
+        "key": true,
+        "method": "POST",
+        "path": "/api/v1/commands/batch"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-commands-batch/1"
+      },
+      "rules": [
+        "Read `status`: `partial` or `failed` lists the failed calls in `items`.",
+        "Paths of a line are relative to `input_file`; the path policy applies.",
+        "A call that writes a file or goes online is refused (`not_in_batch`).",
+        "Run with `check` before writing a file."
+      ],
+      "summary": "Run catalog calls (a JSON Lines file or inline) in one process."
+    },
+    {
+      "check": "commands guide",
+      "computation_version": 1,
+      "description": "Renders the English agent guide from the catalog: `agents` is AGENTS.md, `llms` llms.txt, `agents-md-block` the compact block that `inject` puts into a consumer's AGENTS.md. `output` or `inject` write a file; not for the options of one command: use `commands schema`.",
+      "effects": {
+        "destructive": true,
+        "idempotent": true,
+        "network": false,
+        "read_only": false,
+        "writes": "replace"
+      },
+      "errors": [
+        "validation_error",
+        "forbidden",
+        "io_error",
+        "conflict"
+      ],
+      "examples": [
+        {
+          "call": "statystyk commands guide --format llms",
+          "result": {
+            "format": "llms"
+          }
+        },
+        {
+          "call": "statystyk commands guide --format agents-md-block",
+          "result": {
+            "format": "agents-md-block"
+          }
+        }
+      ],
+      "families": [
+        "commands"
+      ],
+      "function": "szkarpawa.catalog.meta.commands_guide",
+      "i18n": {
+        "pl": {
+          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednej komendy daje `commands schema`.",
+          "rules": [
+            "Pobierz przewodnik raz na sesję; `agents` jest duży.",
+            "Dla krótkiego przeglądu użyj `format=llms`.",
+            "Przed zapisem pliku uruchom z `check`."
+          ],
+          "summary": "Wygeneruj z katalogu przewodnik (AGENTS.md, llms.txt, blok) dla agentów."
+        }
+      },
+      "name": "commands guide",
+      "operation_id": "statystyk_commands_guide",
+      "options": [
+        {
+          "default": "agents",
+          "description": "Kind of guide.",
+          "enum": [
+            {
+              "meaning": "Full AGENTS.md: rules, interfaces, index, flows.",
+              "value": "agents"
+            },
+            {
+              "meaning": "Concise llms.txt: a link list in the llms.txt format.",
+              "value": "llms"
+            },
+            {
+              "meaning": "Compact block between BEGIN/END markers for a consumer's AGENTS.md.",
+              "value": "agents-md-block"
+            }
+          ],
+          "examples": [
+            "llms",
+            "agents-md-block"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Rodzaj przewodnika.",
+              "enum": {
+                "agents": "Pełny AGENTS.md: zasady, interfejsy, indeks, przepływy.",
+                "agents-md-block": "Zwarty blok między znacznikami BEGIN/END do AGENTS.md projektu korzystającego.",
+                "llms": "Zwięzły llms.txt: lista odnośników w formacie llms.txt."
+              }
+            }
+          },
+          "name": "format",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "File to write the guide to; missing directories are created. An existing file is replaced only with `force`.",
+          "i18n": {
+            "pl": {
+              "description": "Plik, do którego zapisać przewodnik; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`."
+            }
+          },
+          "name": "output",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "AGENTS.md of a consumer repository: its block between `<!-- BEGIN statystyk -->` and `<!-- END statystyk -->` is replaced, or appended when missing. Only with `format=agents-md-block`; repeating the call changes nothing.",
+          "i18n": {
+            "pl": {
+              "description": "AGENTS.md projektu korzystającego: jego blok między `<!-- BEGIN statystyk -->` a `<!-- END statystyk -->` jest zastępowany albo dopisywany. Tylko z `format=agents-md-block`; powtórzenie wywołania niczego nie zmienia."
+            }
+          },
+          "name": "inject",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": false,
+          "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
+          "i18n": {
+            "pl": {
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+            }
+          },
+          "name": "force",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": false,
+          "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing.",
+          "i18n": {
+            "pl": {
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+            }
+          },
+          "name": "check",
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "GET",
+        "path": "/api/v1/commands/guide"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-guide/1"
+      },
+      "rules": [
+        "Fetch the guide once per session; `agents` is large.",
+        "Use `format=llms` for a short overview.",
+        "Run with `check` before writing a file."
+      ],
+      "summary": "Render the agent guide (AGENTS.md, llms.txt, block) from the catalog."
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Lists every command of the tool with name, `operation_id`, summary, MCP families, whether it is read-only and its computation version. Use it first to find a command; use `commands schema` for the options of one command and `commands guide` for the whole guide.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error"
+      ],
+      "examples": [
+        {
+          "call": "statystyk commands list",
+          "result": {
+            "tool": "statystyk"
+          }
+        },
+        {
+          "call": "statystyk commands list --limit 5",
+          "result": {
+            "tool": "statystyk"
+          }
+        }
+      ],
+      "families": [
+        "commands",
+        "core"
+      ],
+      "function": "szkarpawa.catalog.meta.commands_list",
+      "i18n": {
+        "pl": {
+          "description": "Wylicza komendy narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy komenda tylko czyta, i jej wersję obliczeń. Użyj jej najpierw, by znaleźć komendę; opcje jednej komendy daje `commands schema`, cały przewodnik `commands guide`.",
+          "rules": [
+            "Wywołaj ją najpierw, by wybrać komendę.",
+            "Potem wywołaj `commands schema` z `command`, by poznać opcje.",
+            "Idź za `page.next_cursor`, dopóki `page.truncated` jest prawdą."
+          ],
+          "summary": "Wylistuj komendy katalogu: nazwa, operation_id i opis."
+        }
+      },
+      "name": "commands list",
+      "operation_id": "statystyk_commands_list",
+      "options": [
+        {
+          "default": 100,
+          "description": "Number of commands on one page.",
+          "examples": [
+            5
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Liczba komend na jednej stronie."
+            }
+          },
+          "max": 500,
+          "min": 1,
+          "name": "limit",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
+          "i18n": {
+            "pl": {
+              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony."
+            }
+          },
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "GET",
+        "path": "/api/v1/commands/list"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-command-list/1"
+      },
+      "rules": [
+        "Call it first to pick a command.",
+        "Then call `commands schema` with `command` for its options.",
+        "Follow `page.next_cursor` while `page.truncated` is true."
+      ],
+      "summary": "List the catalog commands: name, operation id and summary."
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Returns the `statystyk-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found"
+      ],
+      "examples": [
+        {
+          "call": "statystyk commands schema --command 'commands list'",
+          "result": {
+            "tool": "statystyk"
+          }
+        },
+        {
+          "call": "statystyk commands schema --command 'config show'",
+          "result": {
+            "tool": "statystyk"
+          }
+        }
+      ],
+      "families": [
+        "commands",
+        "core"
+      ],
+      "function": "szkarpawa.catalog.meta.commands_schema",
+      "i18n": {
+        "pl": {
+          "description": "Zwraca dokument `statystyk-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednej komendy i podaje sprawdzane przez nią zakresy typowe (`typical_ranges`); bez niego katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru komendy służy `commands list`.",
+          "rules": [
+            "Podaj `command`, by dostać jedną komendę zamiast strony katalogu.",
+            "Nazwy opcji, jednostki, zakresy i znaczenia wartości czytaj z `options`."
+          ],
+          "summary": "Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu."
+        }
+      },
+      "name": "commands schema",
+      "operation_id": "statystyk_commands_schema",
+      "options": [
+        {
+          "description": "Command name (`commands list`) or its operation_id (`statystyk_commands_list`); omitted: a page of the whole catalog.",
+          "examples": [
+            "commands list",
+            "config show"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa komendy (`commands list`) albo jej operation_id (`statystyk_commands_list`); pominięta: strona całego katalogu."
+            }
+          },
+          "name": "command",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": 5,
+          "description": "Number of commands on one page.",
+          "i18n": {
+            "pl": {
+              "description": "Liczba komend na jednej stronie."
+            }
+          },
+          "max": 50,
+          "min": 1,
+          "name": "limit",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
+          "i18n": {
+            "pl": {
+              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony."
+            }
+          },
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "GET",
+        "path": "/api/v1/commands/schema"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-commands/1"
+      },
+      "rules": [
+        "Give `command` to get one command instead of a page of the catalog.",
+        "Take option names, units, bounds and enum meanings from `options`."
+      ],
+      "summary": "Return options, result and rules of one command or a catalog page."
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error"
+      ],
+      "examples": [
+        {
+          "call": "statystyk config show",
+          "result": {
+            "credentials": [
+              {
+                "name": "STATYSTYK_API_KEY",
+                "present": false
+              },
+              {
+                "name": "STATYSTYK_API_KEY_FILE",
+                "present": false
+              }
+            ],
+            "store": null
+          }
+        }
+      ],
+      "families": [
+        "config"
+      ],
+      "function": "szkarpawa.catalog.config.config_show",
+      "i18n": {
+        "pl": {
+          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, czy ustawiono każdą zmienną danych uwierzytelniających (nigdy jej wartość) i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
+          "rules": [
+            "Z `settings[].source` odczytasz, skąd wynika wartość.",
+            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają tylko `present`, nigdy wartości."
+          ],
+          "summary": "Pokaż obowiązujące ustawienia narzędzia i źródło każdego."
+        }
+      },
+      "name": "config show",
+      "operation_id": "statystyk_config_show",
+      "options": [],
+      "rest": {
+        "key": true,
+        "method": "GET",
+        "path": "/api/v1/config/show"
+      },
+      "result": {
+        "cardinality": "single",
+        "schema": "statystyk-config/1"
+      },
+      "rules": [
+        "Read `settings[].source` to see why a value applies.",
+        "The tool has no store: `store` is null. A credential shows `present`, never its value."
+      ],
+      "summary": "Show the effective settings of the tool and the source of each."
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "The value equalled or exceeded on p % of the days (Weibull positions m/(n+1)) over the period or one month, and the days of each class (equal width or logarithmic) with the cumulative days including higher and lower, split by hydrological month, and the median annual curve with its `intervals`. For Rybczyński zones use `hydrometrics water-level-zones`.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "statystyk series duration-curve --input-file tests/fixtures/station_daily.csv --value-column H --date-column date --bin-width 10",
+          "result": {
+            "classes": [
+              {
+                "days": 1,
+                "days_with_higher": 1,
+                "days_with_lower": 1811,
+                "lower": 320.0,
+                "upper": 330.0
+              }
+            ],
+            "exceedance_percents": [
+              1.0,
+              5.0,
+              10.0
+            ],
+            "median": 75.0,
+            "modal_class": {
+              "days": 529,
+              "lower": 80.0,
+              "upper": 90.0
+            },
+            "n_values": 1811,
+            "values": [
+              189.88,
+              115.4,
+              90.0
+            ]
+          }
+        },
+        {
+          "call": "statystyk series duration-curve --input-file tests/fixtures/station_daily.csv --value-column Q --date-column date --month 9 --exceedance-percents 50,70,90 --bin-method log --bin-count 20",
+          "result": {
+            "bin_method": "log",
+            "modal_class": {
+              "days": 60,
+              "lower": 0.54
+            },
+            "month": 9,
+            "n_values": 150,
+            "values": [
+              1.335,
+              0.61,
+              0.58
+            ]
+          }
+        },
+        {
+          "call": "statystyk series duration-curve --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --bin-method log --confidence-level 0.95,0.68",
+          "result": {
+            "bin_method": "log",
+            "intervals": [
+              {
+                "ci_method": "order_statistics",
+                "confidence_level": 0.95
+              },
+              {
+                "ci_method": "order_statistics",
+                "confidence_level": 0.68
+              }
+            ],
+            "period_years": 15
+          }
+        }
+      ],
+      "families": [
+        "series"
+      ],
+      "function": "statystyk.operations.series_duration_curve",
+      "i18n": {
+        "pl": {
+          "description": "Wartość osiągana lub przekraczana przez p % dni (pozycje Weibulla m/(n+1)) w okresie albo jednym miesiącu oraz dni każdej klasy (o równej szerokości albo logarytmicznej) z sumami „z wyższymi” i „z niższymi” i podziałem na miesiące hydrologiczne, a także mediana krzywych rocznych z przedziałami ufności (`intervals`). Strefy Rybczyńskiego: `hydrometrics water-level-zones`.",
+          "rules": [
+            "Użyj `bin_width` 10 (cm) dla H i `bin_method` log dla Q.",
+            "Klasy idą od najwyższej; sprawdź `notices`: `interval_not_computed`."
+          ],
+          "summary": "Oblicz krzywą czasu trwania szeregu dobowego z liczebnościami klas i klasą modalną"
+        }
+      },
+      "name": "series duration-curve",
+      "one_of": [
+        [
+          "values",
+          "dates"
+        ],
+        [
+          "input_file",
+          "value_column",
+          "date_column"
+        ]
+      ],
+      "operation_id": "statystyk_series_duration_curve",
+      "options": [
+        {
+          "description": "Series values in time order (e.g. daily discharge Q [m³/s] or stage H [cm]). Give long series in a file (`input_file`) instead of pasting them here.",
+          "i18n": {
+            "pl": {
+              "description": "Wartości szeregu w kolejności czasowej (np. przepływy dobowe Q [m³/s] albo stany H [cm]). Długie szeregi podawaj w pliku (`input_file`), nie wklejaj ich tutaj."
+            }
+          },
+          "items": "number",
+          "name": "values",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Dates of the values in ISO format `YYYY-MM-DD`, strictly increasing; as many as `values`.",
+          "i18n": {
+            "pl": {
+              "description": "Daty kolejnych wartości w formacie ISO `RRRR-MM-DD`, ściśle rosnące; tyle samo co `values`."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`).",
+          "examples": [
+            "tests/fixtures/station_daily.csv",
+            "tests/fixtures/daily_flows_15y.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z szeregiem, np. eksport szeregu z Obserwatora. Kolumny wskazują `value_column` i `date_column`. Szereg stacji `hydrolog-series/1`, sam albo w przekazaniu `nogat-handoff/1` z Archiwisty, ma kolumny `date` (wartości dobowe) albo `year` (roczne) i swojej zmiennej (np. `Q`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the value column in `input_file`; the name without the unit in square brackets is enough (`Q` finds `Q [m3/s]`).",
+          "examples": [
+            "H",
+            "Q"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z wartościami w `input_file`; wystarczy nazwa bez jednostki w nawiasie kwadratowym (`Q` wskazuje kolumnę `Q [m3/s]`)."
+            }
+          },
+          "name": "value_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with ISO dates `YYYY-MM-DD` in `input_file` (e.g. `date`).",
+          "examples": [
+            "date"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z datami ISO `RRRR-MM-DD` w `input_file` (np. `date`)."
+            }
+          },
+          "name": "date_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last hydrological year of the period; by default the last year with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Only the days of this calendar month (1–12, 11 = November); by default every day.",
+          "examples": [
+            9
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Tylko dni tego miesiąca kalendarzowego (1–12, 11 = listopad); domyślnie wszystkie dni."
+            }
+          },
+          "max": 12,
+          "min": 1,
+          "name": "month",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "default": [
+            1.0,
+            5.0,
+            10.0,
+            30.0,
+            50.0,
+            70.0,
+            90.0,
+            95.0,
+            99.0
+          ],
+          "description": "Exceedance percentages of the table, each in (0, 100); default 1, 5, 10, 30, 50, 70, 90, 95, 99.",
+          "examples": [
+            [
+              50,
+              70,
+              90
+            ]
+          ],
+          "exclusive_maximum": 100,
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Procenty przekroczenia tabeli, każdy z przedziału (0, 100); domyślnie 1, 5, 10, 30, 50, 70, 90, 95, 99."
+            }
+          },
+          "items": "number",
+          "name": "exceedance_percents",
+          "required": false,
+          "type": "array",
+          "unit": "%"
+        },
+        {
+          "default": "width",
+          "description": "How the values are divided into classes.",
+          "enum": [
+            {
+              "meaning": "Classes of `bin_width` from a multiple of it.",
+              "value": "width"
+            },
+            {
+              "meaning": "`bin_count` logarithmic classes (for discharge).",
+              "value": "log"
+            }
+          ],
+          "examples": [
+            "log"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Sposób podziału wartości na klasy.",
+              "enum": {
+                "log": "`bin_count` klas logarytmicznych (dla przepływów).",
+                "width": "Klasy o szerokości `bin_width` od jej wielokrotności."
+              }
+            }
+          },
+          "name": "bin_method",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Only for `bin_method` width: width of a class, in the unit of the series, positive; default 10 (10 cm).",
+          "examples": [
+            10
+          ],
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `bin_method` width: szerokość klasy w jednostce szeregu, dodatnia; domyślnie 10 (np. 10 cm)."
+            }
+          },
+          "name": "bin_width",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "description": "Only for `bin_method` log: number of logarithmic classes between the smallest positive and the largest value, at least 2; default 40.",
+          "examples": [
+            20
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Tylko dla `bin_method` log: liczba klas logarytmicznych między najmniejszą dodatnią a największą wartością, co najmniej 2; domyślnie 40."
+            }
+          },
+          "min": 2,
+          "name": "bin_count",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "default": 0.95,
+          "description": "Confidence level of the `intervals` of the median annual curve, in the open interval (0, 1), e.g. 0.95, or a list of distinct levels, e.g. [0.95, 0.68] (results in that order).",
+          "examples": [
+            [
+              0.95,
+              0.68
+            ]
+          ],
+          "exclusive_maximum": 1,
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Poziom ufności przedziałów mediany krzywych rocznych (`intervals`), z przedziału otwartego (0, 1), np. 0,95, albo lista różnych poziomów, np. 0,95 i 0,68 (wyniki w tej kolejności)."
+            }
+          },
+          "name": "confidence_level",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/series/duration-curve"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-series-duration-curve/1"
+      },
+      "rules": [
+        "Use `bin_width` 10 (cm) for H and `bin_method` log for Q.",
+        "Classes run from the highest; check `notices` for `interval_not_computed`."
+      ],
+      "summary": "Compute the duration curve of a daily series with class counts and the modal class"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Fits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "statystyk series frequency --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --distribution all --return-periods 10,50,100",
+          "result": {
+            "best_distribution": "log_normal",
+            "n_years": 35,
+            "source": "values"
+          }
+        },
+        {
+          "call": "statystyk series frequency --input-file tests/fixtures/daily_flows_3y.csv --value-column Q --date-column date --distribution gev",
+          "result": {
+            "annual_maxima": [
+              21.12,
+              13.99,
+              24.93
+            ],
+            "best_distribution": "gev",
+            "hydrological_years": [
+              2022,
+              2023,
+              2024
+            ],
+            "n_years": 3,
+            "source": "daily"
+          }
+        },
+        {
+          "call": "statystyk series frequency --half-year-file tests/fixtures/station_half_years.csv --return-periods 10,100 --confidence-level 0.95,0.68",
+          "result": {
+            "annual_maxima": [
+              72.18,
+              132.13,
+              102.57,
+              41.19,
+              76.55
+            ],
+            "distributions": [
+              {
+                "distribution_name": "log_normal",
+                "intervals": [
+                  {
+                    "ci_method": "parametric_bootstrap",
+                    "ci_samples": 999,
+                    "confidence_level": 0.95
+                  },
+                  {
+                    "ci_method": "parametric_bootstrap",
+                    "confidence_level": 0.68
+                  }
+                ]
+              }
+            ],
+            "hydrological_years": [
+              2019,
+              2020,
+              2021,
+              2022,
+              2023
+            ],
+            "incomplete_years": [],
+            "n_years": 5,
+            "source": "half_years"
+          }
+        }
+      ],
+      "families": [
+        "series",
+        "core"
+      ],
+      "function": "statystyk.operations.series_frequency",
+      "i18n": {
+        "pl": {
+          "description": "Dopasowuje rozkłady log-normalny, GEV, Pearsona III i Weibulla do maksimów rocznych (domyślnie L-momenty; największa wiarygodność, momenty, najmniejsze kwadraty albo wszystkie metody naraz) i podaje kwantyle z przedziałami ufności (`intervals`) i miarami zgodności (KS, A², AIC). Do przepływów miarodajnych; niżówki: `hydrolog stats low-flow`.",
+          "rules": [
+            "Podaj maksima roczne bez dat, szereg dobowy z datami albo `half_year_file`.",
+            "Sprawdź `notices`: `incomplete_years`, próby krótsze niż 30 lat, `interval_not_computed`.",
+            "Porządkuj rozkłady wg `aic`; p-value KS jest orientacyjne; `ad_critical_values` tylko dla L-momentów."
+          ],
+          "summary": "Oblicz kwantyle wezbrań dla okresów powtarzalności z maksimów rocznych"
+        }
+      },
+      "name": "series frequency",
+      "one_of": [
+        [
+          "values"
+        ],
+        [
+          "input_file",
+          "value_column"
+        ],
+        [
+          "half_year_file"
+        ],
+        [
+          "half_years"
+        ]
+      ],
+      "operation_id": "statystyk_series_frequency",
+      "options": [
+        {
+          "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken for the complete hydrological years Nov–Oct). Give long series in a file (`input_file`).",
+          "i18n": {
+            "pl": {
+              "description": "Szereg w kolejności czasowej: maksima roczne (bez `dates`) albo wartości dobowe (z `dates`; maksima roczne są wtedy wybierane dla kompletnych lat hydrologicznych XI–X). Długie szeregi podawaj w pliku (`input_file`)."
+            }
+          },
+          "items": "number",
+          "name": "values",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Dates of daily values in ISO format `YYYY-MM-DD`, strictly increasing, as many as `values`; omit when `values` are annual maxima.",
+          "i18n": {
+            "pl": {
+              "description": "Daty wartości dobowych w formacie ISO `RRRR-MM-DD`, ściśle rosnące, tyle samo co `values`; pomiń, gdy `values` to maksima roczne."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`).",
+          "examples": [
+            "tests/fixtures/annual_maxima.csv",
+            "tests/fixtures/daily_flows_3y.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z szeregiem, np. eksport szeregu z Obserwatora. Kolumny wskazują `value_column` i `date_column`. Szereg stacji `hydrolog-series/1`, sam albo w przekazaniu `nogat-handoff/1` z Archiwisty, ma kolumny `date` (wartości dobowe) albo `year` (roczne) i swojej zmiennej (np. `Q`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the value column in `input_file`; the name without the unit in square brackets is enough (`Q` finds `Q [m3/s]`).",
+          "examples": [
+            "Qmax",
+            "Q"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z wartościami w `input_file`; wystarczy nazwa bez jednostki w nawiasie kwadratowym (`Q` wskazuje kolumnę `Q [m3/s]`)."
+            }
+          },
+          "name": "value_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with ISO dates in `input_file` (e.g. `date`); give it for a daily series, omit it for annual maxima.",
+          "examples": [
+            "date"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z datami ISO w `input_file` (np. `date`); podaj dla szeregu dobowego, pomiń dla maksimów rocznych."
+            }
+          },
+          "name": "date_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Obserwator's export of IMGW-PIB's half-year and annual characteristics (`pl.imgw.hydro_semiannual`, CSV or JSON) instead of a daily series: the columns `year`, `period` (winter, summer, annual) and `<P>_min`, `<P>_mean`, `<P>_max` with the dates `<P>_min_start`, `<P>_max_start` of the variable `parameter`.",
+          "examples": [
+            "tests/fixtures/station_half_years.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Eksport półrocznych i rocznych charakterystyk IMGW-PIB z Obserwatora (`pl.imgw.hydro_semiannual`, CSV albo JSON) zamiast szeregu dobowego: kolumny `year`, `period` (winter, summer, annual) oraz `<P>_min`, `<P>_mean`, `<P>_max` i daty `<P>_min_start`, `<P>_max_start` zmiennej `parameter`."
+            }
+          },
+          "name": "half_year_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The records of a JSON `half_year_file` given inline, instead of it: objects with `year`, `period` (winter, summer, annual) and `<P>_min`, `<P>_mean`, `<P>_max`, optionally with the dates `<P>_min_start`, `<P>_max_start`, of the variable `parameter`; the result is the file's.",
+          "i18n": {
+            "pl": {
+              "description": "Rekordy pliku `half_year_file` w JSON podane wprost, zamiast niego: obiekty z polami `year`, `period` (winter, summer, annual) oraz `<P>_min`, `<P>_mean`, `<P>_max` i opcjonalnie datami `<P>_min_start`, `<P>_max_start` zmiennej `parameter`; wynik jest taki sam jak z pliku."
+            }
+          },
+          "items": "object",
+          "name": "half_years",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "default": "Q",
+          "description": "The variable of the half-years (`half_year_file` or `half_years`): it picks their columns; it does not change a daily series or values.",
+          "enum": [
+            {
+              "meaning": "Discharge: the columns Q_min, Q_max.",
+              "value": "Q"
+            },
+            {
+              "meaning": "Stage: the columns H_min, H_max.",
+              "value": "H"
+            }
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Zmienna półroczy (`half_year_file` albo `half_years`): wskazuje ich kolumny; szeregu dobowego ani wartości nie zmienia.",
+              "enum": {
+                "H": "Stan wody: kolumny H_min, H_max.",
+                "Q": "Przepływ: kolumny Q_min, Q_max."
+              }
+            }
+          },
+          "name": "parameter",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "all",
+          "description": "Distribution to fit.",
+          "enum": [
+            {
+              "meaning": "Fit the four distributions, sorted by AIC.",
+              "value": "all"
+            },
+            {
+              "meaning": "Log-normal, 2 parameters, location 0.",
+              "value": "log_normal"
+            },
+            {
+              "meaning": "Generalized extreme value.",
+              "value": "gev"
+            },
+            {
+              "meaning": "Pearson type III.",
+              "value": "pearson3"
+            },
+            {
+              "meaning": "Weibull.",
+              "value": "weibull"
+            }
+          ],
+          "examples": [
+            "all",
+            "gev"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Rozkład do dopasowania.",
+              "enum": {
+                "all": "Dopasuj cztery rozkłady, posortowane wg AIC.",
+                "gev": "Uogólniony rozkład wartości ekstremalnych (GEV).",
+                "log_normal": "Log-normalny, 2 parametry, położenie 0.",
+                "pearson3": "Pearsona typu III.",
+                "weibull": "Weibulla."
+              }
+            }
+          },
+          "name": "distribution",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "l_moments",
+          "description": "Method that estimates the distribution parameters.",
+          "enum": [
+            {
+              "meaning": "Maximum likelihood.",
+              "value": "mle"
+            },
+            {
+              "meaning": "Method of moments: mean, variance, skewness.",
+              "value": "moments"
+            },
+            {
+              "meaning": "Method of L-moments (Hosking and Wallis 1997).",
+              "value": "l_moments"
+            },
+            {
+              "meaning": "Least squares of quantiles at plotting points.",
+              "value": "least_squares"
+            },
+            {
+              "meaning": "Each distribution by each method, sorted by AIC.",
+              "value": "all"
+            }
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Metoda estymacji parametrów rozkładów.",
+              "enum": {
+                "all": "Każdy rozkład każdą metodą, posortowane wg AIC.",
+                "l_moments": "Metoda L-momentów (Hosking i Wallis 1997).",
+                "least_squares": "Najmniejsze kwadraty kwantyli w pozycjach empirycznych.",
+                "mle": "Największa wiarygodność.",
+                "moments": "Metoda momentów: średnia, wariancja, skośność."
+              }
+            }
+          },
+          "name": "fit_method",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": [
+            2.0,
+            5.0,
+            10.0,
+            20.0,
+            50.0,
+            100.0,
+            500.0,
+            1000.0
+          ],
+          "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000.",
+          "examples": [
+            [
+              10,
+              50,
+              100
+            ],
+            [
+              10,
+              100
+            ]
+          ],
+          "exclusive_minimum": 1,
+          "i18n": {
+            "pl": {
+              "description": "Okresy powtarzalności T [lata], każdy większy od 1; domyślnie 2, 5, 10, 20, 50, 100, 500, 1000."
+            }
+          },
+          "items": "number",
+          "name": "return_periods",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last hydrological year of the period; by default the last year with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "default": 0.95,
+          "description": "Confidence level of the quantiles' `intervals`, in the open interval (0, 1), e.g. 0.95, or a list of distinct levels, e.g. [0.95, 0.68] (results in that order).",
+          "examples": [
+            [
+              0.95,
+              0.68
+            ]
+          ],
+          "exclusive_maximum": 1,
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Poziom ufności przedziałów kwantyli (`intervals`), z przedziału otwartego (0, 1), np. 0,95, albo lista różnych poziomów, np. 0,95 i 0,68 (wyniki w tej kolejności)."
+            }
+          },
+          "name": "confidence_level",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/series/frequency"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-series-frequency/1"
+      },
+      "rules": [
+        "Pass annual maxima without dates, a daily series with dates or `half_year_file`.",
+        "Check `notices`: `incomplete_years`, samples under 30 years, `interval_not_computed`.",
+        "Rank by `aic`; KS p-value is indicative; `ad_critical_values` only for L-moments."
+      ],
+      "summary": "Compute flood quantiles for return periods from annual maxima",
+      "typical_ranges": [
+        {
+          "i18n": {
+            "pl": {
+              "source": "KZGW (2017): szereg maksimów rocznych w analizie częstości wezbrań"
+            }
+          },
+          "inputs": [],
+          "maximum": null,
+          "method": "flood_frequency",
+          "minimum": 30.0,
+          "notice": "short_record",
+          "parameter": "years",
+          "result": "n_years",
+          "source": "KZGW (2017): the series of annual maxima of a flood frequency analysis",
+          "unit": "years",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Least squares fit of the mean and 1–4 harmonics of period 365.25 d on the day of the hydrological year (1 = 1 Nov), over the period and each year of 300+ values: each harmonic's amplitude, day of its first maximum and share of the variance. Needs no gap of 365.25/(2·harmonics) days and values not all equal. For the annual cycle of water or air temperature or flow; daily means: `aggregate daily`.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "statystyk series harmonics --input-file tests/fixtures/station_daily.csv --value-column T --date-column date --harmonics 2",
+          "result": {
+            "n_harmonics": 2,
+            "period": {
+              "harmonics": [
+                {
+                  "amplitude": 8.89921,
+                  "phase_day": 268.62
+                }
+              ],
+              "mean": 9.61454,
+              "n_values": 1811,
+              "r_squared": 0.991154
+            },
+            "period_days": 365.25,
+            "period_years": 5,
+            "years": [
+              {
+                "harmonics": [
+                  {
+                    "amplitude": 8.95614
+                  }
+                ],
+                "mean": 9.55694,
+                "n_values": 365,
+                "year": 2019
+              }
+            ]
+          }
+        }
+      ],
+      "families": [
+        "series"
+      ],
+      "function": "statystyk.operations.series_harmonics",
+      "i18n": {
+        "pl": {
+          "description": "Metoda najmniejszych kwadratów: średnia i 1–4 harmoniki o okresie 365,25 d na dniu roku hydrologicznego (1 = 1 XI) dla całego okresu i każdego roku z co najmniej 300 wartościami: amplituda harmoniki, dzień jej pierwszego maksimum i udział w wariancji. Dni z danymi nie mogą mieć luki 365,25/(2·harmoniki) dni lub dłuższej, a wartości muszą się różnić. Do cyklu rocznego temperatury wody lub powietrza albo przepływu; średnie dobowe: `aggregate daily`.",
+          "rules": [
+            "Podaj szereg dobowy z datami.",
+            "`phase_day` liczy się od 1 listopada; amplitudy są w jednostce szeregu."
+          ],
+          "summary": "Dopasuj harmoniki cyklu rocznego szeregu dobowego (średnia, amplituda, termin maksimum)"
+        }
+      },
+      "name": "series harmonics",
+      "one_of": [
+        [
+          "values",
+          "dates"
+        ],
+        [
+          "input_file",
+          "value_column",
+          "date_column"
+        ]
+      ],
+      "operation_id": "statystyk_series_harmonics",
+      "options": [
+        {
+          "description": "Series values in time order (e.g. daily discharge Q [m³/s] or stage H [cm]). Give long series in a file (`input_file`) instead of pasting them here.",
+          "i18n": {
+            "pl": {
+              "description": "Wartości szeregu w kolejności czasowej (np. przepływy dobowe Q [m³/s] albo stany H [cm]). Długie szeregi podawaj w pliku (`input_file`), nie wklejaj ich tutaj."
+            }
+          },
+          "items": "number",
+          "name": "values",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Dates of the values in ISO format `YYYY-MM-DD`, strictly increasing; as many as `values`.",
+          "i18n": {
+            "pl": {
+              "description": "Daty kolejnych wartości w formacie ISO `RRRR-MM-DD`, ściśle rosnące; tyle samo co `values`."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`).",
+          "examples": [
+            "tests/fixtures/station_daily.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z szeregiem, np. eksport szeregu z Obserwatora. Kolumny wskazują `value_column` i `date_column`. Szereg stacji `hydrolog-series/1`, sam albo w przekazaniu `nogat-handoff/1` z Archiwisty, ma kolumny `date` (wartości dobowe) albo `year` (roczne) i swojej zmiennej (np. `Q`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the value column in `input_file`; the name without the unit in square brackets is enough (`Q` finds `Q [m3/s]`).",
+          "examples": [
+            "T"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z wartościami w `input_file`; wystarczy nazwa bez jednostki w nawiasie kwadratowym (`Q` wskazuje kolumnę `Q [m3/s]`)."
+            }
+          },
+          "name": "value_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with ISO dates `YYYY-MM-DD` in `input_file` (e.g. `date`).",
+          "examples": [
+            "date"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z datami ISO `RRRR-MM-DD` w `input_file` (np. `date`)."
+            }
+          },
+          "name": "date_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": 2,
+          "description": "Number of harmonics of the annual cycle, 1 to 4 (2: the annual and the half-year one).",
+          "examples": [
+            2
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Liczba harmonik cyklu rocznego, od 1 do 4 (2: roczna i półroczna)."
+            }
+          },
+          "max": 4,
+          "min": 1,
+          "name": "harmonics",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last hydrological year of the period; by default the last year with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/series/harmonics"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-series-harmonics/1"
+      },
+      "rules": [
+        "Give a daily series with dates.",
+        "`phase_day` counts from 1 November; amplitudes are in the series' unit."
+      ],
+      "summary": "Fit harmonics of the annual cycle of a daily series (mean, amplitude, day of maximum)"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Compares the annual maxima before and after `split_year` (default: the halves) by the two-sided Mann-Whitney U and two-sample Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change point. Use before `series frequency`.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "statystyk series homogeneity --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --year-column year --split-year 2000",
+          "result": {
+            "after": {
+              "first_year": 2000
+            },
+            "before": {
+              "last_year": 1999
+            },
+            "mann_whitney": {
+              "homogeneous": true,
+              "statistic": 124.0
+            },
+            "n_years": 35,
+            "pettitt": {
+              "change_point_year": 2020,
+              "homogeneous": true
+            },
+            "source": "values",
+            "split_index": 11,
+            "split_year": 2000
+          }
+        },
+        {
+          "call": "statystyk series homogeneity --input-file tests/fixtures/daily_flows_3y.csv --value-column Q --date-column date",
+          "result": {
+            "n_years": 3,
+            "source": "daily",
+            "split_index": 1,
+            "split_year": 2023
+          }
+        },
+        {
+          "call": "statystyk series homogeneity --values 52,48,55,50,47,81,86,79,90,84",
+          "result": {
+            "after": {
+              "last_year": null,
+              "mean": 84.0,
+              "median": 84.0,
+              "n": 5
+            },
+            "before": {
+              "first_year": null,
+              "mean": 50.4,
+              "median": 50.0,
+              "n": 5
+            },
+            "kolmogorov_smirnov": {
+              "homogeneous": false,
+              "statistic": 1.0
+            },
+            "mann_whitney": {
+              "homogeneous": false,
+              "statistic": 0.0
+            },
+            "n_years": 10,
+            "pettitt": {
+              "change_point_index": 5,
+              "homogeneous": true
+            },
+            "split_index": 5,
+            "split_year": null
+          }
+        },
+        {
+          "call": "statystyk series homogeneity --half-year-file tests/fixtures/station_half_years.csv --parameter H",
+          "result": {
+            "hydrological_years": [
+              2019,
+              2020,
+              2021,
+              2022,
+              2023
+            ],
+            "n_years": 5,
+            "source": "half_years",
+            "split_year": 2021
+          }
+        }
+      ],
+      "families": [
+        "series"
+      ],
+      "function": "statystyk.operations.series_homogeneity",
+      "i18n": {
+        "pl": {
+          "description": "Porównuje maksima roczne sprzed i od roku `split_year` (domyślnie połowy ciągu) dwustronnymi testami Manna-Whitneya U i Kołmogorowa-Smirnowa dla dwóch prób; test Pettitta wskazuje najbardziej prawdopodobny punkt zmiany. Do sprawdzenia ciągu przed `series frequency`. Lata z brakami dni są pomijane.",
+          "rules": [
+            "Podaj maksima roczne (z `years` albo `year_column`, by użyć `split_year`), szereg dobowy z datami albo `half_year_file`.",
+            "Test odrzuca jednorodność, gdy `homogeneous` jest fałszem (`p_value` mniejsze niż `alpha`).",
+            "`split_year` i `change_point_year` testu Pettitta to pierwszy rok drugiej części."
+          ],
+          "summary": "Zbadaj jednorodność maksimów rocznych testami Manna-Whitneya, Kołmogorowa-Smirnowa i Pettitta"
+        }
+      },
+      "name": "series homogeneity",
+      "one_of": [
+        [
+          "values"
+        ],
+        [
+          "input_file",
+          "value_column"
+        ],
+        [
+          "half_year_file"
+        ],
+        [
+          "half_years"
+        ]
+      ],
+      "operation_id": "statystyk_series_homogeneity",
+      "options": [
+        {
+          "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken for the complete hydrological years Nov–Oct). Give long series in a file (`input_file`).",
+          "examples": [
+            [
+              52.0,
+              48.0,
+              55.0,
+              50.0,
+              47.0,
+              81.0,
+              86.0,
+              79.0,
+              90.0,
+              84.0
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Szereg w kolejności czasowej: maksima roczne (bez `dates`) albo wartości dobowe (z `dates`; maksima roczne są wtedy wybierane dla kompletnych lat hydrologicznych XI–X). Długie szeregi podawaj w pliku (`input_file`)."
+            }
+          },
+          "items": "number",
+          "name": "values",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Dates of daily values in ISO format `YYYY-MM-DD`, strictly increasing, as many as `values`; omit when `values` are annual maxima.",
+          "i18n": {
+            "pl": {
+              "description": "Daty wartości dobowych w formacie ISO `RRRR-MM-DD`, ściśle rosnące, tyle samo co `values`; pomiń, gdy `values` to maksima roczne."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Years of the annual maxima in `values`: whole numbers, strictly increasing (gaps allowed), as many as `values`; needed for `split_year`. Not with `dates`.",
+          "i18n": {
+            "pl": {
+              "description": "Lata maksimów rocznych z `values`: liczby całkowite, ściśle rosnące (mogą mieć luki), tyle samo co `values`; potrzebne do `split_year`. Nie z `dates`."
+            }
+          },
+          "items": "number",
+          "name": "years",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV file (comma or semicolon, header row) or JSON file with the series. The columns are named by `value_column` and `date_column` or `year_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`).",
+          "examples": [
+            "tests/fixtures/annual_maxima.csv",
+            "tests/fixtures/daily_flows_3y.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z szeregiem. Kolumny wskazują `value_column` oraz `date_column` albo `year_column`. Szereg stacji `hydrolog-series/1`, sam albo w przekazaniu `nogat-handoff/1` z Archiwisty, ma kolumny `date` (wartości dobowe) albo `year` (roczne) i swojej zmiennej (np. `Q`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the value column in `input_file`; the name without the unit in square brackets is enough (`Q` finds `Q [m3/s]`).",
+          "examples": [
+            "Qmax",
+            "Q"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z wartościami w `input_file`; wystarczy nazwa bez jednostki w nawiasie kwadratowym (`Q` wskazuje kolumnę `Q [m3/s]`)."
+            }
+          },
+          "name": "value_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with ISO dates in `input_file` (e.g. `date`); give it for a daily series, omit it for annual maxima.",
+          "examples": [
+            "date"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z datami ISO w `input_file` (np. `date`); podaj dla szeregu dobowego, pomiń dla maksimów rocznych."
+            }
+          },
+          "name": "date_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with the years of the annual maxima in `input_file` (e.g. `year`); needed for `split_year`. Not with `date_column`.",
+          "examples": [
+            "year"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z latami maksimów rocznych w `input_file` (np. `year`); potrzebna do `split_year`. Nie z `date_column`."
+            }
+          },
+          "name": "year_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Obserwator's export of IMGW-PIB's half-year and annual characteristics (`pl.imgw.hydro_semiannual`, CSV or JSON) instead of a daily series: the columns `year`, `period` (winter, summer, annual) and `<P>_min`, `<P>_mean`, `<P>_max` with the dates `<P>_min_start`, `<P>_max_start` of the variable `parameter`.",
+          "examples": [
+            "tests/fixtures/station_half_years.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Eksport półrocznych i rocznych charakterystyk IMGW-PIB z Obserwatora (`pl.imgw.hydro_semiannual`, CSV albo JSON) zamiast szeregu dobowego: kolumny `year`, `period` (winter, summer, annual) oraz `<P>_min`, `<P>_mean`, `<P>_max` i daty `<P>_min_start`, `<P>_max_start` zmiennej `parameter`."
+            }
+          },
+          "name": "half_year_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The records of a JSON `half_year_file` given inline, instead of it: objects with `year`, `period` (winter, summer, annual) and `<P>_min`, `<P>_mean`, `<P>_max`, optionally with the dates `<P>_min_start`, `<P>_max_start`, of the variable `parameter`; the result is the file's.",
+          "i18n": {
+            "pl": {
+              "description": "Rekordy pliku `half_year_file` w JSON podane wprost, zamiast niego: obiekty z polami `year`, `period` (winter, summer, annual) oraz `<P>_min`, `<P>_mean`, `<P>_max` i opcjonalnie datami `<P>_min_start`, `<P>_max_start` zmiennej `parameter`; wynik jest taki sam jak z pliku."
+            }
+          },
+          "items": "object",
+          "name": "half_years",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "default": "Q",
+          "description": "The variable of the half-years (`half_year_file` or `half_years`): it picks their columns; it does not change a daily series or values.",
+          "enum": [
+            {
+              "meaning": "Discharge: the columns Q_min, Q_max.",
+              "value": "Q"
+            },
+            {
+              "meaning": "Stage: the columns H_min, H_max.",
+              "value": "H"
+            }
+          ],
+          "examples": [
+            "H"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Zmienna półroczy (`half_year_file` albo `half_years`): wskazuje ich kolumny; szeregu dobowego ani wartości nie zmienia.",
+              "enum": {
+                "H": "Stan wody: kolumny H_min, H_max.",
+                "Q": "Przepływ: kolumny Q_min, Q_max."
+              }
+            }
+          },
+          "name": "parameter",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "First year of the second part: the annual maxima of earlier years form the first part. Needs years (`years`, `year_column` or dates); by default the first half of the values (n // 2) is the first part.",
+          "examples": [
+            2000
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok drugiej części: maksima wcześniejszych lat tworzą pierwszą część. Wymaga lat (`years`, `year_column` albo dat); domyślnie pierwszą część tworzy pierwsza połowa wartości (n // 2)."
+            }
+          },
+          "name": "split_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "default": 0.05,
+          "description": "Significance level of the tests, in the open interval (0, 1), e.g. 0.05.",
+          "exclusive_maximum": 1,
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Poziom istotności testów z przedziału otwartego (0, 1), np. 0,05."
+            }
+          },
+          "name": "alpha",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last hydrological year of the period; by default the last year with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/series/homogeneity"
+      },
+      "result": {
+        "cardinality": "single",
+        "schema": "statystyk-series-homogeneity/1"
+      },
+      "rules": [
+        "Pass annual maxima (`years`/`year_column` for `split_year`), a daily series with dates or `half_year_file`.",
+        "A test rejects homogeneity when `homogeneous` is false (`p_value` below `alpha`).",
+        "`split_year` and Pettitt's `change_point_year` are the first year of the second part."
+      ],
+      "summary": "Test annual maxima for homogeneity (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt)"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Pairs in the classes of the first (rows) and the second magnitude (columns), their shares and the margins: the scatter table, e.g. of the wave height Hm0 and the peak period Tp (WMO-No. 702, 9.3.3). Classes [b_k, b_k+1), the last open.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "statystyk series joint-frequency --input-file tests/fixtures/waves_hourly.csv --x-column VHM0 --y-column VTPK --x-bounds 0,0.5,1,1.5,2,2.5 --y-bounds 0,2,4,6,8",
+          "result": {
+            "missing": 2,
+            "total": 70,
+            "x_counts": [
+              11,
+              12,
+              21,
+              19,
+              7,
+              0
+            ],
+            "y_counts": [
+              0,
+              3,
+              48,
+              19,
+              0
+            ]
+          }
+        },
+        {
+          "call": "statystyk series joint-frequency --x-values 0.2,0.7,1.4,0.6 --y-values 3,5.5,6,4 --x-bounds 0,0.5 --y-bounds 0,5",
+          "result": {
+            "counts": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "total": 4,
+            "x_shares": [
+              0.25,
+              0.75
+            ]
+          }
+        }
+      ],
+      "families": [
+        "series"
+      ],
+      "function": "statystyk.operations.series_joint_frequency",
+      "i18n": {
+        "pl": {
+          "description": "Pary w klasach pierwszej (wiersze) i drugiej wielkości (kolumny), ich udziały i sumy brzegowe: tablica rozrzutu, np. wysokości fali Hm0 i okresu szczytowego Tp (WMO-No. 702, 9.3.3). Klasy [b_k, b_k+1), ostatnia otwarta.",
+          "rules": [
+            "Zacznij każdą listę granic od 0 albo od najmniejszej wartości.",
+            "Sprawdź `notices`: pominięte pary."
+          ],
+          "summary": "Policz łączną tablicę częstości dwóch wielkości w klasach"
+        }
+      },
+      "name": "series joint-frequency",
+      "one_of": [
+        [
+          "x_values",
+          "y_values"
+        ],
+        [
+          "input_file",
+          "x_column",
+          "y_column"
+        ]
+      ],
+      "operation_id": "statystyk_series_joint_frequency",
+      "options": [
+        {
+          "description": "The first magnitude (the table's rows), e.g. wave heights Hm0 [m]; as many as `y_values`. Give long series in a file.",
+          "examples": [
+            [
+              0.2,
+              0.7,
+              1.4,
+              0.6
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Pierwsza wielkość (wiersze tablicy), np. wysokości fali Hm0 [m]; tyle samo co `y_values`. Długie szeregi podawaj w pliku."
+            }
+          },
+          "items": "number",
+          "name": "x_values",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "The second magnitude (the table's columns), e.g. peak periods Tp [s], one per `x_values`.",
+          "examples": [
+            [
+              3.0,
+              5.5,
+              6.0,
+              4.0
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Druga wielkość (kolumny tablicy), np. okresy szczytowe Tp [s], po jednej dla każdej z `x_values`."
+            }
+          },
+          "items": "number",
+          "name": "y_values",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV file (comma or semicolon, header row) or JSON file with both magnitudes per row, e.g. a buoy's export from Obserwator. The columns are named by `x_column` and `y_column`.",
+          "examples": [
+            "tests/fixtures/waves_hourly.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z obu wielkościami w wierszach, np. eksport boi z Obserwatora. Kolumny wskazują `x_column` i `y_column`."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the first magnitude in `input_file`.",
+          "examples": [
+            "VHM0"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny pierwszej wielkości w `input_file`."
+            }
+          },
+          "name": "x_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Column of the second magnitude in `input_file`.",
+          "examples": [
+            "VTPK"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny drugiej wielkości w `input_file`."
+            }
+          },
+          "name": "y_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Lower bounds of the classes of the first magnitude, strictly increasing, at least 0; the last class is open.",
+          "examples": [
+            [
+              0.0,
+              0.5,
+              1.0,
+              1.5,
+              2.0,
+              2.5
+            ],
+            [
+              0.0,
+              0.5
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Dolne granice klas pierwszej wielkości, ściśle rosnące, co najmniej 0; ostatnia klasa jest otwarta."
+            }
+          },
+          "items": "number",
+          "name": "x_bounds",
+          "required": true,
+          "type": "array"
+        },
+        {
+          "description": "Lower bounds of the classes of the second magnitude, strictly increasing, at least 0; the last class is open.",
+          "examples": [
+            [
+              0.0,
+              2.0,
+              4.0,
+              6.0,
+              8.0
+            ],
+            [
+              0.0,
+              5.0
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Dolne granice klas drugiej wielkości, ściśle rosnące, co najmniej 0; ostatnia klasa jest otwarta."
+            }
+          },
+          "items": "number",
+          "name": "y_bounds",
+          "required": true,
+          "type": "array"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/series/joint-frequency"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-series-joint-frequency/1"
+      },
+      "rules": [
+        "Start each list of bounds at 0 or at the smallest value.",
+        "Check `notices` for pairs left out."
+      ],
+      "summary": "Count the joint frequency table of two magnitudes by class"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "The vectors' mean components, the direction and length of the resultant, the mean magnitude and the steadiness (persistence): 1 when the vectors point one way, 0 when they cancel (EPA 2000). Without `magnitudes` they are unit vectors. The resultant direction is in the directions' convention.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "statystyk series mean-vector --input-file tests/fixtures/wind_hourly.csv --direction-column wind_direction --magnitude-column wind_speed",
+          "result": {
+            "count": 92,
+            "mean_magnitude": 5.93587,
+            "missing": 4,
+            "resultant_direction": 243.580477,
+            "resultant_magnitude": 4.82972,
+            "steadiness": 0.813651
+          }
+        },
+        {
+          "call": "statystyk series mean-vector --input-file tests/fixtures/wind_hourly.csv --direction-column wind_direction",
+          "result": {
+            "count": 93,
+            "resultant_direction": 245.840031,
+            "steadiness": 0.799712,
+            "unit_vectors": true
+          }
+        },
+        {
+          "call": "statystyk series mean-vector --directions 10,45,80,190,200,215,30,20 --magnitudes 0.12,0.35,0.08,0.22,0.41,0.18,0.05,0.27 --convention to",
+          "result": {
+            "convention": "to",
+            "mean_magnitude": 0.21,
+            "resultant_direction": 111.718231,
+            "steadiness": 0.117111
+          }
+        }
+      ],
+      "families": [
+        "series"
+      ],
+      "function": "statystyk.operations.series_mean_vector",
+      "i18n": {
+        "pl": {
+          "description": "Średnie składowe wektorów, kierunek i długość wektora wypadkowego, średnia wielkość i stałość (persystencja): 1, gdy wektory wskazują jeden kierunek, 0, gdy się znoszą (EPA 2000). Bez `magnitudes` wektory są jednostkowe. Kierunek wypadkowy jest w konwencji kierunków.",
+          "rules": [
+            "Czytaj `resultant_direction` ze `steadiness`: blisko 0 mówi niewiele.",
+            "Sprawdź `notices`: pominięte pary."
+          ],
+          "summary": "Oblicz wektor średni kierunków z wielkościami i jego stałość"
+        }
+      },
+      "name": "series mean-vector",
+      "one_of": [
+        [
+          "directions"
+        ],
+        [
+          "input_file",
+          "direction_column"
+        ]
+      ],
+      "operation_id": "statystyk_series_mean_vector",
+      "options": [
+        {
+          "description": "Directions in degrees clockwise from north, 0 to 360 (360 is north). Give a series with missing values (an empty cell) or a long one in a file (`input_file`).",
+          "examples": [
+            [
+              10.0,
+              45.0,
+              80.0,
+              190.0,
+              200.0,
+              215.0,
+              30.0,
+              20.0
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Kierunki w stopniach od północy zgodnie z ruchem wskazówek zegara, od 0 do 360 (360 to północ). Szereg z brakami (pusta komórka) i długie szeregi podawaj w pliku (`input_file`)."
+            }
+          },
+          "items": "number",
+          "name": "directions",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "degree"
+        },
+        {
+          "description": "The magnitude of each direction, at least 0: the speed of the wind or a current, a wave height; as many as `directions`.",
+          "examples": [
+            [
+              0.12,
+              0.35,
+              0.08,
+              0.22,
+              0.41,
+              0.18,
+              0.05,
+              0.27
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Wielkość dla każdego kierunku, co najmniej 0: prędkość wiatru lub prądu, wysokość fali; tyle samo co `directions`."
+            }
+          },
+          "items": "number",
+          "name": "magnitudes",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV file (comma or semicolon, header row) or JSON file with a direction and a magnitude per row, e.g. Obserwator's export of hourly wind or of a buoy. The columns are named by `direction_column` and `magnitude_column`.",
+          "examples": [
+            "tests/fixtures/wind_hourly.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z kierunkiem i wielkością w wierszach, np. eksport godzinowego wiatru albo boi z Obserwatora. Kolumny wskazują `direction_column` i `magnitude_column`."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with the directions in `input_file` (the name without the unit in square brackets is enough).",
+          "examples": [
+            "wind_direction"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z kierunkami w `input_file` (bez jednostki w nawiasie kwadratowym wystarczy)."
+            }
+          },
+          "name": "direction_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with the magnitudes in `input_file`.",
+          "examples": [
+            "wind_speed"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z wielkościami w `input_file`."
+            }
+          },
+          "name": "magnitude_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "from",
+          "description": "What the directions give: where the quantity comes from (`from`: wind, waves) or goes to (`to`: sea currents). It names the result and converts nothing.",
+          "enum": [
+            {
+              "meaning": "The direction the quantity comes from (meteorological convention).",
+              "value": "from"
+            },
+            {
+              "meaning": "The direction the quantity goes to (oceanographic convention).",
+              "value": "to"
+            }
+          ],
+          "examples": [
+            "to"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Co mówią kierunki: skąd wielkość przychodzi (`from`: wiatr, fale) albo dokąd zmierza (`to`: prądy morskie). Nazywa wynik, niczego nie przelicza.",
+              "enum": {
+                "from": "Kierunek, z którego wielkość przychodzi (konwencja meteorologiczna).",
+                "to": "Kierunek, w którym wielkość zmierza (konwencja oceanograficzna)."
+              }
+            }
+          },
+          "name": "convention",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/series/mean-vector"
+      },
+      "result": {
+        "cardinality": "single",
+        "schema": "statystyk-series-mean-vector/1"
+      },
+      "rules": [
+        "Read `resultant_direction` with `steadiness`: near 0 it says little.",
+        "Check `notices` for pairs left out."
+      ],
+      "summary": "Compute the mean vector of directions and its steadiness"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Shares of pairs (wind, current, waves) in equal direction sectors (sector 0 on north) and magnitude classes [b_k, b_k+1), the last open. A magnitude below `calm` is a calm, counted apart whatever its direction. Shares are fractions of all pairs, calms included. The caller picks the period.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "statystyk series rose --input-file tests/fixtures/wind_hourly.csv --direction-column wind_direction --magnitude-column wind_speed --bounds 0.5,2,4,6,8,10 --calm 0.5",
+          "result": {
+            "calm_count": 3,
+            "class_counts": [
+              2,
+              22,
+              19,
+              25,
+              18,
+              5
+            ],
+            "missing": 2,
+            "prevailing_direction": 225.0,
+            "prevailing_sector": 10,
+            "sectors": 16,
+            "total": 94
+          }
+        },
+        {
+          "call": "statystyk series rose --input-file tests/fixtures/waves_hourly.csv --direction-column VMDR --magnitude-column VHM0 --bounds 0,0.5,1,1.5,2 --sectors 8",
+          "result": {
+            "prevailing_direction": 270.0,
+            "sector_counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              20,
+              35,
+              16
+            ],
+            "sectors": 8,
+            "total": 71
+          }
+        },
+        {
+          "call": "statystyk series rose --directions 10,45,80,190,200,215,30,20 --magnitudes 0.12,0.35,0.08,0.22,0.41,0.18,0.05,0.27 --bounds 0,0.1,0.2,0.3 --sectors 8 --convention to",
+          "result": {
+            "convention": "to",
+            "prevailing_direction": 0.0,
+            "sector_shares": [
+              0.25,
+              0.25,
+              0.125,
+              0.0,
+              0.25,
+              0.125,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      ],
+      "families": [
+        "series"
+      ],
+      "function": "statystyk.operations.series_rose",
+      "i18n": {
+        "pl": {
+          "description": "Udziały par (wiatr, prąd, fale) w równych sektorach kierunku (sektor 0 na północy) i klasach wielkości [b_k, b_k+1), ostatnia otwarta. Wielkość poniżej `calm` to cisza, liczona osobno bez względu na kierunek. Udziały są ułamkami wszystkich par z ciszami. Okres wybiera wywołujący.",
+          "rules": [
+            "Podaj `bounds` od progu ciszy (albo 0) w górę.",
+            "`convention`: `from` dla wiatru i fal, `to` dla prądów.",
+            "Sprawdź `notices`: pominięte pary."
+          ],
+          "summary": "Policz różę kierunków: pary kierunku i wielkości w sektorach"
+        }
+      },
+      "name": "series rose",
+      "one_of": [
+        [
+          "directions",
+          "magnitudes"
+        ],
+        [
+          "input_file",
+          "direction_column",
+          "magnitude_column"
+        ]
+      ],
+      "operation_id": "statystyk_series_rose",
+      "options": [
+        {
+          "description": "Directions in degrees clockwise from north, 0 to 360 (360 is north). Give a series with missing values (an empty cell) or a long one in a file (`input_file`).",
+          "examples": [
+            [
+              10.0,
+              45.0,
+              80.0,
+              190.0,
+              200.0,
+              215.0,
+              30.0,
+              20.0
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Kierunki w stopniach od północy zgodnie z ruchem wskazówek zegara, od 0 do 360 (360 to północ). Szereg z brakami (pusta komórka) i długie szeregi podawaj w pliku (`input_file`)."
+            }
+          },
+          "items": "number",
+          "name": "directions",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array",
+          "unit": "degree"
+        },
+        {
+          "description": "The magnitude of each direction, at least 0: the speed of the wind or a current, a wave height; as many as `directions`.",
+          "examples": [
+            [
+              0.12,
+              0.35,
+              0.08,
+              0.22,
+              0.41,
+              0.18,
+              0.05,
+              0.27
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Wielkość dla każdego kierunku, co najmniej 0: prędkość wiatru lub prądu, wysokość fali; tyle samo co `directions`."
+            }
+          },
+          "items": "number",
+          "name": "magnitudes",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV file (comma or semicolon, header row) or JSON file with a direction and a magnitude per row, e.g. Obserwator's export of hourly wind or of a buoy. The columns are named by `direction_column` and `magnitude_column`.",
+          "examples": [
+            "tests/fixtures/wind_hourly.csv",
+            "tests/fixtures/waves_hourly.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z kierunkiem i wielkością w wierszach, np. eksport godzinowego wiatru albo boi z Obserwatora. Kolumny wskazują `direction_column` i `magnitude_column`."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with the directions in `input_file` (the name without the unit in square brackets is enough).",
+          "examples": [
+            "wind_direction",
+            "VMDR"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z kierunkami w `input_file` (bez jednostki w nawiasie kwadratowym wystarczy)."
+            }
+          },
+          "name": "direction_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with the magnitudes in `input_file`.",
+          "examples": [
+            "wind_speed",
+            "VHM0"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z wielkościami w `input_file`."
+            }
+          },
+          "name": "magnitude_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Lower bounds of the magnitude classes, strictly increasing, at least 0 (e.g. the Beaufort scale in m/s, or 0.5 m steps of wave height); class k is [b_k, b_k+1), the last one is open. A magnitude that is not a calm must reach the first bound.",
+          "examples": [
+            [
+              0.5,
+              2.0,
+              4.0,
+              6.0,
+              8.0,
+              10.0
+            ],
+            [
+              0.0,
+              0.5,
+              1.0,
+              1.5,
+              2.0
+            ],
+            [
+              0.0,
+              0.1,
+              0.2,
+              0.3
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Dolne granice klas wielkości, ściśle rosnące, co najmniej 0 (np. skala Beauforta w m/s albo co 0,5 m wysokości fali); klasa k to [b_k, b_k+1), ostatnia jest otwarta. Wielkość, która nie jest ciszą, musi sięgać pierwszej granicy."
+            }
+          },
+          "items": "number",
+          "name": "bounds",
+          "required": true,
+          "type": "array"
+        },
+        {
+          "default": 16,
+          "description": "Number of equal direction sectors, 4 to 360, e.g. 8, 16 or 36; sector 0 is centred on north.",
+          "examples": [
+            8
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Liczba równych sektorów kierunku, od 4 do 360, np. 8, 16 albo 36; sektor 0 jest wyśrodkowany na północy."
+            }
+          },
+          "max": 360,
+          "min": 4,
+          "name": "sectors",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Calm threshold: a magnitude below it is a calm, counted apart whatever its direction (e.g. 0.5 m/s for the wind); by default there are no calms.",
+          "examples": [
+            0.5
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Próg ciszy: wielkość poniżej niego to cisza, liczona osobno bez względu na kierunek (np. 0,5 m/s dla wiatru); domyślnie brak ciszy."
+            }
+          },
+          "min": 0,
+          "name": "calm",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "default": "from",
+          "description": "What the directions give: where the quantity comes from (`from`: wind, waves) or goes to (`to`: sea currents). It names the result and converts nothing.",
+          "enum": [
+            {
+              "meaning": "The direction the quantity comes from (meteorological convention).",
+              "value": "from"
+            },
+            {
+              "meaning": "The direction the quantity goes to (oceanographic convention).",
+              "value": "to"
+            }
+          ],
+          "examples": [
+            "to"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Co mówią kierunki: skąd wielkość przychodzi (`from`: wiatr, fale) albo dokąd zmierza (`to`: prądy morskie). Nazywa wynik, niczego nie przelicza.",
+              "enum": {
+                "from": "Kierunek, z którego wielkość przychodzi (konwencja meteorologiczna).",
+                "to": "Kierunek, w którym wielkość zmierza (konwencja oceanograficzna)."
+              }
+            }
+          },
+          "name": "convention",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/series/rose"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-series-rose/1"
+      },
+      "rules": [
+        "Give `bounds` from the calm threshold (or 0) up.",
+        "`convention`: `from` for wind and waves, `to` for currents.",
+        "Check `notices` for pairs left out."
+      ],
+      "summary": "Count a direction rose: pairs of direction and magnitude by sector"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Dates of the annual maximum (or minimum) of each complete hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "statystyk series seasonality --input-file tests/fixtures/station_daily.csv --value-column Q --date-column date",
+          "result": {
+            "concentration": 0.679086,
+            "mean_date": "07-07",
+            "mean_day": 188.385,
+            "period_years": 3,
+            "source": "daily",
+            "statistic": "max",
+            "winter_share": 0.0,
+            "years": [
+              {
+                "date": "2019-05-22",
+                "value": 66.83,
+                "year": 2019
+              }
+            ]
+          }
+        },
+        {
+          "call": "statystyk series seasonality --half-year-file tests/fixtures/station_half_years.csv --parameter Q --statistic min",
+          "result": {
+            "concentration": 0.959527,
+            "mean_date": "09-21",
+            "period_years": 5,
+            "source": "half_years",
+            "statistic": "min",
+            "years": [
+              {
+                "date": "2019-09-21",
+                "value": 0.54,
+                "year": 2019
+              }
+            ]
+          }
+        }
+      ],
+      "families": [
+        "series"
+      ],
+      "function": "statystyk.operations.series_seasonality",
+      "i18n": {
+        "pl": {
+          "description": "Daty maksimum (albo minimum) rocznego każdego pełnego roku hydrologicznego (XI–X) albo z pliku półroczy IMGW-PIB jako kąty na roku: średni termin, koncentracja r (0 rozproszone, 1 jeden dzień; Bayliss i Jones 1993, Burn 1997) i udziały półrocza zimowego (XI–IV) i letniego (V–X). Same wartości: `hydrolog stats characteristic`.",
+          "rules": [
+            "Podaj szereg dobowy z datami albo `half_year_file`.",
+            "Szereg dobowy pomija lata z brakującym dniem.",
+            "`mean_day` liczy się od 1 stycznia."
+          ],
+          "summary": "Oblicz średni termin i koncentrację dat maksimów albo minimów rocznych"
+        }
+      },
+      "name": "series seasonality",
+      "one_of": [
+        [
+          "values",
+          "dates"
+        ],
+        [
+          "input_file",
+          "value_column",
+          "date_column"
+        ],
+        [
+          "half_year_file"
+        ],
+        [
+          "half_years"
+        ]
+      ],
+      "operation_id": "statystyk_series_seasonality",
+      "options": [
+        {
+          "description": "Series values in time order (e.g. daily discharge Q [m³/s] or stage H [cm]). Give long series in a file (`input_file`) instead of pasting them here.",
+          "i18n": {
+            "pl": {
+              "description": "Wartości szeregu w kolejności czasowej (np. przepływy dobowe Q [m³/s] albo stany H [cm]). Długie szeregi podawaj w pliku (`input_file`), nie wklejaj ich tutaj."
+            }
+          },
+          "items": "number",
+          "name": "values",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Dates of the values in ISO format `YYYY-MM-DD`, strictly increasing; as many as `values`.",
+          "i18n": {
+            "pl": {
+              "description": "Daty kolejnych wartości w formacie ISO `RRRR-MM-DD`, ściśle rosnące; tyle samo co `values`."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`).",
+          "examples": [
+            "tests/fixtures/station_daily.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z szeregiem, np. eksport szeregu z Obserwatora. Kolumny wskazują `value_column` i `date_column`. Szereg stacji `hydrolog-series/1`, sam albo w przekazaniu `nogat-handoff/1` z Archiwisty, ma kolumny `date` (wartości dobowe) albo `year` (roczne) i swojej zmiennej (np. `Q`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the value column in `input_file`; the name without the unit in square brackets is enough (`Q` finds `Q [m3/s]`).",
+          "examples": [
+            "Q"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z wartościami w `input_file`; wystarczy nazwa bez jednostki w nawiasie kwadratowym (`Q` wskazuje kolumnę `Q [m3/s]`)."
+            }
+          },
+          "name": "value_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with ISO dates `YYYY-MM-DD` in `input_file` (e.g. `date`).",
+          "examples": [
+            "date"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z datami ISO `RRRR-MM-DD` w `input_file` (np. `date`)."
+            }
+          },
+          "name": "date_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Obserwator's export of IMGW-PIB's half-year and annual characteristics (`pl.imgw.hydro_semiannual`, CSV or JSON) instead of a daily series: the columns `year`, `period` (winter, summer, annual) and `<P>_min`, `<P>_mean`, `<P>_max` with the dates `<P>_min_start`, `<P>_max_start` of the variable `parameter`.",
+          "examples": [
+            "tests/fixtures/station_half_years.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Eksport półrocznych i rocznych charakterystyk IMGW-PIB z Obserwatora (`pl.imgw.hydro_semiannual`, CSV albo JSON) zamiast szeregu dobowego: kolumny `year`, `period` (winter, summer, annual) oraz `<P>_min`, `<P>_mean`, `<P>_max` i daty `<P>_min_start`, `<P>_max_start` zmiennej `parameter`."
+            }
+          },
+          "name": "half_year_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The records of a JSON `half_year_file` given inline, instead of it: objects with `year`, `period` (winter, summer, annual) and `<P>_min`, `<P>_mean`, `<P>_max`, optionally with the dates `<P>_min_start`, `<P>_max_start`, of the variable `parameter`; the result is the file's.",
+          "i18n": {
+            "pl": {
+              "description": "Rekordy pliku `half_year_file` w JSON podane wprost, zamiast niego: obiekty z polami `year`, `period` (winter, summer, annual) oraz `<P>_min`, `<P>_mean`, `<P>_max` i opcjonalnie datami `<P>_min_start`, `<P>_max_start` zmiennej `parameter`; wynik jest taki sam jak z pliku."
+            }
+          },
+          "items": "object",
+          "name": "half_years",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "default": "Q",
+          "description": "The variable of the series; it picks the columns of `half_year_file` or `half_years`.",
+          "enum": [
+            {
+              "meaning": "Discharge.",
+              "value": "Q"
+            },
+            {
+              "meaning": "Stage.",
+              "value": "H"
+            },
+            {
+              "meaning": "Water temperature.",
+              "value": "T"
+            }
+          ],
+          "examples": [
+            "Q"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Zmienna szeregu; wskazuje kolumny `half_year_file` albo `half_years`.",
+              "enum": {
+                "H": "Stan wody.",
+                "Q": "Przepływ.",
+                "T": "Temperatura wody."
+              }
+            }
+          },
+          "name": "parameter",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "max",
+          "description": "The annual extreme whose dates are studied.",
+          "enum": [
+            {
+              "meaning": "Annual maxima (floods).",
+              "value": "max"
+            },
+            {
+              "meaning": "Annual minima (low flows).",
+              "value": "min"
+            }
+          ],
+          "examples": [
+            "min"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Ekstremum roczne, którego daty są badane.",
+              "enum": {
+                "max": "Maksima roczne (wezbrania).",
+                "min": "Minima roczne (niżówki)."
+              }
+            }
+          },
+          "name": "statistic",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last hydrological year of the period; by default the last year with a value.",
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/series/seasonality"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-series-seasonality/1"
+      },
+      "rules": [
+        "Give a daily series with dates or `half_year_file`.",
+        "A daily series skips years with a missing day.",
+        "`mean_day` counts from 1 January."
+      ],
+      "summary": "Compute the mean date and concentration of the annual maxima or minima"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Runs of days with a value at or above `threshold` (or below it) with start, end, duration and peak, and the days beyond the threshold in each hydrological year (Nov–Oct). Use for warning and characteristic levels; for low-flow deficits use `hydrolog stats low-flow-sequences`. A day without a value ends an event unless `max_gap_days` bridges it.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "statystyk series threshold-events --input-file tests/fixtures/station_daily.csv --value-column H --date-column date --threshold 180",
+          "result": {
+            "days_beyond": 24,
+            "direction": "above",
+            "events": [
+              {
+                "end_date": "2019-03-15",
+                "peak": 192.0,
+                "start_date": "2019-03-14"
+              }
+            ],
+            "max_duration_days": 6,
+            "n_events": 8,
+            "threshold": 180.0,
+            "years": [
+              {
+                "days_beyond": 5,
+                "n_events": 2,
+                "year": 2019
+              }
+            ]
+          }
+        },
+        {
+          "call": "statystyk series threshold-events --input-file tests/fixtures/station_daily.csv --value-column T --date-column date --threshold 1 --direction below --first-year 2021 --last-year 2022",
+          "result": {
+            "days_beyond": 59,
+            "direction": "below",
+            "first_year": 2021,
+            "last_year": 2022,
+            "max_duration_days": 15,
+            "n_events": 24
+          }
+        }
+      ],
+      "families": [
+        "series"
+      ],
+      "function": "statystyk.operations.series_threshold_events",
+      "i18n": {
+        "pl": {
+          "description": "Ciągi dni z wartością równą progowi `threshold` lub wyższą (albo niższą) z początkiem, końcem, czasem trwania i kulminacją oraz dni poza progiem w każdym roku hydrologicznym (XI–X). Do stanów ostrzegawczych i charakterystycznych; niedobory ciągów niżówkowych: `hydrolog stats low-flow-sequences`. Dzień bez danych kończy epizod, chyba że `max_gap_days` go łączy.",
+          "rules": [
+            "Podaj `threshold` w jednostce szeregu.",
+            "`above` liczy wartości >= threshold, `below` wartości < threshold.",
+            "Epizod liczy się w roku, w którym się zaczyna."
+          ],
+          "summary": "Znajdź epizody i dni powyżej albo poniżej progu w szeregu dobowym"
+        }
+      },
+      "name": "series threshold-events",
+      "one_of": [
+        [
+          "values",
+          "dates"
+        ],
+        [
+          "input_file",
+          "value_column",
+          "date_column"
+        ]
+      ],
+      "operation_id": "statystyk_series_threshold_events",
+      "options": [
+        {
+          "description": "Series values in time order (e.g. daily discharge Q [m³/s] or stage H [cm]). Give long series in a file (`input_file`) instead of pasting them here.",
+          "i18n": {
+            "pl": {
+              "description": "Wartości szeregu w kolejności czasowej (np. przepływy dobowe Q [m³/s] albo stany H [cm]). Długie szeregi podawaj w pliku (`input_file`), nie wklejaj ich tutaj."
+            }
+          },
+          "items": "number",
+          "name": "values",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Dates of the values in ISO format `YYYY-MM-DD`, strictly increasing; as many as `values`.",
+          "i18n": {
+            "pl": {
+              "description": "Daty kolejnych wartości w formacie ISO `RRRR-MM-DD`, ściśle rosnące; tyle samo co `values`."
+            }
+          },
+          "items": "string",
+          "name": "dates",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`).",
+          "examples": [
+            "tests/fixtures/station_daily.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z szeregiem, np. eksport szeregu z Obserwatora. Kolumny wskazują `value_column` i `date_column`. Szereg stacji `hydrolog-series/1`, sam albo w przekazaniu `nogat-handoff/1` z Archiwisty, ma kolumny `date` (wartości dobowe) albo `year` (roczne) i swojej zmiennej (np. `Q`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the value column in `input_file`; the name without the unit in square brackets is enough (`Q` finds `Q [m3/s]`).",
+          "examples": [
+            "H",
+            "T"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z wartościami w `input_file`; wystarczy nazwa bez jednostki w nawiasie kwadratowym (`Q` wskazuje kolumnę `Q [m3/s]`)."
+            }
+          },
+          "name": "value_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with ISO dates `YYYY-MM-DD` in `input_file` (e.g. `date`).",
+          "examples": [
+            "date"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z datami ISO `RRRR-MM-DD` w `input_file` (np. `date`)."
+            }
+          },
+          "name": "date_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The threshold, in the unit of the series (H [cm], Q [m³/s], T [°C]).",
+          "examples": [
+            180,
+            1.0
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Próg w jednostce szeregu (np. stan [cm], Q [m³/s], T [°C])."
+            }
+          },
+          "name": "threshold",
+          "required": true,
+          "type": "number"
+        },
+        {
+          "default": "above",
+          "description": "Days at or above the threshold, or below it.",
+          "enum": [
+            {
+              "meaning": "A day with a value >= threshold is beyond it.",
+              "value": "above"
+            },
+            {
+              "meaning": "A day with a value < threshold is beyond it.",
+              "value": "below"
+            }
+          ],
+          "examples": [
+            "below"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Dni na progu lub powyżej albo poniżej progu.",
+              "enum": {
+                "above": "Dzień z wartością >= threshold jest poza progiem.",
+                "below": "Dzień z wartością < threshold jest poza progiem."
+              }
+            }
+          },
+          "name": "direction",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": 1,
+          "description": "Shortest event reported, in days, at least 1.",
+          "i18n": {
+            "pl": {
+              "description": "Najkrótszy raportowany epizod w dobach, co najmniej 1."
+            }
+          },
+          "min": 1,
+          "name": "min_duration_days",
+          "required": false,
+          "type": "integer",
+          "unit": "d"
+        },
+        {
+          "default": 0,
+          "description": "Events parted by fewer days (without a value or not beyond the threshold) merge into one; 0 merges none.",
+          "i18n": {
+            "pl": {
+              "description": "Epizody rozdzielone mniejszą liczbą dób (bez danych albo nie poza progiem) łączą się w jeden; 0 nie łączy."
+            }
+          },
+          "min": 0,
+          "name": "max_gap_days",
+          "required": false,
+          "type": "integer",
+          "unit": "d"
+        },
+        {
+          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "examples": [
+            2021
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+            }
+          },
+          "min": 1,
+          "name": "first_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Last hydrological year of the period; by default the last year with a value.",
+          "examples": [
+            2022
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
+            }
+          },
+          "min": 1,
+          "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/series/threshold-events"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "statystyk-series-threshold-events/1"
+      },
+      "rules": [
+        "Give `threshold` in the unit of the series.",
+        "`above` counts values >= threshold, `below` values < threshold.",
+        "An event counts in the year in which it starts."
+      ],
+      "summary": "Find the events and days above or below a threshold in a daily series"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Non-parametric Mann–Kendall test (S, Z, two-sided p-value, exact below 10 values; trend direction) with Sen's slope, Conover's intercept and Gilbert's 1 − alpha slope interval (from 10 values). Use for trends of annual values and to check stationarity before `series frequency`. NaN is skipped. Var(S) is corrected for ties (Kendall 1975).",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "calculation_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "statystyk series trend --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --alpha 0.05",
+          "result": {
+            "p_value": 0.943392,
+            "s_statistic": -6.0,
+            "significance_level": 0.05,
+            "trend_detected": false,
+            "trend_direction": "none"
+          }
+        },
+        {
+          "call": "statystyk series trend --values 312,287.5,401.2,355.9,298.4,420.7,389.1,450.3,433.8,470.2",
+          "result": {
+            "p_value": 0.0122661,
+            "s_statistic": 29.0,
+            "sen_slope": 17.5778,
+            "significance_level": 0.05,
+            "trend_detected": true,
+            "trend_direction": "increasing"
+          }
+        },
+        {
+          "call": "statystyk series trend --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --year-column year",
+          "result": {
+            "s_statistic": -6.0,
+            "sen_intercept": 290.48,
+            "sen_slope": -0.08,
+            "sen_slope_lower": -1.36249,
+            "sen_slope_upper": 1.31055
+          }
+        },
+        {
+          "call": "statystyk series trend --values 3,4.5,4,6.2 --years 2021,2022,2023,2024",
+          "result": {
+            "s_statistic": 4.0,
+            "sen_slope": 0.958333,
+            "sen_slope_lower": null,
+            "sen_slope_upper": null
+          }
+        }
+      ],
+      "families": [
+        "series"
+      ],
+      "function": "statystyk.operations.series_trend",
+      "i18n": {
+        "pl": {
+          "description": "Nieparametryczny test Manna–Kendalla (S, Z, dwustronne p-value: dokładne poniżej 10 wartości, z rozkładu normalnego od 10; kierunek trendu) z nachyleniem Sena, wyrazem wolnym Conovera i przedziałem ufności nachylenia 1 − alpha wg Gilberta (od 10 wartości). Do trendów wartości rocznych i oceny stacjonarności przed `series frequency`. NaN jest pomijane. Wariancja S z poprawką na powtórzenia wartości (Kendall 1975).",
+          "rules": [
+            "Podaj od 3 do 5000 wartości w kolejności czasowej; z `years` nachylenie jest na rok.",
+            "Trend jest wykryty, gdy `p_value` jest mniejsze niż `alpha`.",
+            "Sprawdź `notices` pod kątem pominiętych braków danych."
+          ],
+          "summary": "Zbadaj trend monotoniczny szeregu testem Manna–Kendalla i oszacuj nachylenie Sena"
+        }
+      },
+      "name": "series trend",
+      "one_of": [
+        [
+          "values"
+        ],
+        [
+          "input_file",
+          "value_column"
+        ]
+      ],
+      "operation_id": "statystyk_series_trend",
+      "options": [
+        {
+          "description": "Series in time order, e.g. annual maxima (3 to 5,000 values). Give long series in a file (`input_file`).",
+          "examples": [
+            [
+              312.0,
+              287.5,
+              401.2,
+              355.9,
+              298.4,
+              420.7,
+              389.1,
+              450.3,
+              433.8,
+              470.2
+            ],
+            [
+              3.0,
+              4.5,
+              4.0,
+              6.2
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Szereg w kolejności czasowej, np. maksima roczne (od 3 do 5000 wartości). Długie szeregi podawaj w pliku (`input_file`)."
+            }
+          },
+          "items": "number",
+          "name": "values",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "Years of the `values`: whole numbers, strictly increasing (gaps allowed), as many as `values`. Sen's slope is then per year, without them per step of the series.",
+          "examples": [
+            [
+              2021,
+              2022,
+              2023,
+              2024
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Lata wartości z `values`: liczby całkowite, ściśle rosnące (mogą mieć luki), tyle samo co `values`. Nachylenie Sena jest wtedy na rok, bez nich na krok szeregu."
+            }
+          },
+          "items": "number",
+          "name": "years",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "CSV file (comma or semicolon, header row) or JSON file with the series; rows in time order. The columns are named by `value_column` and `year_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`).",
+          "examples": [
+            "tests/fixtures/annual_maxima.csv"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z szeregiem; wiersze w kolejności czasowej. Kolumny wskazują `value_column` i `year_column`. Szereg stacji `hydrolog-series/1`, sam albo w przekazaniu `nogat-handoff/1` z Archiwisty, ma kolumny `date` (wartości dobowe) albo `year` (roczne) i swojej zmiennej (np. `Q`)."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the value column in `input_file`; the name without the unit in square brackets is enough (`Q` finds `Q [m3/s]`).",
+          "examples": [
+            "Qmax"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z wartościami w `input_file`; wystarczy nazwa bez jednostki w nawiasie kwadratowym (`Q` wskazuje kolumnę `Q [m3/s]`)."
+            }
+          },
+          "name": "value_column",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Name of the column with the years of the values in `input_file` (e.g. `year`): Sen's slope is then per year.",
+          "examples": [
+            "year"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa kolumny z latami wartości w `input_file` (np. `year`): nachylenie Sena jest wtedy na rok."
+            }
+          },
+          "name": "year_column",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": 0.05,
+          "description": "Significance level of the test, in the open interval (0, 1), e.g. 0.05; the confidence interval of the slope covers 1 − alpha.",
+          "examples": [
+            0.05
+          ],
+          "exclusive_maximum": 1,
+          "exclusive_minimum": 0,
+          "i18n": {
+            "pl": {
+              "description": "Poziom istotności testu z przedziału otwartego (0, 1), np. 0,05; przedział ufności nachylenia obejmuje 1 − alpha."
+            }
+          },
+          "name": "alpha",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "default": "mann_kendall",
+          "description": "The trend test; `mann_kendall`, the Mann–Kendall test with Sen's slope, is the only one and the default.",
+          "enum": [
+            {
+              "meaning": "Mann–Kendall test with Sen's slope, Conover's intercept and Gilbert's interval of the slope.",
+              "value": "mann_kendall"
+            }
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Test trendu; `mann_kendall`, test Manna–Kendalla z nachyleniem Sena, jest jedyny i domyślny.",
+              "enum": {
+                "mann_kendall": "Test Manna–Kendalla z nachyleniem Sena, wyrazem wolnym Conovera i przedziałem nachylenia wg Gilberta."
+              }
+            }
+          },
+          "name": "method",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+            }
+          },
+          "items": "string",
+          "name": "attribution",
+          "required": false,
+          "type": "array"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/series/trend"
+      },
+      "result": {
+        "cardinality": "single",
+        "schema": "statystyk-series-trend/1"
+      },
+      "rules": [
+        "Pass 3 to 5,000 values in time order; `years` make the slope per year.",
+        "A trend is detected when `p_value` is below `alpha`.",
+        "Check `notices` for skipped missing values."
+      ],
+      "summary": "Test a series for a monotonic trend (Mann–Kendall) and estimate Sen's slope"
+    }
+  ],
+  "schema": "statystyk-commands/1",
+  "tool": "statystyk",
+  "version": "0.2.2"
+}

@@ -54,7 +54,7 @@ from typing import Final, Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa._serialization import JsonResultMixin
+from szkarpawa import JsonResultMixin
 from szkarpawa.exceptions import InvalidParameterError
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
 
