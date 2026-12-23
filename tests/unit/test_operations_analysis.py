@@ -960,12 +960,10 @@ class TestHomogeneity:
     def test_the_tests_that_reject_are_named_in_a_notice(self):
         strict = run("series homogeneity", values=self.STEP, alpha=0.05).notices
         loose = run("series homogeneity", values=self.STEP, alpha=0.1).notices
-        assert [(item.code, item.details) for item in strict] == [
-            (
-                "homogeneity_rejected",
-                {"tests": ["mann_whitney", "kolmogorov_smirnov"], "alpha": 0.05},
-            )
-        ]
+        assert (strict[0].code, strict[0].details) == (
+            "homogeneity_rejected",
+            {"tests": ["mann_whitney", "kolmogorov_smirnov"], "alpha": 0.05},
+        )
         assert loose[0].details["tests"] == [
             "mann_whitney",
             "kolmogorov_smirnov",

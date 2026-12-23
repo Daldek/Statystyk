@@ -57,6 +57,7 @@ from statystyk._hydrological_year import (
     incomplete_years_details,
 )
 from statystyk._types import EmpiricalFrequency
+from statystyk.autocorrelation import serial_correlation
 from statystyk.catalog.inputs import (
     Columns,
     Series,
@@ -65,7 +66,15 @@ from statystyk.catalog.inputs import (
     load_series,
 )
 from statystyk.catalog.notices import notice
-from statystyk.directions import Convention, MeanVector, Rose, mean_vector, rose
+from statystyk.directions import (
+    Convention,
+    MeanVector,
+    Rose,
+    is_calm,
+    mean_vector,
+    rose,
+    tens_in_sectors,
+)
 from statystyk.duration import (
     DEFAULT_PERCENTS,
     DurationCurve,
@@ -90,7 +99,11 @@ from statystyk.harmonics import (
     AnnualCycle,
     annual_cycle,
 )
-from statystyk.homogeneity import HomogeneityResult, homogeneity_tests
+from statystyk.homogeneity import (
+    HomogeneityResult,
+    homogeneity_tests,
+    smallest_pettitt_p_value,
+)
 from statystyk.intervals import confidence_levels
 from statystyk.joint import JointFrequency, joint_frequency
 from statystyk.operations._analysis import (
@@ -694,7 +707,7 @@ def series_threshold_events(
     Lays the daily series on its calendar and finds the runs of days with a value at
     or above ``threshold`` (``direction="above"``) or below it (``"below"``): start,
     end, duration and peak of each, and the days beyond the threshold in each
-    hydrological year (:func:`hydrolog.statistics.threshold_events`; the threshold
+    hydrological year (:func:`statystyk.events.threshold_events`; the threshold
     level method, Tallaksen and van Lanen, 2004). A day without a value ends a run
     unless ``max_gap_days`` bridges it.
 
@@ -1243,6 +1256,28 @@ def series_harmonics(
 # --- trend ----------------------------------------------------------------------------
 
 
+def _dependence(
+    values: NDArray[np.float64], change: NDArray[np.float64]
+) -> list[Notice]:
+    """Return the notice of a tested series whose values are not independent.
+
+    ``change`` is what the test found, a trend's line or the levels of two parts: it
+    correlates neighbouring values by itself and is taken out first
+    (:func:`statystyk.autocorrelation.serial_correlation`).
+    """
+    found = serial_correlation(values, change)
+    if found is None:
+        return []
+    return [
+        notice(
+            "serial_correlation",
+            lag_one_correlation=found.correlation,
+            upper_limit=found.upper_limit,
+            values=len(values),
+        )
+    ]
+
+
 def series_trend(
     *,
     values: Sequence[float] | None = None,
@@ -1297,7 +1332,8 @@ def series_trend(
     -------
     OperationOutput
         ``result`` is a :class:`~statystyk.stationarity.MannKendallResult`; the
-        notices report removed missing values.
+        notices report removed missing values and neighbouring values correlated beyond
+        Sen's line (``serial_correlation``), with which the test finds too many trends.
 
     Raises
     ------
@@ -1326,7 +1362,8 @@ def series_trend(
     result: MannKendallResult = mann_kendall_test(
         series.values, alpha=level, times=times
     )
-    return OperationOutput(result, notices)
+    line = (result.sen_slope or 0.0) * (times - times[0])
+    return OperationOutput(result, [*notices, *_dependence(series.values, line)])
 
 
 # --- homogeneity ----------------------------------------------------------------------
@@ -1407,8 +1444,11 @@ def series_homogeneity(
     -------
     OperationOutput
         ``result`` is a :class:`HomogeneityAnalysis`; the notices report removed
-        missing values, skipped incomplete years (``incomplete_years``) and the tests
-        that reject homogeneity at ``alpha`` (``homogeneity_rejected``).
+        missing values, skipped incomplete years (``incomplete_years``), the tests
+        that reject homogeneity at ``alpha`` (``homogeneity_rejected``), a series too
+        short for Pettitt's test to reject at ``alpha`` (``pettitt_cannot_reject``) and
+        neighbouring values correlated within the parts before and after Pettitt's
+        change point (``serial_correlation``), with which the tests reject too often.
 
     Raises
     ------
@@ -1510,6 +1550,22 @@ def series_homogeneity(
     rejected = [name for name in _TESTS if not getattr(result, name).homogeneous]
     if rejected:
         notices.append(notice("homogeneity_rejected", tests=rejected, alpha=level))
+    smallest = smallest_pettitt_p_value(len(maxima))
+    if smallest >= level:
+        notices.append(
+            notice(
+                "pettitt_cannot_reject",
+                values=len(maxima),
+                smallest_p_value=smallest,
+                alpha=level,
+            )
+        )
+    change = tested.pettitt.change_point_index
+    levels = np.repeat(
+        [np.mean(maxima[:change]), np.mean(maxima[change:])],
+        [change, len(maxima) - change],
+    )
+    notices.extend(_dependence(maxima, levels))
     return OperationOutput(result, [*notices, *numeric])
 
 
@@ -1615,8 +1671,9 @@ def series_rose(
     Returns
     -------
     OperationOutput
-        ``result`` is a :class:`~statystyk.directions.Rose`; a notice reports the
-        pairs left out for a missing value.
+        ``result`` is a :class:`~statystyk.directions.Rose`; the notices report the
+        pairs left out for a missing value and directions given in tens of degrees,
+        which fill the sectors unevenly (``directions_in_tens``).
 
     Raises
     ------
@@ -1649,7 +1706,19 @@ def series_rose(
     except InvalidParameterError as error:
         raise _from_file(error, loaded) from None
     size = len(loaded.values["directions"])
-    return OperationOutput(result, _missing_pairs(result.missing, size))
+    notices = _missing_pairs(result.missing, size)
+    calms = is_calm(loaded.values["magnitudes"], calm)
+    tens = tens_in_sectors(loaded.values["directions"][~calms], sectors)
+    if tens is not None:
+        notices.append(
+            notice(
+                "directions_in_tens",
+                sectors=sectors,
+                most=tens.most,
+                fewest=tens.fewest,
+            )
+        )
+    return OperationOutput(result, notices)
 
 
 def series_mean_vector(
@@ -1659,6 +1728,7 @@ def series_mean_vector(
     input_file: str | os.PathLike[str] | None = None,
     direction_column: str | None = None,
     magnitude_column: str | None = None,
+    calm: float | None = None,
     convention: Convention = "from",
     attribution: list[str] | None = None,
 ) -> OperationOutput:
@@ -1667,7 +1737,9 @@ def series_mean_vector(
     The resultant vector of a series (:func:`statystyk.directions.mean_vector`): the
     mean east and north components, the resultant direction and magnitude, the mean
     magnitude and the steadiness (persistence), their ratio. Without magnitudes every
-    vector has length 1. Pairs with a missing value are left out with a notice.
+    vector has length 1. A calm without a direction, a magnitude below ``calm`` or of
+    0, is a vector of length 0; any other pair with a missing value is left out with a
+    notice.
 
     Parameters
     ----------
@@ -1680,6 +1752,9 @@ def series_mean_vector(
     direction_column, magnitude_column : str, optional
         Columns of ``input_file`` with the directions and the magnitudes (the latter
         optional).
+    calm : float, optional
+        A magnitude below it is a calm, as in :func:`series_rose`; by default only a
+        magnitude of 0 is. Not without magnitudes.
     convention : {"from", "to"}, optional
         Whether the directions give where the quantity comes from (the default) or
         goes to; the resultant direction is in the same convention.
@@ -1714,6 +1789,7 @@ def series_mean_vector(
         result: MeanVector = mean_vector(
             loaded.values["directions"],
             loaded.values.get("magnitudes"),
+            calm=calm,
             convention=convention,
         )
     except InvalidParameterError as error:

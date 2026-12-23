@@ -1,6 +1,6 @@
 {
   "command": "series trend",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -290,6 +290,63 @@
         }
       },
       "sha256": "dd858db9e7154849a658d4a9008cd14e611b566b57469fcfbf7de823a990cc10"
+    },
+    {
+      "name": "serial-correlation",
+      "options": {
+        "values": [
+          5.0,
+          6.0,
+          7.0,
+          7.5,
+          8.0,
+          7.0,
+          6.0,
+          5.0,
+          4.0,
+          3.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          8.0,
+          7.0,
+          6.0,
+          5.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-trend/1",
+          "s_statistic": 3.0,
+          "var_s": 918.3333333333334,
+          "z_score": 0.06599785510456309,
+          "p_value": 0.9473795331119016,
+          "p_value_method": "normal",
+          "trend_detected": false,
+          "trend_direction": "none",
+          "significance_level": 0.05,
+          "sen_slope": 0.0,
+          "sen_intercept": 6.0,
+          "sen_slope_lower": -0.14783849375914276,
+          "sen_slope_upper": 0.16666666666666666
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "serial_correlation",
+            "details": {
+              "lag_one_correlation": 0.865641940575036,
+              "upper_limit": 0.31469178580585383,
+              "values": 20
+            }
+          }
+        ]
+      },
+      "sha256": "b92a19c74ac23d4a91b5826c55dea7e37a94cb5b6b4f5b7808d0900ec4be5ccc"
     }
   ]
 }

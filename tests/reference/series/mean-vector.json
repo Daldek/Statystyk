@@ -1,6 +1,6 @@
 {
   "command": "series mean-vector",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -15,28 +15,31 @@
           "schema": "statystyk-series-mean-vector/1",
           "convention": "from",
           "unit_vectors": false,
-          "mean_east": -4.325307944534381,
-          "mean_north": -2.1489387947030054,
-          "resultant_direction": 243.5804770641957,
-          "resultant_magnitude": 4.829723258990295,
-          "mean_magnitude": 5.935869565217393,
+          "calm": null,
+          "mean_east": -4.2332801159272675,
+          "mean_north": -2.1032166926880476,
+          "resultant_direction": 243.58047706419572,
+          "resultant_magnitude": 4.726963189650077,
+          "mean_magnitude": 5.809574468085109,
           "steadiness": 0.8136505032541788,
-          "count": 92,
-          "missing": 4
+          "count": 94,
+          "calm_count": 2,
+          "calms_without_direction": 2,
+          "missing": 2
         },
         "notices": [
           {
             "level": "warning",
             "code": "missing_values_removed",
             "details": {
-              "missing": 4,
+              "missing": 2,
               "total": 96,
               "first_date": null
             }
           }
         ]
       },
-      "sha256": "5cfbc5b1de9d5c57f653467e1e4e5230b94a52b3cf47332d17bef66b80b7500c"
+      "sha256": "f4eb3663c8c9684edcf2aaaf7ed50b6e60310f83b5783f595885c37d8513c6a4"
     },
     {
       "name": "example-2",
@@ -50,6 +53,7 @@
           "schema": "statystyk-series-mean-vector/1",
           "convention": "from",
           "unit_vectors": true,
+          "calm": null,
           "mean_east": -0.7296626815301789,
           "mean_north": -0.32731084369356217,
           "resultant_direction": 245.84003086099187,
@@ -57,6 +61,8 @@
           "mean_magnitude": 1.0,
           "steadiness": 0.799712459085891,
           "count": 93,
+          "calm_count": 0,
+          "calms_without_direction": 0,
           "missing": 3
         },
         "notices": [
@@ -71,7 +77,7 @@
           }
         ]
       },
-      "sha256": "8b1f5ff062f34adcc07643a487fce10c2f7f1765ee7fefcd313c556196365109"
+      "sha256": "7b780158f0eec497f8bf8862071cb39e638a93ea0a875dfed448340ecc0f412d"
     },
     {
       "name": "example-3",
@@ -104,6 +110,7 @@
           "schema": "statystyk-series-mean-vector/1",
           "convention": "to",
           "unit_vectors": false,
+          "calm": null,
           "mean_east": 0.022847574660099165,
           "mean_north": -0.00910057654567481,
           "resultant_direction": 111.7182311603395,
@@ -111,11 +118,13 @@
           "mean_magnitude": 0.21,
           "steadiness": 0.11711112242544734,
           "count": 8,
+          "calm_count": 0,
+          "calms_without_direction": 0,
           "missing": 0
         },
         "notices": []
       },
-      "sha256": "195217bbbae81a64a7807789cde4799715c6f84bbddc84b76f23d855ea849610"
+      "sha256": "717c7d76400060f08be0d0d3e594058a7199ae1d4b5a1ff476d63b3065ca15ec"
     },
     {
       "name": "zero-magnitudes",
@@ -135,6 +144,7 @@
           "schema": "statystyk-series-mean-vector/1",
           "convention": "from",
           "unit_vectors": false,
+          "calm": null,
           "mean_east": 0.0,
           "mean_north": 0.0,
           "resultant_direction": null,
@@ -142,11 +152,13 @@
           "mean_magnitude": 0.0,
           "steadiness": null,
           "count": 2,
+          "calm_count": 2,
+          "calms_without_direction": 0,
           "missing": 0
         },
         "notices": []
       },
-      "sha256": "cc984c5722d0fb94bcc8aa743bc41427935f9adc1204e8f66ee844d1395ec623"
+      "sha256": "a406f4ec1b8cace8e8096bca9f3478bd9025985ba4f41edaa2fc7ac017b27abb"
     },
     {
       "name": "north-and-full-circle",
@@ -170,6 +182,7 @@
           "schema": "statystyk-series-mean-vector/1",
           "convention": "from",
           "unit_vectors": false,
+          "calm": null,
           "mean_east": -1.474514954580286e-16,
           "mean_north": 1.999847695156391,
           "resultant_direction": 0.0,
@@ -177,11 +190,13 @@
           "mean_magnitude": 2.0,
           "steadiness": 0.9999238475781955,
           "count": 4,
+          "calm_count": 0,
+          "calms_without_direction": 0,
           "missing": 0
         },
         "notices": []
       },
-      "sha256": "4868b9e0413ac25debd9fa0c695094c3fcfca5482d2e2fcc088e78f17ef4badf"
+      "sha256": "49ca0c03bf16bb55dbedf3723c349eef282bc0a67d34e56ff322c7183df054e4"
     },
     {
       "name": "error-file-direction-out-of-range",
@@ -228,6 +243,102 @@
         }
       },
       "sha256": "92ad9032d1620c3bdc64f657412571e023718bcae9538c6358bef1b22e053565"
+    },
+    {
+      "name": "calm-threshold",
+      "options": {
+        "input_file": "tests/fixtures/wind_hourly.csv",
+        "direction_column": "wind_direction",
+        "magnitude_column": "wind_speed",
+        "calm": 0.5
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-mean-vector/1",
+          "convention": "from",
+          "unit_vectors": false,
+          "calm": 0.5,
+          "mean_east": -4.2332801159272675,
+          "mean_north": -2.1032166926880476,
+          "resultant_direction": 243.58047706419572,
+          "resultant_magnitude": 4.726963189650077,
+          "mean_magnitude": 5.809574468085109,
+          "steadiness": 0.8136505032541788,
+          "count": 94,
+          "calm_count": 3,
+          "calms_without_direction": 2,
+          "missing": 2
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 2,
+              "total": 96,
+              "first_date": null
+            }
+          }
+        ]
+      },
+      "sha256": "2ede8be3c2236e2e845b7598f2180face680f01f76ba694795de3129921e1c5f"
+    },
+    {
+      "name": "calm-codes",
+      "options": {
+        "directions": [
+          270.0,
+          270.0,
+          999.0
+        ],
+        "magnitudes": [
+          5.0,
+          5.0,
+          0.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-mean-vector/1",
+          "convention": "from",
+          "unit_vectors": false,
+          "calm": null,
+          "mean_east": -3.3333333333333335,
+          "mean_north": -6.123233995736765e-16,
+          "resultant_direction": 270.0,
+          "resultant_magnitude": 3.3333333333333335,
+          "mean_magnitude": 3.3333333333333335,
+          "steadiness": 1.0,
+          "count": 3,
+          "calm_count": 1,
+          "calms_without_direction": 1,
+          "missing": 0
+        },
+        "notices": []
+      },
+      "sha256": "fe2452dd9a53da7a603c37ad334bf99f7efeda0012c4491585ab85dd8a258e69"
+    },
+    {
+      "name": "error-calm-of-unit-vectors",
+      "options": {
+        "directions": [
+          10.0,
+          20.0
+        ],
+        "calm": 0.5
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "calm",
+            "reason": "not_applicable"
+          }
+        }
+      },
+      "sha256": "e7f6d66ce310b341c0c061fcc231339fda532ac478bf9b0d0c4b25304848b54b"
     }
   ]
 }
