@@ -1,17 +1,15 @@
 """The public library API (Nogat AGI-7.1): the names other tools import.
 
 Hydrolog, Meteorolog and Oceanolog compute with Statystyk's functions on their own
-arrays; the 23 names they take are public in ``statystyk.__all__``, imported from
+arrays; the 24 names they take are public in ``statystyk.__all__``, imported from
 ``statystyk`` itself, and each keeps the behaviour below. The modules behind them may
-change without notice. A consumer of the names type-checks under ``mypy --strict``.
-Importing the package stays cheap (AGI-7.3).
+change without notice. That every name imports, that importing the package stays cheap
+(AGI-7.3) and that a consumer type-checks is ``test_tool_contract.py``.
 """
 
 from __future__ import annotations
 
 import math
-import subprocess
-import sys
 import warnings
 
 import numpy as np
@@ -31,6 +29,7 @@ from statystyk import (
     compute_plotting_positions,
     confidence_levels,
     exceedance_values,
+    fit_l_moments,
     fit_maximum_likelihood,
     gev_quantiles,
     interval_entries,
@@ -55,6 +54,7 @@ LIBRARY = {
     "compute_plotting_positions",
     "confidence_levels",
     "exceedance_values",
+    "fit_l_moments",
     "fit_maximum_likelihood",
     "gev_quantiles",
     "interval_entries",
@@ -87,7 +87,7 @@ def _quiet():
 
 class TestAll:
     def test_the_library_is_public(self):
-        assert len(LIBRARY) == 23
+        assert len(LIBRARY) == 24
         assert set(statystyk.__all__) >= LIBRARY
 
     def test_tool_is_the_catalog_that_a_server_imports_by_its_ref(self):
@@ -97,83 +97,12 @@ class TestAll:
         assert statystyk.TOOL.name == "statystyk"
         assert load_tool(statystyk.TOOL.ref) is statystyk.TOOL
 
-    @pytest.mark.parametrize("name", sorted(statystyk.__all__))
-    def test_every_public_name_is_importable(self, name):
-        assert getattr(statystyk, name) is not None
-
     def test_dir_lists_the_public_names(self):
         assert set(statystyk.__all__) <= set(dir(statystyk))
 
     def test_an_unknown_name_is_an_attribute_error(self):
         with pytest.raises(AttributeError):
             statystyk.no_such_name  # type: ignore[attr-defined]  # noqa: B018
-
-    def test_importing_the_package_loads_no_numerical_library(self):
-        code = (
-            "import sys, statystyk; "
-            "print(','.join(m for m in ('numpy', 'scipy') if m in sys.modules))"
-        )
-        found = subprocess.run(
-            [sys.executable, "-c", code], capture_output=True, text=True, check=True
-        )
-        assert found.stdout.strip() == ""
-
-
-CONSUMER = """
-import numpy as np
-
-import statystyk
-
-positions = statystyk.compute_plotting_positions([10.0, 12.0, 9.0])
-output = statystyk.series_frequency(values=[10.0, 12.0, 9.0], distribution="gev")
-starts, ends = statystyk.threshold_runs(np.array([True, False]), min_duration_days=2)
-levels = statystyk.confidence_levels([0.9, 0.95])
-mean = statystyk.mean_vector([0.0, 90.0], convention="to")
-reveal_type(positions)
-reveal_type(output)
-reveal_type(levels)
-reveal_type(mean)
-reveal_type(statystyk.TOOL)
-"""
-
-
-class TestTypes:
-    """A consumer of the public names type-checks under ``mypy --strict`` (AGI-7.1)."""
-
-    @staticmethod
-    def _mypy(tmp_path, code):
-        from mypy import api
-
-        snippet = tmp_path / "consumer.py"
-        snippet.write_text(code, encoding="utf-8")
-        cache = str(tmp_path / "mypy-cache")
-        options = ["--strict", "--no-incremental", "--cache-dir", cache]
-        stdout, stderr, _ = api.run([*options, "--config-file", "", str(snippet)])
-        assert stderr == ""
-        return stdout.splitlines()
-
-    def test_a_consumer_passes_mypy_strict(self, tmp_path):
-        lines = self._mypy(tmp_path, CONSUMER)
-
-        assert [line for line in lines if ": error:" in line] == []
-        assert [line.split('"')[1] for line in lines if "Revealed type" in line] == [
-            "statystyk._types.EmpiricalFrequency",
-            "szkarpawa.catalog.envelope.OperationOutput",
-            "tuple[float, ...]",
-            "statystyk.directions.MeanVector",
-            "szkarpawa.tool.Tool",
-        ]
-
-    def test_a_wrong_call_is_a_type_error(self, tmp_path):
-        """Misuse is reported, so the types are not ``Any``."""
-        lines = self._mypy(
-            tmp_path,
-            "import statystyk\n"
-            "statystyk.series_frequency([1.0, 2.0])\n"
-            "statystyk.mean_vector('north')\n",
-        )
-
-        assert sum(": error:" in line for line in lines) == 2
 
 
 class TestFrequency:
@@ -207,6 +136,15 @@ class TestFrequency:
         assert fitted._fields == ("shape", "loc", "scale")
         assert fitted.scale > 0
         assert min(MAXIMA) < fitted.loc < max(MAXIMA)
+
+    def test_fit_l_moments_gives_the_moments_of_the_sample(self):
+        """The mean of the fitted GEV (SciPy's sign of the shape) is the sample's."""
+        fitted = fit_l_moments(MAXIMA, "gev")
+
+        assert isinstance(fitted, FittedParameters)
+        shape, loc, scale = fitted
+        mean = loc + scale * (1 - math.gamma(1 + shape)) / shape
+        assert mean == pytest.approx(sum(MAXIMA) / len(MAXIMA))
 
     def test_series_frequency_of_annual_maxima(self):
         output = series_frequency(

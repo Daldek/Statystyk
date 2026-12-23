@@ -12,8 +12,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from szkarpawa import Tool
-from szkarpawa.tool import CONFIG_GROUP, META_GROUP
+from szkarpawa import CONFIG_GROUP, META_GROUP, Tool
 
 from statystyk import __version__
 from statystyk._attribution import Attribution

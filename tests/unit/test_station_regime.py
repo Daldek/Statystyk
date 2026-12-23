@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from statystyk import operations
 from statystyk.harmonics import annual_cycle

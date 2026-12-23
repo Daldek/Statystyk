@@ -7,12 +7,12 @@ Statystyk's commands in it: their lines, the paths of their files and the path p
 from __future__ import annotations
 
 import json
+import shlex
 import shutil
 from pathlib import Path
 
 import pytest
-from szkarpawa.catalog.lines import option_arguments
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from statystyk import run_command as run
 from statystyk.catalog.inputs import read_table
@@ -84,11 +84,8 @@ class TestBatch:
 
         for line, (text, item) in enumerate(zip(output, calls, strict=True), start=1):
             command = TOOL.get_command(str(item["command"]))
-            argv = [
-                *command.name.split(),
-                *option_arguments(command, item["options"]),
-                "--json",
-            ]
+            argv = shlex.split(TOOL.format_command(command, item["options"]))[1:]
+            argv.append("--json")
             code = main(argv)
             out, err = capsys.readouterr()
             alone = out if code == 0 else err.splitlines()[-1] + "\n"

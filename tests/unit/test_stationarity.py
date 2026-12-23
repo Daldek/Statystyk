@@ -109,7 +109,7 @@ class TestMannKendall:
 
     def test_empty_series_raises(self):
         """Empty series should raise InvalidParameterError."""
-        from szkarpawa.exceptions import InvalidParameterError
+        from szkarpawa import InvalidParameterError
 
         from statystyk.stationarity import mann_kendall_test
 
@@ -118,7 +118,7 @@ class TestMannKendall:
 
     def test_too_short_series_raises(self):
         """Series with < 3 values should raise InvalidParameterError."""
-        from szkarpawa.exceptions import InvalidParameterError
+        from szkarpawa import InvalidParameterError
 
         from statystyk.stationarity import mann_kendall_test
 

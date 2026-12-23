@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError
 
 from statystyk.duration import duration_curve
 from statystyk.events import threshold_events, threshold_runs

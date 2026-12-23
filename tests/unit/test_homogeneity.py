@@ -4,7 +4,7 @@ import math
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from statystyk.homogeneity import homogeneity_tests
 

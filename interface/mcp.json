@@ -9,7 +9,7 @@
         "readOnlyHint": true,
         "title": "Compute day-of-year statistics over all years of a daily series"
       },
-      "description": "Compute day-of-year statistics over all years of a daily series\n\nMaximum, mean, median, minimum and count for each day of the hydrological year (1 = 1 Nov, up to 366) over all years. Days are counted: from 1 Mar a leap year's day is one higher, so a later day pools two dates and day 366 holds leap years only. Use for daily regime curves; for monthly values use `aggregate monthly`. Needs dates; NaN is skipped. The result is arrays of equal length.\n\nGive dates with the values, or a file with a date column. Check `notices` for skipped missing values. Days without observations are not in the arrays.",
+      "description": "Compute day-of-year statistics over all years of a daily series\n\nMaximum, mean, median, minimum and count for each day of the hydrological year (1 = 1 Nov, up to 366) over all years. Days are counted: from 1 Mar a leap year's day is one higher, so a later day pools two dates and day 366 holds leap years only. Use for daily regime curves; for monthly values use `aggregate monthly`. Needs dates; NaN is skipped. Results are arrays of equal length.\n\nGive dates with the values, or a file with a date column. Check `notices` for skipped missing values. Days without observations are not in the arrays.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -1898,7 +1898,7 @@
           },
           "limit": {
             "default": 5,
-            "description": "Number of commands on one page.",
+            "description": "Most commands on one page; a page also ends before 20,000 characters.",
             "maximum": 50,
             "minimum": 1,
             "type": "integer"

@@ -21,7 +21,7 @@ import pytest
 from numpy.typing import NDArray
 from scipy.optimize import minimize
 from scipy.stats import genextreme, norm, pearson3, weibull_min
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from statystyk import run_command
 from statystyk.extremes import FrequencyAnalysis

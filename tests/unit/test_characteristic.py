@@ -100,7 +100,7 @@ class TestMonthlyStatistics:
         assert np.all(result.cv_values > 0)
 
     def test_invalid_confidence_level_raises(self):
-        from szkarpawa.exceptions import InvalidParameterError
+        from szkarpawa import InvalidParameterError
 
         from statystyk.aggregates import calculate_monthly_statistics
 
@@ -115,7 +115,7 @@ class TestMonthlyStatistics:
 
     def test_a_month_without_data_is_an_invalid_parameter_error(self):
         """Was ``ValueError: zero-size array to reduction operation``."""
-        from szkarpawa.exceptions import InvalidParameterError
+        from szkarpawa import InvalidParameterError
 
         from statystyk.aggregates import calculate_monthly_statistics
 

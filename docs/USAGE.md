@@ -282,9 +282,24 @@ reference corpus `tests/reference/<group>/<verb>.json` guards it.
 
 ## 6. Python modules
 
-`statystyk.run_command` and the other catalog functions are the stable entry points;
-`statystyk.operations` has one typed function per command (`series_frequency`,
-`series_trend`, ..., `series_rose`, `aggregate_monthly`). The computations behind them:
+The public names are those of `statystyk.__all__` (Nogat AGI-7.1), imported from
+`statystyk` itself and loaded on first use: `run_command` and the other catalog
+functions, the error classes, `TOOL`, and the library other tools compute with on their
+own arrays:
+
+- frequencies: `series_frequency` (`FrequencyResult`), `compute_plotting_positions`
+  (`EmpiricalFrequency`), `compute_non_exceedance_positions`
+  (`LowFlowEmpiricalFrequency`), `fit_l_moments`, `fit_maximum_likelihood`
+  (`FittedParameters`), `gev_quantiles`;
+- their intervals: `quantile_interval_delta`, `confidence_levels`, `interval_entries`,
+  `intervals_not_computed` (`ConfidenceInterval`);
+- series: `exceedance_values` of a duration curve, `threshold_runs`;
+- directions: `rose`, `mean_vector`, `sector_indices`, `joint_frequency`, `check_bounds`;
+- `NOTICES`, the registry of the notices.
+
+The computations behind them are in the modules below, which may change in any release:
+import from them only with a pinned version. `statystyk.operations` has one typed
+function per command (`series_trend`, ..., `series_rose`, `aggregate_monthly`).
 
 | Module | Contents |
 |---|---|

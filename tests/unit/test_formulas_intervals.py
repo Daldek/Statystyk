@@ -19,7 +19,7 @@ import numpy as np
 import pytest
 from hypothesis import given
 from scipy.stats import genextreme, weibull_min
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Case,
     FormulaSpec,

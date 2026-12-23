@@ -4,6 +4,22 @@ All notable changes to Statystyk. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [Unreleased]
+
+### Added
+
+- `fit_l_moments` in `statystyk.__all__`, which Hydrolog's tests compare with.
+- Szkarpawa's contract suite runs on Statystyk (`tests/contract/test_tool_contract.py`):
+  the error of every command on the command line (Nogat ERR-3), the MCP server and the
+  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), and the library (AGI-7.1).
+
+### Changed
+
+- Statystyk imports only Szkarpawa's public names (Nogat AGI-7.1); it needs the release of
+  Szkarpawa after 0.6.0, whose changes come with it: a page of `commands schema` ends
+  before 20,000 characters.
+- The description of `aggregate daily` is within the 600 characters an MCP tool has.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added
