@@ -23,7 +23,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from scipy.stats import kendalltau, ks_2samp, mannwhitneyu, theilslopes
-from szkarpawa._formula_versions import recording
+from szkarpawa import recording_formulas as recording
 from szkarpawa.exceptions import InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Case,

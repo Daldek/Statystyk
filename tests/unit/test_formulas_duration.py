@@ -27,7 +27,7 @@ import numpy as np
 import pytest
 from hypothesis import given
 from scipy import stats
-from szkarpawa._formula_versions import recording
+from szkarpawa import recording_formulas as recording
 from szkarpawa.nogat_formulas import (
     Case,
     ReferenceCase,

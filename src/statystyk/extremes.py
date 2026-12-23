@@ -27,7 +27,7 @@ from typing import Final, Literal, cast, get_args
 import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import kstest
-from szkarpawa._serialization import JsonResultMixin
+from szkarpawa import JsonResultMixin
 from szkarpawa.exceptions import CalculationError, InvalidParameterError
 
 from statystyk._ranges import typical_range

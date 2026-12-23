@@ -40,23 +40,25 @@ classifiers = [
 ]
 # Szkarpawa is pinned by its release tag until the members publish to PyPI (Nogat
 # REL-5.1, ECO-106); a release set pins one version for every tool (REL-6.6).
+# While its next release is pending: its commit in Nogat's release set candidate-27
+# (REL-5.3); the release pull request puts the tag back (REL-2.1).
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.5.0",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.6.0",
 ]
 
 [project.optional-dependencies]
 # The MCP server (`statystyk mcp`, MCP SDK v2) and the REST server (`statystyk server`)
 # are Szkarpawa's extras; "all" repeats both.
 mcp = [
-    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@v0.5.0",
+    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@v0.6.0",
 ]
 server = [
-    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@v0.5.0",
+    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@v0.6.0",
 ]
 all = [
-    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@v0.5.0",
+    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@v0.6.0",
 ]
 
 [project.scripts]
