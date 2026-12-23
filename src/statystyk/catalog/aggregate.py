@@ -37,7 +37,7 @@ COMMANDS: tuple[Command, ...] = (
             "counted: from 1 Mar a leap year's day is one higher, so a later day pools "
             "two dates and day 366 holds leap years only. Use for daily regime "
             "curves; for monthly values use `aggregate monthly`. Needs dates; NaN is "
-            "skipped. The result is arrays of equal length."
+            "skipped. Results are arrays of equal length."
         ),
         result_schema="statystyk-aggregate-daily/1",
         cardinality="bounded",

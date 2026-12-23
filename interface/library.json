@@ -101,6 +101,10 @@
       "signature": "(values: NDArray[numpy.float64] | collections.abc.Sequence[float], exceedance_percent: NDArray[numpy.float64] | collections.abc.Sequence[float]) -> NDArray[numpy.float64]"
     },
     {
+      "name": "fit_l_moments",
+      "signature": "(annual_maxima: NDArray[numpy.float64] | list[float] | tuple[float, ...], distribution: str) -> statystyk.frequency.FittedParameters"
+    },
+    {
       "name": "fit_maximum_likelihood",
       "signature": "(annual_maxima: NDArray[numpy.float64] | list[float] | tuple[float, ...], distribution: str) -> statystyk.frequency.FittedParameters"
     },

@@ -39,7 +39,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
-from szkarpawa.exceptions import (
+from szkarpawa import (
     ERROR_CODES,
     CalculationError,
     ConflictError,
@@ -67,6 +67,7 @@ if TYPE_CHECKING:
     from statystyk.events import threshold_runs
     from statystyk.frequency import (
         FittedParameters,
+        fit_l_moments,
         fit_maximum_likelihood,
         gev_quantiles,
     )
@@ -97,6 +98,7 @@ _LIBRARY: dict[str, str] = {
     "compute_plotting_positions": "statystyk._types",
     "confidence_levels": "statystyk.intervals",
     "exceedance_values": "statystyk.duration",
+    "fit_l_moments": "statystyk.frequency",
     "fit_maximum_likelihood": "statystyk.frequency",
     "gev_quantiles": "statystyk.frequency",
     "interval_entries": "statystyk.intervals",
@@ -137,6 +139,7 @@ __all__ = [
     "compute_plotting_positions",
     "confidence_levels",
     "exceedance_values",
+    "fit_l_moments",
     "fit_maximum_likelihood",
     "format_command",
     "gev_quantiles",

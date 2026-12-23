@@ -56,12 +56,12 @@ without dates, whole numbers.
 
 Errors
 ------
-A missing file is :class:`~szkarpawa.exceptions.NotFoundError`; an unreadable or
+A missing file is :class:`~szkarpawa.NotFoundError`; an unreadable or
 malformed file (encoding, syntax, missing column, bad number or date) is
-:class:`~szkarpawa.exceptions.InputDataError` with ``details`` ``path`` and ``reason``
+:class:`~szkarpawa.InputDataError` with ``details`` ``path`` and ``reason``
 (and ``column``, ``row`` -- the 1-based data row -- ``value``, ``available`` where they
 apply). A wrong combination of inline arguments is
-:class:`~szkarpawa.exceptions.InvalidParameterError` with ``details.option``.
+:class:`~szkarpawa.InvalidParameterError` with ``details.option``.
 """
 
 from __future__ import annotations
@@ -86,8 +86,7 @@ from typing import (
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import cite
-from szkarpawa.exceptions import InputDataError, InvalidParameterError, NotFoundError
+from szkarpawa import InputDataError, InvalidParameterError, NotFoundError, cite
 
 from statystyk._attribution import (
     CSV_COLUMNS,

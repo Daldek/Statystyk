@@ -15,8 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa import Command
-from szkarpawa.exceptions import CalculationError, InputDataError, InvalidParameterError
+from szkarpawa import CalculationError, Command, InputDataError, InvalidParameterError
 
 from statystyk.aggregates import (
     calculate_daily_statistics,

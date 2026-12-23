@@ -206,7 +206,7 @@ class TestFrequencyAnalysis:
         assert abs(emp.exceedance_prob[0] - 0.6 / (n + 0.2)) < 0.001
 
     def test_empirical_frequency_invalid_method_raises(self, synthetic_gev_data):
-        from szkarpawa.exceptions import InvalidParameterError
+        from szkarpawa import InvalidParameterError
 
         from statystyk.extremes import FrequencyAnalysis
 
@@ -215,7 +215,7 @@ class TestFrequencyAnalysis:
             ffa.empirical_frequency(method="invalid")
 
     def test_empty_data_raises(self):
-        from szkarpawa.exceptions import InvalidParameterError
+        from szkarpawa import InvalidParameterError
 
         from statystyk.extremes import FrequencyAnalysis
 
@@ -223,7 +223,7 @@ class TestFrequencyAnalysis:
             FrequencyAnalysis(np.array([]))
 
     def test_nan_in_data_raises(self):
-        from szkarpawa.exceptions import InvalidParameterError
+        from szkarpawa import InvalidParameterError
 
         from statystyk.extremes import FrequencyAnalysis
 
@@ -334,7 +334,7 @@ class TestFitMethods:
     def test_a_failed_precondition_is_refused(
         self, distribution, fit_method, sample, constraint
     ):
-        from szkarpawa.exceptions import InvalidParameterError
+        from szkarpawa import InvalidParameterError
 
         from statystyk.extremes import FrequencyAnalysis
 
@@ -348,7 +348,7 @@ class TestFitMethods:
         assert caught.value.details["fit_method"] == fit_method
 
     def test_unknown_fit_method_raises(self):
-        from szkarpawa.exceptions import InvalidParameterError
+        from szkarpawa import InvalidParameterError
 
         from statystyk.extremes import FrequencyAnalysis
 
@@ -483,7 +483,7 @@ class TestEveryFitMethod:
         assert list(ranked) == [key for key in every if key.startswith("gev/")]
 
     def test_one_combination_raises_its_own_error(self):
-        from szkarpawa.exceptions import InvalidParameterError
+        from szkarpawa import InvalidParameterError
 
         from statystyk._warnings import DistributionLeftOut
         from statystyk.extremes import FrequencyAnalysis
@@ -498,7 +498,7 @@ class TestEveryFitMethod:
         assert not [w for w in seen if isinstance(w.message, DistributionLeftOut)]
 
     def test_unknown_distribution_raises(self):
-        from szkarpawa.exceptions import InvalidParameterError
+        from szkarpawa import InvalidParameterError
 
         from statystyk.extremes import FrequencyAnalysis
 

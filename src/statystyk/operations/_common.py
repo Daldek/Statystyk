@@ -1,6 +1,6 @@
 """Helpers shared by the operations: errors about options.
 
-They raise :class:`~szkarpawa.exceptions.InvalidParameterError` with the same
+They raise :class:`~szkarpawa.InvalidParameterError` with the same
 ``details`` vocabulary as the catalog's validation (``option`` and ``reason``), so an
 error raised by an operation looks like one raised by the catalog.
 """
@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError
 
 __all__ = ["forbid_options", "option_error"]
 

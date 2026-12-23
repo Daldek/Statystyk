@@ -23,8 +23,7 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa.catalog.envelope import Notice
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError, Notice
 
 from statystyk._hydrological_year import hydrological_year
 from statystyk.catalog.inputs import Series, load_series

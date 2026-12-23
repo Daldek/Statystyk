@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 from hypothesis import given
 from scipy import stats as scipy_stats
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Case,
     assert_limits,

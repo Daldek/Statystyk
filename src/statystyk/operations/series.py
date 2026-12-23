@@ -38,17 +38,15 @@ from typing import Any, Literal
 import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import (
-    JsonResultMixin,
-    Notice,
-    OperationOutput,
-    capture_warnings,
-    cite,
-)
-from szkarpawa.exceptions import (
     CalculationError,
     InputDataError,
     InvalidParameterError,
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
     SzkarpawaError,
+    capture_warnings,
+    cite,
 )
 
 from statystyk._hydrological_year import (
