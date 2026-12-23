@@ -51,6 +51,7 @@ TOOL: Final = Tool(
     ranges=TYPICAL_RANGES,
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
+    port=8071,
     guide=GUIDE,
     # The command line shows the bounds of the first level of `intervals` beside the
     # quantiles of `series frequency` and the median annual curve of

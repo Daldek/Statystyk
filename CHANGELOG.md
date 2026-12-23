@@ -8,6 +8,10 @@ All notable changes to Statystyk. The format follows
 
 ### Added
 
+- The settings `port`, `hosts` and `job_limit` of `statystyk server`, and the keys of its
+  clients (Nogat AGI-6.13): `keys/statystyk-front.key` or the file
+  `STATYSTYK_FRONT_KEY_FILE` names. `config show` gives each credential's `state`,
+  `files`, `source` and `hidden`.
 - `series mean-vector` takes `calm`, the calm threshold of `series rose`, and returns
   `calm`, `calm_count` and `calms_without_direction`.
 - Notices that say when a result needs care: `serial_correlation` (`series trend`,
@@ -24,6 +28,19 @@ All notable changes to Statystyk. The format follows
 
 ### Changed
 
+- **`statystyk server` listens on `127.0.0.1:8071`**, the port Nogat's registry gives
+  Statystyk (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address,
+  or keep the old one with `--port`, `STATYSTYK_PORT` or `port` in `[statystyk]`.
+- **The run key of the server comes from a file only** (Nogat DEV-13.1). To do: move it to
+  `~/.config/nogat/keys/statystyk-api.key`, mode `0600`, or to the file
+  `STATYSTYK_API_KEY_FILE` names, and unset `STATYSTYK_API_KEY`, which now stops the
+  server and `config show`; a blank `STATYSTYK_API_KEY_FILE` stops them too.
+- The server is that of Szkarpawa's release after 0.6.0, whose CHANGELOG lists each
+  change: it answers `403` for a host that is not `localhost`, a loopback address,
+  `--host` or in `hosts`, `429` above 300 requests of a client in 60 s, and `api` of
+  `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
+  or the address behind `--host 0.0.0.0` in `hosts`; raise `request_limit` for a client
+  that sends more.
 - **`series mean-vector` counts calms without a direction as vectors of length 0**; they
   were left out as missing. The mean and the resultant magnitude of such a series are
   lower, by the share of its calms without a direction; the direction and the steadiness
