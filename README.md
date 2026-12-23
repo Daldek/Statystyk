@@ -14,7 +14,7 @@ its Python library or its MCP and REST servers.
 Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```sh
-uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.2.1"
+uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.3.0"
 statystyk --version
 ```
 
