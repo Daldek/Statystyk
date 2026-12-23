@@ -4,7 +4,7 @@ All notable changes to Statystyk. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-23
 
 ### Added
 
@@ -30,7 +30,8 @@ All notable changes to Statystyk. The format follows
 
 - Statystyk takes Szkarpawa's formula checks, `FORMULA_ERRORS` and `JsonResultMixin`
   from `szkarpawa`, not from its private `_formulas` and `_serialization` (needs
-  Szkarpawa's next release).
+  Szkarpawa 0.6.0).
+- Szkarpawa is pinned at its release tag `v0.6.0` (Nogat REL-5.3).
 
 ## [0.2.2] - 2026-12-18
 
