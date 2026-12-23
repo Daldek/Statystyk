@@ -667,8 +667,8 @@ HARMONIC_FIT: Final[FormulaSpec] = FormulaSpec(
     status="oracle only",
     conventions=(
         "t is the day of the hydrological year minus one (1 November = 0), P = 365.25 "
-        "days: a leap year's 31 October is t = 365, so t jumps by 1.25 days at the "
-        "turn of the year",
+        "days: from 31 October to 1 November the angle moves by 1.25 days after a "
+        "common year (t = 364) and by 0.25 days after a leap year (t = 365)",
         "the phase day is the day of the hydrological year whose value the harmonic "
         "peaks at: a day's value sits at t = day - 1 and the phase day is t + 1",
         "a harmonic's share of the variance is the increase of R2 when it joins the "

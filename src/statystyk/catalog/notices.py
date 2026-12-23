@@ -61,6 +61,34 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("tests", "alpha"),
     ),
     NoticeSpec(
+        "pettitt_cannot_reject",
+        "warning",
+        "Pettitt's test cannot reject homogeneity of {values} values at alpha = "
+        "{alpha:g}, whatever they are: its smallest p-value for so short a series is "
+        "{smallest_p_value:.3g}",
+        ("values", "smallest_p_value", "alpha"),
+    ),
+    NoticeSpec(
+        "serial_correlation",
+        "warning",
+        "Neighbouring values are correlated beyond the change the test looks for "
+        "(lag-1 correlation {lag_one_correlation:.2f}, limit for independent values "
+        "{upper_limit:.2f}), or the series holds a change of another shape. The test "
+        "takes the values as independent; correlated ones are rejected too often: at "
+        "alpha = 0.05, in simulated series of 30 to 60 values without any change, "
+        "about 10 % at a correlation of 0.2, 20 % at 0.4 and 30 to 40 % at 0.6",
+        ("lag_one_correlation", "upper_limit", "values"),
+    ),
+    NoticeSpec(
+        "directions_in_tens",
+        "warning",
+        "Every direction is a multiple of 10 degrees, and the {sectors} sectors hold "
+        "{fewest} to {most} of these directions each: the sectors with more of them, "
+        "and the prevailing direction, are favoured. Sectors whose width is a multiple "
+        "of 10 degrees (12, 18 or 36 of them) have no such bias",
+        ("sectors", "most", "fewest"),
+    ),
+    NoticeSpec(
         "short_reference_period",
         "info",
         "The reference period {first_year}-{last_year} has {years} year(s) with "

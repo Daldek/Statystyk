@@ -13,6 +13,7 @@ read in Hydrolog's repository, not copied.
 |---|---|---|---|
 | [001](decisions/001-the-cut-from-hydrolog.md) | The cut from Hydrolog `0.12.0`: the general statistics with their history, the group `series` and `aggregate` (option A), no aliases, IMGW-PIB's half-years and the hydrological year kept, `FrequencyAnalysis`, `computation_version` 1 | accepted | 2026-12-07 |
 | [002](decisions/002-direction-rose-mean-vector-joint-frequency.md) | The direction rose, the mean vector and the joint frequency table: sectors from north closed anticlockwise, classes `[b_k, b_k+1)`, calms by magnitude alone, `from`/`to`, the Tier A resultant vector, `series rose`, `series mean-vector`, `series joint-frequency` | accepted | 2026-12-07 |
+| [003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md) | Calms without a direction are zero vectors of the mean vector, by the rose's definition of a calm; the notices `serial_correlation`, `pettitt_cannot_reject` and `directions_in_tens` | accepted | 2026-12-23 |
 
 ## Inherited records of Hydrolog
 

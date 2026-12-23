@@ -134,7 +134,7 @@
     },
     {
       "name": "mean_vector",
-      "signature": "(directions: collections.abc.Sequence[float] | NDArray[Any], magnitudes: collections.abc.Sequence[float] | NDArray[Any] | None = None, *, convention: str = 'from') -> statystyk.directions.MeanVector"
+      "signature": "(directions: collections.abc.Sequence[float] | NDArray[Any], magnitudes: collections.abc.Sequence[float] | NDArray[Any] | None = None, *, calm: float | None = None, convention: str = 'from') -> statystyk.directions.MeanVector"
     },
     {
       "name": "parse_command",

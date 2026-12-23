@@ -22,7 +22,10 @@ The *mean vector* (:func:`mean_vector`) adds the pairs as vectors: the mean east
 north components, the resultant direction and magnitude, the mean magnitude without
 regard to direction and their ratio, the steadiness (or persistence), 1 when every
 vector points the same way and 0 when they cancel (spec :data:`RESULTANT_VECTOR`).
-Without magnitudes the vectors are unit vectors.
+Without magnitudes the vectors are unit vectors. A calm is what the rose calls a calm
+(:func:`is_calm`), and a magnitude of 0 is one at any threshold; a calm without a
+direction is a vector of length 0, not a missing value, so the mean magnitude of a wind
+counts its calm hours.
 
 The rose is Tier B of Nogat's computation standard (CMP-1.1), a count by the bounds the
 caller gives (:data:`TIER_B`); the resultant vector is Tier A, a statistic
@@ -107,10 +110,13 @@ __all__ = [
     "MeanVector",
     "ResultantVector",
     "Rose",
+    "TensInSectors",
+    "is_calm",
     "mean_vector",
     "resultant_vector",
     "rose",
     "sector_indices",
+    "tens_in_sectors",
 ]
 
 Convention = Literal["from", "to"]
@@ -210,6 +216,39 @@ def _pairs(
     return d, m
 
 
+def _check_calm(calm: float | None) -> None:
+    """Refuse a calm threshold that is not a number of at least 0."""
+    if calm is not None and not (math.isfinite(calm) and calm >= 0.0):
+        raise InvalidParameterError(
+            f"Option 'calm': must be a number of at least 0, got {calm!r}",
+            details={"option": "calm", "reason": "out_of_range", "value": calm},
+        )
+
+
+def is_calm(magnitudes: NDArray[np.float64], calm: float | None) -> NDArray[np.bool_]:
+    """Return which magnitudes are calms: those below the threshold.
+
+    The one definition of a calm, by the magnitude alone, of the rose and of the mean
+    vector.
+
+    Parameters
+    ----------
+    magnitudes : numpy.ndarray
+        The magnitudes; ``NaN`` is no calm.
+    calm : float or None
+        The threshold; ``None`` for no calms.
+
+    Returns
+    -------
+    numpy.ndarray
+        One flag per magnitude.
+    """
+    if calm is None:
+        return np.zeros(magnitudes.size, dtype=bool)
+    calms: NDArray[np.bool_] = magnitudes < calm
+    return calms
+
+
 def _nothing_left(size: int) -> CalculationError:
     return CalculationError(
         f"All {size} pairs of direction and magnitude are missing; nothing to count",
@@ -241,6 +280,47 @@ def sector_indices(directions: NDArray[np.float64], sectors: int) -> NDArray[np.
     quotient, remainder = np.divmod(2.0 * sectors * directions, 720.0)
     index = quotient.astype(np.intp) + (remainder >= 360.0)
     return index % sectors
+
+
+class TensInSectors(NamedTuple):
+    """How many of the directions 10, 20, ..., 360 the sectors of a rose hold.
+
+    Attributes
+    ----------
+    most, fewest : int
+        The largest and the smallest number of them in one sector.
+    """
+
+    most: int
+    fewest: int
+
+
+def tens_in_sectors(
+    directions: NDArray[np.float64], sectors: int
+) -> TensInSectors | None:
+    """Tell whether directions given in tens of degrees fill the sectors unevenly.
+
+    Parameters
+    ----------
+    directions : numpy.ndarray
+        The bearings counted by a rose; ``NaN`` is not looked at.
+    sectors : int
+        The number of its equal sectors.
+
+    Returns
+    -------
+    TensInSectors or None
+        The uneven numbers of tens in the sectors, or ``None`` when some direction is
+        no multiple of ten degrees, there is none, or the width of a sector is a
+        multiple of ten degrees, so that each sector holds as many.
+    """
+    known = directions[~np.isnan(directions)]
+    if known.size == 0 or np.any(known % 10.0 != 0.0) or 36 % sectors == 0:
+        return None
+    held = np.bincount(
+        sector_indices(np.arange(10.0, 361.0, 10.0), sectors), minlength=sectors
+    )
+    return TensInSectors(int(held.max()), int(held.min()))
 
 
 @dataclass
@@ -358,14 +438,10 @@ def rose(
     named = _convention(convention)
     n = _sectors(sectors)
     class_bounds = check_bounds("bounds", bounds)
-    if calm is not None and not (math.isfinite(calm) and calm >= 0.0):
-        raise InvalidParameterError(
-            f"Option 'calm': must be a number of at least 0, got {calm!r}",
-            details={"option": "calm", "reason": "out_of_range", "value": calm},
-        )
+    _check_calm(calm)
     d, m = _pairs(directions, magnitudes)
     _check_magnitudes(m)
-    calms = (m < calm) if calm is not None else np.zeros(m.size, dtype=bool)
+    calms = is_calm(m, calm)
     counted = ~calms & ~np.isnan(m) & ~np.isnan(d)
     calm_count = int(calms.sum())
     total = calm_count + int(counted.sum())
@@ -847,6 +923,9 @@ class MeanVector(JsonResultMixin):
         ``resultant_direction``.
     unit_vectors : bool
         ``True`` when no magnitudes were given and every vector has length 1.
+    calm : float or None
+        The threshold below which a magnitude is a calm; ``None`` when none was given,
+        and a calm is then a magnitude of 0.
     mean_east, mean_north : float
         The means of the east and north components of the vectors that point to the
         directions as given.
@@ -860,13 +939,19 @@ class MeanVector(JsonResultMixin):
         ``resultant_magnitude`` over ``mean_magnitude``, 0 to 1 (also called the
         persistence or constancy); ``None`` when every magnitude is 0.
     count : int
-        Pairs averaged.
+        Pairs averaged, calms included.
+    calm_count : int
+        The calms among them, those with a direction and those without one.
+    calms_without_direction : int
+        The calms without a direction, counted as vectors of length 0.
     missing : int
-        Pairs left out for a missing value.
+        Pairs left out for a missing value (a missing direction of a calm is no
+        missing value).
     """
 
     convention: str
     unit_vectors: bool
+    calm: float | None
     mean_east: float
     mean_north: float
     resultant_direction: float | None
@@ -874,6 +959,8 @@ class MeanVector(JsonResultMixin):
     mean_magnitude: float
     steadiness: float | None
     count: int
+    calm_count: int
+    calms_without_direction: int
     missing: int
 
 
@@ -881,13 +968,17 @@ def mean_vector(
     directions: Sequence[float] | NDArray[Any],
     magnitudes: Sequence[float] | NDArray[Any] | None = None,
     *,
+    calm: float | None = None,
     convention: str = "from",
 ) -> MeanVector:
     """Average directions with magnitudes as vectors.
 
-    Pairs with a missing value in either list are left out; without magnitudes every
-    vector has length 1. The mean of the pairs left is :func:`resultant_vector`; when
-    every magnitude is 0 the mean vector is zero and has no direction nor steadiness.
+    A calm (:func:`is_calm`, and a magnitude of 0 at any threshold) whose direction is
+    missing or is no bearing is a vector of length 0; one with a direction keeps its
+    direction and magnitude. Every other pair with a missing value in either list is
+    left out. Without magnitudes every vector has length 1 and none is a calm. The mean
+    of the pairs left is :func:`resultant_vector`; when every magnitude is 0 the mean
+    vector is zero and has no direction nor steadiness.
 
     Parameters
     ----------
@@ -896,6 +987,9 @@ def mean_vector(
     magnitudes : array_like of float, optional
         The magnitude of each direction, at least 0; ``NaN`` is missing. By default
         unit vectors.
+    calm : float, optional
+        A magnitude below it is a calm, as in :func:`rose`; by default only a magnitude
+        of 0 is. Not without magnitudes.
     convention : {"from", "to"}, optional
         What the directions give: where the quantity comes from (the default) or goes
         to; the resultant direction is in the same convention.
@@ -910,26 +1004,39 @@ def mean_vector(
     ------
     InvalidParameterError
         If the lists are not numbers of one length, a direction lies outside
-        [0, 360], a magnitude is negative or ``convention`` is refused.
+        [0, 360] (but that of a calm), a magnitude is negative, or ``calm`` or
+        ``convention`` is refused (``calm`` also without magnitudes).
     CalculationError
         If every pair is missing.
     """
     named = _convention(convention)
+    _check_calm(calm)
     unit = magnitudes is None
+    if unit and calm is not None:
+        raise InvalidParameterError(
+            "Option 'calm' needs magnitudes: a unit vector is no calm",
+            details={"option": "calm", "reason": "not_applicable"},
+            hint="Give the magnitudes, or leave out calm.",
+        )
     d = numbers("directions", directions)
     m = np.ones_like(d) if magnitudes is None else _pairs(d, magnitudes)[1]
+    _check_magnitudes(m)
+    calms = is_calm(m, calm) | (m == 0.0)
+    still = calms & ~((d >= 0.0) & (d <= 360.0))  # no bearing: NaN or a code
+    d, m = np.where(still, 0.0, d), np.where(still, 0.0, m)
     keep = ~(np.isnan(d) | np.isnan(m))
     count = int(keep.sum())
     if count == 0:
         raise _nothing_left(int(d.size))
     _check_directions(np.where(keep, d, np.nan))
-    _check_magnitudes(m)
     d, m = d[keep], m[keep]
     missing = int(keep.size) - count
+    calm_count, without_direction = int(calms.sum()), int(still.sum())
     if not (m > 0.0).any():
         return MeanVector(
             convention=named,
             unit_vectors=unit,
+            calm=None if calm is None else float(calm),
             mean_east=0.0,
             mean_north=0.0,
             resultant_direction=None,
@@ -937,12 +1044,15 @@ def mean_vector(
             mean_magnitude=0.0,
             steadiness=None,
             count=count,
+            calm_count=calm_count,
+            calms_without_direction=without_direction,
             missing=missing,
         )
     found = resultant_vector(d, m)
     return MeanVector(
         convention=named,
         unit_vectors=unit,
+        calm=None if calm is None else float(calm),
         mean_east=found.mean_east,
         mean_north=found.mean_north,
         resultant_direction=found.resultant_direction,
@@ -950,6 +1060,8 @@ def mean_vector(
         mean_magnitude=found.mean_magnitude,
         steadiness=found.steadiness,
         count=count,
+        calm_count=calm_count,
+        calms_without_direction=without_direction,
         missing=missing,
     )
 
@@ -981,14 +1093,36 @@ TIER_B: Final = (
         source=_WMO_100,
     ),
     TierBSpec(
+        name="tens_of_degrees",
+        function="statystyk.directions.tens_in_sectors",
+        definition="The largest and the smallest number of the directions 10, 20, ..., "
+        "360 degrees in a sector, for directions that are all multiples of 10",
+        convention="none when 360 / n is a multiple of 10: every sector then holds as "
+        "many (16 sectors hold 3 or 2, and north, east, south and west count half as "
+        "many directions again as the others)",
+        source=Source(
+            citation="Droppo, J.G. and Napier, B.A. (2008). Wind direction bias in "
+            "generating wind roses and conducting sector-based air dispersion "
+            "modeling. Journal of the Air & Waste Management Association 58(7), "
+            "913-918",
+            locator="the bias of directions reported in tens of degrees in a rose of "
+            "16 sectors",
+            url="https://www.osti.gov/biblio/943391",
+        ),
+    ),
+    TierBSpec(
         name="mean_vector_of_a_series",
         function="statystyk.directions.mean_vector",
         definition="The resultant vector of the pairs of a series that have both "
-        "values, unit vectors without magnitudes; a zero vector without direction or "
-        "steadiness when every magnitude is 0",
-        convention="a pair with a missing value in either list is left out and "
-        "counted; the unit vector mean of EPA's eqs. 6.2.17 and 6.2.18 without "
-        "magnitudes",
+        "values and of its calms without a direction, vectors of length 0; unit "
+        "vectors without magnitudes; a zero vector without direction or steadiness "
+        "when every magnitude is 0",
+        convention="a calm as in direction_rose, a magnitude below the calm "
+        "threshold, and a magnitude of 0 at any threshold; a calm with a direction "
+        "keeps its direction and magnitude, one whose direction is missing or a code "
+        "is a zero vector, whatever its magnitude below the threshold; any other pair "
+        "with a missing value is left out and counted; the unit vector mean of EPA's "
+        "eqs. 6.2.17 and 6.2.18 without magnitudes",
         source=_EPA,
     ),
 )

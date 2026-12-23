@@ -1,0 +1,173 @@
+schema = "nogat-formula-card/1"
+name = "lag_one_correlation"
+title = "Lag-one serial correlation coefficient and its upper limit for independent values"
+function = "statystyk.autocorrelation.lag_one_correlation"
+family = "statistic"
+formula_version = 1
+status = "oracle only"
+equation = "r1 = [sum_{t<n} (x_t - mean)(x_(t+1) - mean) / (n - 1)] / [sum_t (x_t - mean)^2 / n]; upper limit = [-1 + 1.645 sqrt(n - 2)] / (n - 1)"
+latex = "r_1 = \\frac{\\frac{1}{n-1}\\sum_{t=1}^{n-1}(x_t - \\bar{x})(x_{t+1} - \\bar{x})}{\\frac{1}{n}\\sum_{t=1}^{n}(x_t - \\bar{x})^2},\\quad r_{1,u} = \\frac{-1 + 1.645\\sqrt{n - 2}}{n - 1}"
+validation = "none: a description of a series; Yue et al. (2002) apply it to annual discharges of Canadian rivers"
+conventions = ["the divisors n - 1 of the products and n of the squares (Yue et al.'s eq. 14a); R's acf divides both by n, which gives (n - 1) / n of this coefficient", "neighbours are neighbouring values of the series as given: a gap in the years does not part them", "the upper limit of the two-tailed test at 0.10, that is of a one-tailed test at 0.05: only a positive correlation makes a test reject too often"]
+assumptions = ["about normal values (Anderson 1942); a trend or a step in the series raises the coefficient too"]
+notices = []
+reference_cases = []
+tables = []
+
+[properties]
+units = "homogeneous"
+conservation = []
+
+[properties.monotonic]
+
+[[properties.scalings]]
+name = "unit_of_the_series"
+
+[properties.scalings.inputs]
+values = 1.0
+
+[properties.scalings.outputs]
+
+[properties.scalings.tolerance]
+reason = "the series is divided by a power of two first, so doubling it changes no rounding"
+abs = 1e-300
+
+[[properties.limits]]
+name = "alternating_values"
+text = "values that alternate between two levels: -1"
+
+[[properties.limits]]
+name = "exact_fractions"
+text = "the coefficient equals its definition in exact fractions"
+
+[[properties.symmetries]]
+name = "reversed_series"
+text = "the series in reverse order has the same coefficient"
+
+[properties.symmetries.tolerance]
+reason = "the same terms summed in another order; the deviations of a spread far below the values keep fewer digits"
+abs = 1e-09
+
+[[sources]]
+citation = "Yue, S., Pilon, P., Phinney, B., Cavadias, G. (2002). The influence of autocorrelation on the ability to detect trend in hydrological series. Hydrological Processes 16, 1807-1829"
+access = "open"
+locator = "eqs. 14a and 14b, p. 1813: r_k = [1/(n - k)] sum (X_t - mean)(X_(t+k) - mean) / {(1/n) sum (X_t - mean)^2}, after Salas et al. (1980)"
+url = "https://doi.org/10.1002/hyp.1095"
+
+[[sources]]
+citation = "Yue, S., Pilon, P., Phinney, B., Cavadias, G. (2002). The influence of autocorrelation on the ability to detect trend in hydrological series. Hydrological Processes 16, 1807-1829"
+access = "open"
+locator = "Appendix B, eq. B1, p. 1827: [-1 - 1.645 sqrt(n - 2)] / (n - 1) <= r1 <= [-1 + 1.645 sqrt(n - 2)] / (n - 1), the two-tailed test at 0.10, after Anderson (1942), Yevjevich (1972) and Salas et al. (1980)"
+url = "https://doi.org/10.1002/hyp.1095"
+
+[[sources]]
+citation = "Anderson, R.L. (1942). Distribution of the serial correlation coefficients. Annals of Mathematical Statistics 13(1), 1-13"
+access = "author-provided"
+
+[[variables]]
+name = "values"
+symbol = "x_t"
+unit = "m3/s"
+kind = "real_array"
+description = "The series in time order, one value per time step, in any unit."
+applicability = "unstated"
+gaps_allowed = false
+dims = 1
+min_length = 1
+
+[variables.physical]
+test_low = -1000000.0
+test_high = 1000000.0
+test_reason = "the coefficient has no unit, so any bound tests its arithmetic: a million m3/s exceeds the discharge of every river, and a stage or the rest of a detrended series may lie below 0"
+
+[variables.typical]
+low = 0.81
+low_inclusive = true
+high = 111.0
+high_inclusive = true
+
+[variables.typical.source]
+citation = "KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona)"
+access = "open"
+locator = "tables 1.1, 1.2, 3.10 and 3.13: annual maxima of 0.81 to 111 m3/s, the series of the tests whose independence is checked"
+url = "https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf"
+
+[[constraints]]
+name = "enough_values"
+class = "precondition"
+text = "n >= 3: the limit needs sqrt(n - 2) above 0"
+
+[constraints.source]
+citation = "Yue, S., Pilon, P., Phinney, B., Cavadias, G. (2002). The influence of autocorrelation on the ability to detect trend in hydrological series. Hydrological Processes 16, 1807-1829"
+access = "open"
+locator = "Appendix B, eq. B1, p. 1827: [-1 - 1.645 sqrt(n - 2)] / (n - 1) <= r1 <= [-1 + 1.645 sqrt(n - 2)] / (n - 1), the two-tailed test at 0.10, after Anderson (1942), Yevjevich (1972) and Salas et al. (1980)"
+url = "https://doi.org/10.1002/hyp.1095"
+
+[[constraints]]
+name = "values_not_all_equal"
+class = "precondition"
+text = "min(x) < max(x): the variance divides the coefficient"
+
+[constraints.source]
+citation = "Yue, S., Pilon, P., Phinney, B., Cavadias, G. (2002). The influence of autocorrelation on the ability to detect trend in hydrological series. Hydrological Processes 16, 1807-1829"
+access = "open"
+locator = "eqs. 14a and 14b, p. 1813: r_k = [1/(n - k)] sum (X_t - mean)(X_(t+k) - mean) / {(1/n) sum (X_t - mean)^2}, after Salas et al. (1980)"
+url = "https://doi.org/10.1002/hyp.1095"
+
+[[constants]]
+name = "normal_quantile"
+value = 1.645
+unit = "-"
+symbol = "z"
+exact = "329/200"
+
+[constants.source]
+citation = "Yue, S., Pilon, P., Phinney, B., Cavadias, G. (2002). The influence of autocorrelation on the ability to detect trend in hydrological series. Hydrological Processes 16, 1807-1829"
+access = "open"
+locator = "Appendix B, eq. B1, p. 1827: [-1 - 1.645 sqrt(n - 2)] / (n - 1) <= r1 <= [-1 + 1.645 sqrt(n - 2)] / (n - 1), the two-tailed test at 0.10, after Anderson (1942), Yevjevich (1972) and Salas et al. (1980)"
+url = "https://doi.org/10.1002/hyp.1095"
+
+[[outputs]]
+name = "correlation"
+unit = "-"
+kind = "real"
+symbol = "r_1"
+description = "The lag-one serial correlation coefficient."
+
+[outputs.physical]
+
+[[outputs]]
+name = "upper_limit"
+unit = "-"
+kind = "real"
+symbol = "r_{1,u}"
+description = "The limit the coefficient of independent values stays below in about 95 of 100 series."
+
+[outputs.physical]
+
+[[traps]]
+name = "moment_cancellation"
+description = "Cancellation in moments computed as E[x^2] - E[x]^2."
+test = "the variance of a spread far below the values: the deviations are centred twice (statystyk.aggregates), property reversed_series"
+
+[[traps]]
+name = "gap_propagation"
+description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
+test = "type case values-nan_element: a gap is refused"
+
+[[traps]]
+name = "singular_at_bound"
+description = "log, sqrt or a negative or fractional power of an input at a bound of its range."
+test = "constraint case values_not_all_equal-violated: the variance 0 is refused before the division"
+
+[[oracles]]
+kind = "exact"
+description = "the definition in exact rational arithmetic (fractions)"
+test = "tests/unit/test_formulas_autocorrelation.py (limit exact_fractions)"
+conventions = []
+
+[[oracles]]
+kind = "algorithm"
+description = "the share of seeded independent normal series whose coefficient is above the limit, about 0.05"
+test = "tests/unit/test_formulas_autocorrelation.py (test_independent_series_seldom_pass_the_limit)"
+conventions = []

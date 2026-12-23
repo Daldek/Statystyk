@@ -8,6 +8,15 @@ All notable changes to Statystyk. The format follows
 
 ### Added
 
+- `series mean-vector` takes `calm`, the calm threshold of `series rose`, and returns
+  `calm`, `calm_count` and `calms_without_direction`.
+- Notices that say when a result needs care: `serial_correlation` (`series trend`,
+  `series homogeneity`: the values are not independent, so the tests reject too often),
+  `pettitt_cannot_reject` (`series homogeneity`: the series is too short for Pettitt's
+  test at `alpha`) and `directions_in_tens` (`series rose`: directions in tens of degrees
+  fill the sectors unevenly). The formula `lag_one_correlation` is behind the first.
+- USAGE, "Reading a test": what a p-value does not say, independence, short series and
+  the choice of the split.
 - `fit_l_moments` in `statystyk.__all__`, which Hydrolog's tests compare with.
 - Szkarpawa's contract suite runs on Statystyk (`tests/contract/test_tool_contract.py`):
   the error of every command on the command line (Nogat ERR-3), the MCP server and the
@@ -15,12 +24,28 @@ All notable changes to Statystyk. The format follows
 
 ### Changed
 
+- **`series mean-vector` counts calms without a direction as vectors of length 0**; they
+  were left out as missing. The mean and the resultant magnitude of such a series are
+  lower, by the share of its calms without a direction; the direction and the steadiness
+  are the same. A magnitude of 0 is always a calm. A pair with a missing direction and a
+  magnitude that is no calm stays missing.
+- `computation_version` 2 for `series mean-vector`, `series rose`, `series trend` and
+  `series homogeneity`: compute stored results again. The statistics of the last three
+  are unchanged, their notices are not.
 - The install commands of the README, USAGE and the agent guides name the
   release that runs (they named `v0.2.1`); the contract suite compares them with it.
 - Statystyk imports only Szkarpawa's public names (Nogat AGI-7.1); it needs the release of
   Szkarpawa after 0.6.0, whose changes come with it: a page of `commands schema` ends
   before 20,000 characters.
 - The description of `aggregate daily` is within the 600 characters an MCP tool has.
+
+### Fixed
+
+- The documentation of the homogeneity tests no longer recommends Pettitt's
+  `change_point_year` as `split_year`: the p-values of the other two tests are then too
+  small.
+- FORMULAS: the step of the harmonics' time at the turn of a leap year (0.25 days, not
+  1.25), and the mean date of single leap-year dates from March to August, one day late.
 
 ## [0.3.0] - 2026-12-23
 

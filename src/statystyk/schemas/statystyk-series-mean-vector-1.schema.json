@@ -8,6 +8,7 @@
     "schema",
     "convention",
     "unit_vectors",
+    "calm",
     "mean_east",
     "mean_north",
     "resultant_direction",
@@ -15,6 +16,8 @@
     "mean_magnitude",
     "steadiness",
     "count",
+    "calm_count",
+    "calms_without_direction",
     "missing"
   ],
   "properties": {
@@ -26,6 +29,12 @@
     },
     "unit_vectors": {
       "type": "boolean"
+    },
+    "calm": {
+      "type": [
+        "null",
+        "number"
+      ]
     },
     "mean_east": {
       "type": "number"
@@ -46,6 +55,12 @@
       "type": "number"
     },
     "count": {
+      "type": "integer"
+    },
+    "calm_count": {
+      "type": "integer"
+    },
+    "calms_without_direction": {
       "type": "integer"
     },
     "missing": {

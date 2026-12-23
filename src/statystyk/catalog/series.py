@@ -442,21 +442,22 @@ COMMANDS: tuple[Command, ...] = (
         description=(
             "Non-parametric Mann–Kendall test (S, Z, two-sided p-value, exact below "
             "10 values; trend direction) with Sen's slope, Conover's intercept and "
-            "Gilbert's 1 − alpha slope interval (from 10 values). Use for trends of "
-            "annual values and to check stationarity before `series frequency`. "
-            "NaN is skipped. Var(S) is corrected for ties (Kendall 1975)."
+            "Gilbert's 1 − alpha slope interval (from 10 values). For trends of "
+            "independent, e.g. annual, values and before `series frequency`. NaN is "
+            "skipped. Var(S) is corrected for ties."
         ),
+        computation_version=2,
         result_schema="statystyk-series-trend/1",
         rules=(
             "Pass 3 to 5,000 values in time order; `years` make the slope per year.",
             "A trend is detected when `p_value` is below `alpha`.",
-            "Check `notices` for skipped missing values.",
+            "Notice `serial_correlation`: too many trends are found.",
         ),
         rules_pl=(
             "Podaj od 3 do 5000 wartości w kolejności czasowej; z `years` nachylenie "
             "jest na rok.",
             "Trend jest wykryty, gdy `p_value` jest mniejsze niż `alpha`.",
-            "Sprawdź `notices` pod kątem pominiętych braków danych.",
+            "Uwaga `serial_correlation`: trend wykrywa się zbyt często.",
         ),
         errors=(
             "validation_error",
@@ -644,6 +645,7 @@ COMMANDS: tuple[Command, ...] = (
             "Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change "
             "point. Use before `series frequency`."
         ),
+        computation_version=2,
         result_schema="statystyk-series-homogeneity/1",
         rules=(
             (
@@ -655,8 +657,8 @@ COMMANDS: tuple[Command, ...] = (
                 "below `alpha`)."
             ),
             (
-                "`split_year` and Pettitt's `change_point_year` are the first year of "
-                "the second part."
+                "Set `split_year` by a known event, not by Pettitt's "
+                "`change_point_year`."
             ),
         ),
         rules_pl=(
@@ -669,8 +671,8 @@ COMMANDS: tuple[Command, ...] = (
                 "mniejsze niż `alpha`)."
             ),
             (
-                "`split_year` i `change_point_year` testu Pettitta to pierwszy rok "
-                "drugiej części."
+                "Ustal `split_year` według znanego zdarzenia, a nie "
+                "`change_point_year` testu Pettitta."
             ),
         ),
         errors=(
@@ -1362,16 +1364,19 @@ COMMANDS: tuple[Command, ...] = (
             "Shares are fractions of all pairs, calms included. The caller picks the "
             "period."
         ),
+        computation_version=2,
         result_schema="statystyk-series-rose/1",
         cardinality="bounded",
         rules=(
             "Give `bounds` from the calm threshold (or 0) up.",
             "`convention`: `from` for wind and waves, `to` for currents.",
+            "Directions in tens of degrees: 12, 18 or 36 `sectors`.",
             "Check `notices` for pairs left out.",
         ),
         rules_pl=(
             "Podaj `bounds` od progu ciszy (albo 0) w górę.",
             "`convention`: `from` dla wiatru i fal, `to` dla prądów.",
+            "Kierunki co 10 stopni: 12, 18 albo 36 `sectors`.",
             "Sprawdź `notices`: pominięte pary.",
         ),
         errors=_STATION_ERRORS,
@@ -1496,24 +1501,29 @@ COMMANDS: tuple[Command, ...] = (
             "are unit vectors. The resultant direction is in the directions' "
             "convention."
         ),
+        computation_version=2,
         result_schema="statystyk-series-mean-vector/1",
         rules=(
             "Read `resultant_direction` with `steadiness`: near 0 it says little.",
+            "`calm` as in `series rose`: a calm without a direction is a zero vector.",
             "Check `notices` for pairs left out.",
         ),
         rules_pl=(
             "Czytaj `resultant_direction` ze `steadiness`: blisko 0 mówi niewiele.",
+            "`calm` jak w `series rose`: cisza bez kierunku to wektor zerowy.",
             "Sprawdź `notices`: pominięte pary.",
         ),
         errors=_STATION_ERRORS,
         example_results=(
             {
                 "resultant_direction": 243.580477,
-                "resultant_magnitude": 4.82972,
-                "mean_magnitude": 5.93587,
+                "resultant_magnitude": 4.72696,
+                "mean_magnitude": 5.80957,
                 "steadiness": 0.813651,
-                "count": 92,
-                "missing": 4,
+                "count": 94,
+                "calm_count": 3,
+                "calms_without_direction": 2,
+                "missing": 2,
             },
             {
                 "unit_vectors": True,
@@ -1529,13 +1539,34 @@ COMMANDS: tuple[Command, ...] = (
             },
         ),
         function="statystyk.operations.series_mean_vector",
-        options=(*_DIRECTION_OPTIONS, _CONVENTION, ATTRIBUTION),
+        options=(
+            *_DIRECTION_OPTIONS,
+            Option(
+                name="calm",
+                type="number",
+                description_pl=(
+                    "Próg ciszy, jak w `series rose`: wielkość poniżej niego to cisza. "
+                    "Cisza bez kierunku (pusta komórka albo kod) wchodzi jako wektor "
+                    "zerowy; domyślnie ciszą jest tylko wielkość 0. Nie bez wielkości."
+                ),
+                description=(
+                    "Calm threshold, as in `series rose`: a magnitude below it is a "
+                    "calm. A calm without a direction (an empty cell or a code) counts "
+                    "as a zero vector; by default only a magnitude of 0 is a calm. Not "
+                    "without magnitudes."
+                ),
+                minimum=0,
+            ),
+            _CONVENTION,
+            ATTRIBUTION,
+        ),
         one_of=(("directions",), ("input_file", "direction_column")),
         examples=(
             {
                 "input_file": _WIND_HOURLY,
                 "direction_column": "wind_direction",
                 "magnitude_column": "wind_speed",
+                "calm": 0.5,
             },
             {"input_file": _WIND_HOURLY, "direction_column": "wind_direction"},
             {

@@ -927,6 +927,11 @@
               "type": "string"
             },
             {
+              "name": "--calm",
+              "required": false,
+              "type": "string"
+            },
+            {
               "name": "--convention",
               "required": false,
               "type": "string"

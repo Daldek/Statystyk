@@ -585,7 +585,9 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "the mean year of 365.25 days (Hall and Blöschl's m; Bayliss and Jones take "
         "365, up to a quarter of a day earlier at the end of the year); the date of "
         "the mean day rounded by Python's round (a half to the even day), a day "
-        "beyond 365 on 31 December",
+        "beyond 365 on 31 December; dates of leap years alone from 1 March to 31 "
+        "August come back one day later (1 March 2024 as 03-02), as their day of a "
+        "year of 366 days is read in the common year",
         source=_BAYLISS_JONES,
         constants=(_MEAN_YEAR,),
     ),

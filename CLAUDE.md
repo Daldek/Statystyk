@@ -88,7 +88,7 @@ src/statystyk/
 ├── frequency.py     # estimators, quantile functions, goodness of fit (specs)
 ├── extremes.py      # FrequencyAnalysis (Hydrolog's FloodFrequencyAnalysis)
 ├── intervals.py     # quantile intervals: bootstrap, delta method
-├── stationarity.py, homogeneity.py, harmonics.py, seasonality.py, events.py, duration.py
+├── stationarity.py, homogeneity.py, autocorrelation.py, harmonics.py, seasonality.py, events.py, duration.py
 ├── directions.py, joint.py   # the direction rose and the mean vector; the joint table (ADR-002)
 ├── aggregates.py    # daily and monthly statistics, four estimators
 ├── half_years.py    # IMGW-PIB's half-years and their annual extremes

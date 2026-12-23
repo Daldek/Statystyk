@@ -134,7 +134,8 @@ statystyk series trend --input-file /data/annual_maxima.csv --value-column Qmax 
 
 Read `trend_detected` (the p-value below `alpha`), `trend_direction`, `p_value` and
 `p_value_method`, `sen_slope` (per year with years, per step without them) and
-`sen_slope_lower`, `sen_slope_upper`.
+`sen_slope_lower`, `sen_slope_upper`. The notice `serial_correlation` says that the
+values are not independent ([Reading a test](#reading-a-test)).
 
 ### Homogeneity: `series homogeneity`
 
@@ -148,7 +149,40 @@ statystyk series homogeneity --input-file /data/q_daily.csv --value-column Q --d
 
 Read each test's `homogeneous` (`mann_whitney`, `kolmogorov_smirnov`, `pettitt`; false
 when its p-value is below `alpha`), Pettitt's `change_point_year`, and `before` and
-`after`, the parts' years, count, mean and median.
+`after`, the parts' years, count, mean and median. The notice `pettitt_cannot_reject`
+says that the series is too short for Pettitt's test, `serial_correlation` that its
+values are not independent.
+
+### Reading a test
+
+- **The p-value** is the probability of a statistic at least as extreme as the one found
+  if there were no change. It is not the probability that there is none, and it does not
+  say how large the change is: read `sen_slope` with its interval, or `before` and
+  `after`. A p-value above `alpha`, `homogeneous: true` included, only says that the
+  test found nothing; it does not prove a series without change.
+- **Independence.** The tests take the values as independent. Annual maxima mostly are;
+  daily and monthly values, and annual means of large rivers, are not. Correlated values
+  give trends and changes that are not there: in simulated series of 30 to 60 values
+  without any change the Mann-Kendall test finds a trend at `alpha` 0.05 in about 10 of
+  100 series at a lag-1 correlation of 0.2, in 20 at 0.4 and in 30 at 0.6. The notice
+  `serial_correlation` comes when neighbouring values are correlated beyond the change
+  the test found; it also comes when the series holds a change of another shape, such as
+  a trend in the homogeneity tests. Without the notice a weak correlation is still
+  possible, above all in a short series. Statystyk offers no test for correlated values:
+  take annual values, or do not rely on the decision.
+- **Short series.** Few values seldom reject. Pettitt's p-value is an approximation that
+  is too large for short series: the test cannot reject at 0.05 below 11 values, nor at
+  0.01 below 16 (the notice `pettitt_cannot_reject`), and at 30 values without a change
+  it rejects at 0.05 in 2 to 3 series of 100.
+- **The split.** Take `split_year` from a known event (a reservoir, a moved gauge), set
+  before looking at the values. A split read from the values, from a plot or from
+  `change_point_year`, compares the parts that differ most: in series without any change
+  the Mann-Whitney test then rejects at 0.05 in about 30 of 100 (Helsel et al., 2020,
+  section 12.6.3). Pettitt's own p-value counts the search.
+- **A trend or a step.** The tests answer to both: a steady trend also gives a change
+  point near the middle. Look at the plot, and at the history of the station, before
+  naming a cause. With many stations or many tests some rejections, about `alpha` of
+  them, come by chance.
 
 ### Harmonics: `series harmonics`
 
@@ -214,7 +248,10 @@ a missing value is left out with `missing_values_removed`. `shares` are fraction
 all pairs counted, calms included. `convention` says whether the directions are where
 the quantity comes `from` (wind, waves) or goes `to` (currents); it names the result
 and changes no count. A period (a month, a season, a depth) is one call
-([ADR-002](decisions/002-direction-rose-mean-vector-joint-frequency.md)).
+([ADR-002](decisions/002-direction-rose-mean-vector-joint-frequency.md)). Directions
+given in tens of degrees need 12, 18 or 36 sectors: 16 sectors hold three of them in the
+north, east, south and west and two elsewhere, so a wind from everywhere seems to prefer
+the four (the notice `directions_in_tens`).
 
 ```bash
 statystyk series rose --input-file /data/wind.csv --direction-column wind_direction --magnitude-column wind_speed --bounds 0.5,2,4,6,8,10 --calm 0.5 --json
@@ -225,8 +262,11 @@ statystyk series rose --input-file /data/wind.csv --direction-column wind_direct
 The means of the east and north components of the vectors, the resultant direction
 (in the convention of the directions) and magnitude, the mean magnitude and the
 steadiness (persistence), their ratio: 1 when every vector points one way, 0 when they
-cancel. Without `magnitudes` (or `magnitude_column`) the vectors are unit vectors.
-When every magnitude is 0 the direction and the steadiness are `null`.
+cancel. Without `magnitudes` (or `magnitude_column`) the vectors are unit vectors. A
+calm, a magnitude below `calm` as in `series rose` or of 0, that has no direction counts
+as a vector of length 0 (`calms_without_direction`), so the mean speed of a wind holds
+its calm hours; give both commands the same `calm` and they count the same pairs
+([ADR-003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md)). When every magnitude is 0 the direction and the steadiness are `null`.
 
 ```bash
 statystyk series mean-vector --input-file /data/current.csv --direction-column HCDT --magnitude-column HCSP --convention to --json
@@ -271,12 +311,13 @@ Nogat's registry; in Python it is raised as a `statystyk.SzkarpawaError` subclas
 `code`. The statistics' own codes: `missing_values_removed`, `incomplete_years`,
 `short_reference_period`, `short_years_left_out`, `years_without_fit`,
 `undated_extremes`, `single_value_month`, `single_year_month`, `homogeneity_rejected`,
+`pettitt_cannot_reject`, `serial_correlation`, `directions_in_tens`,
 `small_sample`, `short_record`, `ks_test_approximate`, `distribution_left_out`,
 `outside_support`, `interval_not_computed`; the framework adds
 `outside_applicability` and others (`statystyk commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9), 1 for every command of
-this release. It is raised whenever the command's result or error for the same input
+`computation_version` is an integer per command (Nogat CMP-2.9): 2 for `series trend`,
+`series homogeneity`, `series rose` and `series mean-vector`, 1 for the others. It is raised whenever the command's result or error for the same input
 and options can change: store it with a result and compute again when it differs. The
 reference corpus `tests/reference/<group>/<verb>.json` guards it.
 
@@ -308,6 +349,7 @@ function per command (`series_trend`, ..., `series_rose`, `aggregate_monthly`).
 | `statystyk.intervals` | the quantile intervals (`quantile_interval_bootstrap`, `quantile_interval_delta`) |
 | `statystyk.stationarity` | `mann_kendall_test`, `sen_slope`, `sen_interval` |
 | `statystyk.homogeneity` | `homogeneity_tests`, `pettitt`, `ks_exact` |
+| `statystyk.autocorrelation` | `lag_one_correlation`, `serial_correlation` |
 | `statystyk.harmonics` | `harmonic_fit`, `annual_cycle` |
 | `statystyk.seasonality` | `circular_mean`, `extreme_seasonality`, `daily_extremes`, `half_year_extremes` |
 | `statystyk.events` | `threshold_events`, `threshold_runs` |
