@@ -6,7 +6,7 @@
     },
     {
       "name": "ConfidenceInterval",
-      "signature": "class (confidence_level: float, ci_method: str | None, ci_lower: numpy._typing._array_like.NDArray[numpy.float64] | None, ci_upper: numpy._typing._array_like.NDArray[numpy.float64] | None, ci_samples: int | None)"
+      "signature": "class (confidence_level: float, ci_method: str | None, ci_lower: NDArray[numpy.float64] | None, ci_upper: NDArray[numpy.float64] | None, ci_samples: int | None)"
     },
     {
       "name": "ConflictError",
@@ -18,11 +18,11 @@
     },
     {
       "name": "EmpiricalFrequency",
-      "signature": "class (values_sorted: numpy._typing._array_like.NDArray[numpy.float64], exceedance_prob: numpy._typing._array_like.NDArray[numpy.float64], return_periods: numpy._typing._array_like.NDArray[numpy.float64])"
+      "signature": "class (values_sorted: NDArray[numpy.float64], exceedance_prob: NDArray[numpy.float64], return_periods: NDArray[numpy.float64])"
     },
     {
       "name": "FittedParameters",
-      "signature": "class (shape: float, loc: float, scale: float)"
+      "signature": "class (shape: 'float', loc: 'float', scale: 'float')"
     },
     {
       "name": "ForbiddenPathError",
@@ -42,7 +42,7 @@
     },
     {
       "name": "LowFlowEmpiricalFrequency",
-      "signature": "class (values_ascending: numpy._typing._array_like.NDArray[numpy.float64], non_exceedance_probabilities: numpy._typing._array_like.NDArray[numpy.float64], return_periods: numpy._typing._array_like.NDArray[numpy.float64])"
+      "signature": "class (values_ascending: NDArray[numpy.float64], non_exceedance_probabilities: NDArray[numpy.float64], return_periods: NDArray[numpy.float64])"
     },
     {
       "name": "MissingDependencyError",
@@ -74,7 +74,7 @@
     },
     {
       "name": "check_bounds",
-      "signature": "(option: str, bounds: collections.abc.Sequence[float] | numpy._typing._array_like.NDArray[Any]) -> numpy._typing._array_like.NDArray[numpy.float64]"
+      "signature": "(option: str, bounds: collections.abc.Sequence[float] | NDArray[Any]) -> NDArray[numpy.float64]"
     },
     {
       "name": "check_command",
@@ -86,23 +86,23 @@
     },
     {
       "name": "compute_non_exceedance_positions",
-      "signature": "(values: numpy._typing._array_like.NDArray[numpy.float64] | list[float] | tuple[float, ...], method: str = 'weibull') -> statystyk._types.LowFlowEmpiricalFrequency"
+      "signature": "(values: NDArray[numpy.float64] | list[float] | tuple[float, ...], method: str = 'weibull') -> statystyk._types.LowFlowEmpiricalFrequency"
     },
     {
       "name": "compute_plotting_positions",
-      "signature": "(values: numpy._typing._array_like.NDArray[numpy.float64] | list[float] | tuple[float, ...], method: str = 'weibull') -> statystyk._types.EmpiricalFrequency"
+      "signature": "(values: NDArray[numpy.float64] | list[float] | tuple[float, ...], method: str = 'weibull') -> statystyk._types.EmpiricalFrequency"
     },
     {
       "name": "confidence_levels",
-      "signature": "(confidence_level: float | collections.abc.Sequence[float] | numpy._typing._array_like.NDArray[numpy.float64], option: str = 'confidence_level') -> tuple[float, ...]"
+      "signature": "(confidence_level: float | collections.abc.Sequence[float] | NDArray[numpy.float64], option: str = 'confidence_level') -> tuple[float, ...]"
     },
     {
       "name": "exceedance_values",
-      "signature": "(values: numpy._typing._array_like.NDArray[numpy.float64] | collections.abc.Sequence[float], exceedance_percent: numpy._typing._array_like.NDArray[numpy.float64] | collections.abc.Sequence[float]) -> numpy._typing._array_like.NDArray[numpy.float64]"
+      "signature": "(values: NDArray[numpy.float64] | collections.abc.Sequence[float], exceedance_percent: NDArray[numpy.float64] | collections.abc.Sequence[float]) -> NDArray[numpy.float64]"
     },
     {
       "name": "fit_maximum_likelihood",
-      "signature": "(annual_maxima: numpy._typing._array_like.NDArray[numpy.float64] | list[float] | tuple[float, ...], distribution: str) -> statystyk.frequency.FittedParameters"
+      "signature": "(annual_maxima: NDArray[numpy.float64] | list[float] | tuple[float, ...], distribution: str) -> statystyk.frequency.FittedParameters"
     },
     {
       "name": "format_command",
@@ -110,11 +110,11 @@
     },
     {
       "name": "gev_quantiles",
-      "signature": "(shape: float, loc: float, scale: float, return_periods_years: numpy._typing._array_like.NDArray[numpy.float64] | list[float] | tuple[float, ...]) -> numpy._typing._array_like.NDArray[numpy.float64]"
+      "signature": "(shape: float, loc: float, scale: float, return_periods_years: NDArray[numpy.float64] | list[float] | tuple[float, ...]) -> NDArray[numpy.float64]"
     },
     {
       "name": "interval_entries",
-      "signature": "(levels: collections.abc.Sequence[float], method: str, lower: numpy._typing._array_like.NDArray[numpy.float64], upper: numpy._typing._array_like.NDArray[numpy.float64], samples: int | None = None) -> list[statystyk.intervals.ConfidenceInterval]"
+      "signature": "(levels: collections.abc.Sequence[float], method: str, lower: NDArray[numpy.float64], upper: NDArray[numpy.float64], samples: int | None = None) -> list[statystyk.intervals.ConfidenceInterval]"
     },
     {
       "name": "intervals_not_computed",
@@ -122,7 +122,7 @@
     },
     {
       "name": "joint_frequency",
-      "signature": "(x_values: collections.abc.Sequence[float] | numpy._typing._array_like.NDArray[Any], y_values: collections.abc.Sequence[float] | numpy._typing._array_like.NDArray[Any], *, x_bounds: collections.abc.Sequence[float] | numpy._typing._array_like.NDArray[Any], y_bounds: collections.abc.Sequence[float] | numpy._typing._array_like.NDArray[Any]) -> statystyk.joint.JointFrequency"
+      "signature": "(x_values: collections.abc.Sequence[float] | NDArray[Any], y_values: collections.abc.Sequence[float] | NDArray[Any], *, x_bounds: collections.abc.Sequence[float] | NDArray[Any], y_bounds: collections.abc.Sequence[float] | NDArray[Any]) -> statystyk.joint.JointFrequency"
     },
     {
       "name": "list_commands",
@@ -130,7 +130,7 @@
     },
     {
       "name": "mean_vector",
-      "signature": "(directions: collections.abc.Sequence[float] | numpy._typing._array_like.NDArray[Any], magnitudes: collections.abc.Sequence[float] | numpy._typing._array_like.NDArray[Any] | None = None, *, convention: str = 'from') -> statystyk.directions.MeanVector"
+      "signature": "(directions: collections.abc.Sequence[float] | NDArray[Any], magnitudes: collections.abc.Sequence[float] | NDArray[Any] | None = None, *, convention: str = 'from') -> statystyk.directions.MeanVector"
     },
     {
       "name": "parse_command",
@@ -138,11 +138,11 @@
     },
     {
       "name": "quantile_interval_delta",
-      "signature": "(values: numpy._typing._array_like.NDArray[numpy.float64] | list[float] | tuple[float, ...], distribution: str, shape: float, loc: float, scale: float, return_periods_years: numpy._typing._array_like.NDArray[numpy.float64] | list[float] | tuple[float, ...], confidence_levels: numpy._typing._array_like.NDArray[numpy.float64] | list[float] | tuple[float, ...], variable: str, extremes: str) -> statystyk.intervals.DeltaInterval"
+      "signature": "(values: NDArray[numpy.float64] | list[float] | tuple[float, ...], distribution: str, shape: float, loc: float, scale: float, return_periods_years: NDArray[numpy.float64] | list[float] | tuple[float, ...], confidence_levels: NDArray[numpy.float64] | list[float] | tuple[float, ...], variable: str, extremes: str) -> statystyk.intervals.DeltaInterval"
     },
     {
       "name": "rose",
-      "signature": "(directions: collections.abc.Sequence[float] | numpy._typing._array_like.NDArray[Any], magnitudes: collections.abc.Sequence[float] | numpy._typing._array_like.NDArray[Any], *, sectors: int = 16, bounds: collections.abc.Sequence[float] | numpy._typing._array_like.NDArray[Any], calm: float | None = None, convention: str = 'from') -> statystyk.directions.Rose"
+      "signature": "(directions: collections.abc.Sequence[float] | NDArray[Any], magnitudes: collections.abc.Sequence[float] | NDArray[Any], *, sectors: int = 16, bounds: collections.abc.Sequence[float] | NDArray[Any], calm: float | None = None, convention: str = 'from') -> statystyk.directions.Rose"
     },
     {
       "name": "run_command",
@@ -150,7 +150,7 @@
     },
     {
       "name": "sector_indices",
-      "signature": "(directions: numpy._typing._array_like.NDArray[numpy.float64], sectors: int) -> numpy._typing._array_like.NDArray[numpy.int64]"
+      "signature": "(directions: NDArray[numpy.float64], sectors: int) -> NDArray[numpy.int64]"
     },
     {
       "name": "series_frequency",
@@ -158,11 +158,11 @@
     },
     {
       "name": "threshold_runs",
-      "signature": "(beyond: numpy._typing._array_like.NDArray[numpy.bool], *, min_duration_days: int = 1, max_gap_days: int = 0) -> tuple[numpy._typing._array_like.NDArray[numpy.int64], numpy._typing._array_like.NDArray[numpy.int64]]"
+      "signature": "(beyond: NDArray[numpy.bool], *, min_duration_days: int = 1, max_gap_days: int = 0) -> tuple[NDArray[numpy.int64], NDArray[numpy.int64]]"
     },
     {
       "name": "validate_command",
-      "signature": "(command: str, /, **options: Any) -> dict[str, typing.Any]"
+      "signature": "(command: str, /, **options: Any) -> dict[str, Any]"
     }
   ],
   "schema": "statystyk-library/1"
