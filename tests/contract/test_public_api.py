@@ -3,7 +3,8 @@
 Hydrolog, Meteorolog and Oceanolog compute with Statystyk's functions on their own
 arrays; the 23 names they take are public in ``statystyk.__all__``, imported from
 ``statystyk`` itself, and each keeps the behaviour below. The modules behind them may
-change without notice. Importing the package stays cheap (AGI-7.3).
+change without notice. A consumer of the names type-checks under ``mypy --strict``.
+Importing the package stays cheap (AGI-7.3).
 """
 
 from __future__ import annotations
@@ -116,6 +117,63 @@ class TestAll:
             [sys.executable, "-c", code], capture_output=True, text=True, check=True
         )
         assert found.stdout.strip() == ""
+
+
+CONSUMER = """
+import numpy as np
+
+import statystyk
+
+positions = statystyk.compute_plotting_positions([10.0, 12.0, 9.0])
+output = statystyk.series_frequency(values=[10.0, 12.0, 9.0], distribution="gev")
+starts, ends = statystyk.threshold_runs(np.array([True, False]), min_duration_days=2)
+levels = statystyk.confidence_levels([0.9, 0.95])
+mean = statystyk.mean_vector([0.0, 90.0], convention="to")
+reveal_type(positions)
+reveal_type(output)
+reveal_type(levels)
+reveal_type(mean)
+reveal_type(statystyk.TOOL)
+"""
+
+
+class TestTypes:
+    """A consumer of the public names type-checks under ``mypy --strict`` (AGI-7.1)."""
+
+    @staticmethod
+    def _mypy(tmp_path, code):
+        from mypy import api
+
+        snippet = tmp_path / "consumer.py"
+        snippet.write_text(code, encoding="utf-8")
+        cache = str(tmp_path / "mypy-cache")
+        options = ["--strict", "--no-incremental", "--cache-dir", cache]
+        stdout, stderr, _ = api.run([*options, "--config-file", "", str(snippet)])
+        assert stderr == ""
+        return stdout.splitlines()
+
+    def test_a_consumer_passes_mypy_strict(self, tmp_path):
+        lines = self._mypy(tmp_path, CONSUMER)
+
+        assert [line for line in lines if ": error:" in line] == []
+        assert [line.split('"')[1] for line in lines if "Revealed type" in line] == [
+            "statystyk._types.EmpiricalFrequency",
+            "szkarpawa.catalog.envelope.OperationOutput",
+            "tuple[float, ...]",
+            "statystyk.directions.MeanVector",
+            "szkarpawa.tool.Tool",
+        ]
+
+    def test_a_wrong_call_is_a_type_error(self, tmp_path):
+        """Misuse is reported, so the types are not ``Any``."""
+        lines = self._mypy(
+            tmp_path,
+            "import statystyk\n"
+            "statystyk.series_frequency([1.0, 2.0])\n"
+            "statystyk.mean_vector('north')\n",
+        )
+
+        assert sum(": error:" in line for line in lines) == 2
 
 
 class TestFrequency:
