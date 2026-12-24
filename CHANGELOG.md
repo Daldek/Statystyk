@@ -48,6 +48,13 @@ All notable changes to Statystyk. The format follows
   has no rule), and neither source asked for complete years, as the texts said. To do: set
   `366` for a study that needs whole years, and compute stored
   results of series with gaps again ([ADR-005](docs/decisions/005-how-complete-a-year-must-be-to-count.md)).
+- **A year of IMGW-PIB's half-years left out for a missing half is told** in `series
+  frequency`, `series homogeneity` and `series seasonality`: the notice
+  `years_with_one_half_left_out` names these years, and `extreme_left_out` each whose known
+  half-year is above every year used (for minima: below), with its value and date;
+  `days_with_data` is then `null`. They were left out without a notice. The results do not
+  change. The message of `extreme_left_out` no longer gives the days, which stay in its
+  details.
 - **`statystyk server` listens on `127.0.0.1:8071`**, the port Nogat's registry gives
   Statystyk (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address,
   or keep the old one with `--port`, `STATYSTYK_PORT` or `port` in `[statystyk]`.
@@ -74,8 +81,8 @@ All notable changes to Statystyk. The format follows
   where there is no value ([ADR-004](docs/decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md)).
 - The notices `outside_support` and `ks_test_approximate` say when a low K-S or A² is no
   acceptance of a fit.
-- `computation_version` 4 for `series homogeneity`, 3 for `series frequency`, `series
-  seasonality`, `series mean-vector`, `series rose` and `series trend`, 2 for the other
+- `computation_version` 5 for `series homogeneity`, 4 for `series frequency` and `series
+  seasonality`, 3 for `series mean-vector`, `series rose` and `series trend`, 2 for the other
   commands of a series: compute stored results again. Numbers change in `series
   mean-vector` and, for a daily series with gaps, in the first three; the others change
   notices, fields and errors.
@@ -88,6 +95,8 @@ All notable changes to Statystyk. The format follows
 
 ### Fixed
 
+- FORMULAS, `annual_duration_curves`: a year with a missing day is no longer said to be
+  left out as for the annual extremes, which take years from 300 days.
 - The documentation of the homogeneity tests no longer recommends Pettitt's
   `change_point_year` as `split_year`: the p-values of the other two tests are then too
   small.

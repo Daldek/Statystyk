@@ -30,6 +30,7 @@ from statystyk.operations import (
     series_duration_curve,
     series_frequency,
     series_homogeneity,
+    series_seasonality,
     series_trend,
 )
 from statystyk.operations.series import _fit
@@ -753,6 +754,61 @@ class TestFrequency:
         assert max(lower.result.annual_maxima) == 400.0
         [told] = [n for n in lower.notices if n.code == "extreme_left_out"]
         assert told.details["years"] == [1991]
+
+    @staticmethod
+    def _half_years(**winter_of_2019):
+        """Five years; 2019 has no winter maximum and no summer minimum."""
+        rows = [
+            {
+                "year": year,
+                "period": part,
+                "Q_min": 1.0 + 0.1 * (year % 4),
+                "Q_min_start": f"{year}-{month}-10",
+                "Q_mean": 5.0,
+                "Q_max": 20.0 + 3.0 * (year % 3) + 2.0 * (part == "summer"),
+                "Q_max_start": f"{year}-{month}-20",
+            }
+            for year in range(2016, 2021)
+            for part, month in (("winter", "03"), ("summer", "07"))
+        ]
+        winter, summer = rows[6], rows[7]
+        winter.update(Q_max=None, Q_max_start=None, **winter_of_2019)
+        summer.update(Q_max=90.0, Q_min=None, Q_min_start=None)
+        return rows
+
+    @pytest.mark.parametrize(
+        "command", [series_frequency, series_homogeneity, series_seasonality]
+    )
+    def test_a_year_left_out_for_a_missing_half_is_named_with_its_flood(self, command):
+        output = command(half_years=self._half_years())
+        told = {n.code: n.details for n in output.notices}
+        assert told["years_with_one_half_left_out"] == {
+            "count": 1,
+            "statistic": "max",
+            "years": [2019],
+        }
+        assert told["extreme_left_out"] == {
+            "statistic": "max",
+            "years": [2019],
+            "values": [90.0],
+            "dates": ["2019-07-20"],
+            "days_with_data": None,
+        }
+
+    def test_the_minimum_of_a_known_half_is_dated_by_the_file_or_by_its_half(self):
+        def told(rows):
+            output = series_seasonality(half_years=rows, statistic="min")
+            return {n.code: n for n in output.notices}
+
+        assert "extreme_left_out" not in told(self._half_years(Q_min=1.05))
+        dated = told(self._half_years(Q_min=0.2))["extreme_left_out"]
+        assert (dated.details["values"], dated.details["dates"]) == (
+            [0.2],
+            ["2019-03-10"],
+        )
+        undated = told(self._half_years(Q_min=0.2, Q_min_start=None))
+        assert undated["extreme_left_out"].details["dates"] == ["2018-11-01/2019-04-30"]
+        assert "0.2 on 2018-11-01/2019-04-30" in undated["extreme_left_out"].message
 
     def test_a_milder_extreme_of_a_year_left_out_is_not_named(self):
         values, dates = _calendar_year_series()

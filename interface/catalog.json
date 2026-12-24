@@ -1308,7 +1308,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Fits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.",
       "effects": {
         "destructive": false,
@@ -1999,7 +1999,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Compares the annual maxima before and after `split_year` (default: the halves) by the two-sided Mann-Whitney U and two-sample Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change point. Use before `series frequency`.",
       "effects": {
         "destructive": false,
@@ -3229,7 +3229,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Dates of the annual maximum (or minimum) of each hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.",
       "effects": {
         "destructive": false,

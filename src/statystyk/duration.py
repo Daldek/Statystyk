@@ -1584,12 +1584,11 @@ TIER_B: Final = (
         convention="the annual flow-duration curves of Vogel and Fennessey (1994, p. "
         "494), one per year from its own daily values, here per hydrological year (1 "
         "November - 31 October); a year with a day without a value (its date absent, "
-        "its value NaN or not finite) is left out, not filled, as for the annual "
-        "extremes (complete_year_extremes); a leap year counts its 366 days, where "
-        "Vogel and Fennessey count 365 a year; with month the days of that month in "
-        "the hydrological year, those of November and December in the calendar year "
-        "before its name; without a complete year annual_median_values is null and "
-        "every interval not computed",
+        "its value NaN or not finite) is left out, not filled; a leap year counts "
+        "its 366 days, where Vogel and Fennessey count 365 a year; with month the days "
+        "of that month in the hydrological year, those of November and December in the "
+        "calendar year before its name; without a complete year annual_median_values "
+        "is null and every interval not computed",
         source=_VF94_ANNUAL,
     ),
 )

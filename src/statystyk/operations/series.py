@@ -113,6 +113,7 @@ from statystyk.operations._analysis import (
     dates_of,
     drop_missing,
     extremes_of_years,
+    half_year_notices,
     load_valid_series,
     reference_period_notices,
     require_count,
@@ -547,7 +548,8 @@ def series_frequency(
         ``intervals``, one per level in the order asked (bootstrap for L-moments,
         delta method for maximum likelihood). The notices report removed
         missing values, years left out or used with missing days
-        (``record_cuts_years``, ``short_years_left_out``, ``years_with_missing_days``),
+        (``record_cuts_years``, ``short_years_left_out``,
+        ``years_with_one_half_left_out``, ``years_with_missing_days``),
         a left-out year with a higher maximum than every year used
         (``extreme_left_out``) and the
         warnings of the fit: a sample of fewer than 10 years (``small_sample``) or of
@@ -615,6 +617,7 @@ def series_frequency(
         )
         hydrological_years = [int(year) for year in half.years]
         incomplete_years = half.incomplete_years
+        notices = half_year_notices(half.left_out, half.values, "max")
         source = "half_years"
     else:
         series, notices = load_valid_series(
@@ -1086,7 +1089,8 @@ def series_seasonality(
     OperationOutput
         ``result`` is a :class:`~statystyk.seasonality.ExtremeSeasonality`; the notices
         report removed missing values, years left out or used with missing days
-        (``record_cuts_years``, ``short_years_left_out``, ``years_with_missing_days``),
+        (``record_cuts_years``, ``short_years_left_out``,
+        ``years_with_one_half_left_out``, ``years_with_missing_days``),
         a left-out year with a more extreme value (``extreme_left_out``), extremes
         without a date (``undated_extremes``) and a period shorter than 30 years
         (``short_reference_period``).
@@ -1125,7 +1129,11 @@ def series_seasonality(
             date_column=date_column,
         )
         extremes, undated = half_year_extremes(half, statistic)
-        notices = []
+        notices = half_year_notices(
+            annual_extremes_from_half_years(half, statistic).left_out,
+            np.array([item.value for item in extremes]),
+            statistic,
+        )
         if undated:
             notices.append(
                 notice("undated_extremes", count=len(undated), years=undated)
@@ -1496,7 +1504,8 @@ def series_homogeneity(
     OperationOutput
         ``result`` is a :class:`HomogeneityAnalysis`; the notices report removed
         missing values, years left out or used with missing days
-        (``record_cuts_years``, ``short_years_left_out``, ``years_with_missing_days``),
+        (``record_cuts_years``, ``short_years_left_out``,
+        ``years_with_one_half_left_out``, ``years_with_missing_days``),
         a left-out year with a more extreme value (``extreme_left_out``), the tests
         that reject homogeneity at ``alpha`` (``homogeneity_rejected``), a series too
         short for Pettitt's test to reject at ``alpha`` (``pettitt_cannot_reject``) and
@@ -1549,6 +1558,7 @@ def series_homogeneity(
         )
         hydrological_years = [int(year) for year in half.years]
         left_out = half.incomplete_years
+        notices = half_year_notices(half.left_out, half.values, "max")
         source = "half_years"
     else:
         series, notices = load_valid_series(
