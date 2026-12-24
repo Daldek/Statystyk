@@ -60,6 +60,18 @@
         "null",
         "array"
       ]
+    },
+    "incomplete_years": {
+      "type": [
+        "null",
+        "array"
+      ]
+    },
+    "years_with_missing_days": {
+      "type": [
+        "null",
+        "array"
+      ]
     }
   }
 }

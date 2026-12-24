@@ -54,8 +54,7 @@ from typing import Final, Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError, JsonResultMixin
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
 
 from statystyk._hydrological_year import (

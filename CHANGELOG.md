@@ -4,6 +4,112 @@ All notable changes to Statystyk. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.4.0] - 2026-12-24
+
+### Added
+
+- The settings `port`, `hosts` and `job_limit` of `statystyk server`, and the keys of its
+  clients (Nogat AGI-6.13): `keys/statystyk-front.key` or the file
+  `STATYSTYK_FRONT_KEY_FILE` names. `config show` gives each credential's `state`,
+  `files`, `source` and `hidden`.
+- `series mean-vector` takes `calm`, the calm threshold of `series rose`, and returns
+  `calm`, `calm_count` and `calms_without_direction`.
+- Notices that say when a result needs care: `serial_correlation` (`series trend`,
+  `series homogeneity`: the values are not independent, so the tests reject too often),
+  `pettitt_cannot_reject` (`series homogeneity`: the series is too short for Pettitt's
+  test at `alpha`) and `directions_in_tens` (`series rose`: directions in tens of degrees
+  fill the sectors unevenly). The formula `lag_one_correlation` is behind the first.
+- USAGE, "Reading a test": what a p-value does not say, independence, short series and
+  the choice of the split.
+- `ad_inconclusive_levels` of each fit of `series frequency` and the notice
+  `ad_critical_values_inflated`: the levels at which an A² below its critical value is no
+  acceptance of the fit, which for Pearson III and Weibull are often all.
+- The notice `narrow_intervals` (`series frequency`): the maximum-likelihood intervals of a
+  GEV, Pearson III or Weibull fit to fewer than 60 values are too narrow.
+- `usable_years`, `record_cut_years`, `annual_extremes`, `MIN_YEAR_DAYS` and their results
+  `UsableYears`, `AnnualExtremes`, `YearDays` and `YearLeftOut` in `statystyk.__all__`: which
+  hydrological years have annual values, one rule for the tools.
+- `fit_l_moments` in `statystyk.__all__`, which Hydrolog's tests compare with, and
+  `tens_in_sectors`, which tells of directions in tens that favour some sectors of a rose.
+- Szkarpawa's contract suite runs on Statystyk (`tests/contract/test_tool_contract.py`):
+  the error of every command on the command line (Nogat ERR-3), the MCP server and the
+  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), the library (AGI-7.1)
+  and the server against Tuga's conformance suite (AGI-6.13).
+
+### Changed
+
+- **A hydrological year of a daily series counts from 300 days with a value** in `series
+  frequency`, `series homogeneity` and `series seasonality`; it needed every day. The option
+  `min_year_days` moves the limit, `366` asks for every day as before. A year that the
+  record begins or ends inside still never counts. The years used with missing days come
+  with their days (`years_with_missing_days`), and a year left out with a higher maximum
+  than every year used is named (`extreme_left_out`). The notice `incomplete_years` gives
+  way to `record_cuts_years` and `short_years_left_out`; the field stays. The default is
+  wider than the limits in use (WMO-No. 1029 reports 5 or 10 % of missing days; KZGW 2017
+  has no rule), and neither source asked for complete years, as the texts said. To do: set
+  `366` for a study that needs whole years, and compute stored
+  results of series with gaps again ([ADR-005](docs/decisions/005-how-complete-a-year-must-be-to-count.md)).
+- **A year of IMGW-PIB's half-years left out for a missing half is told** in `series
+  frequency`, `series homogeneity` and `series seasonality`: the notice
+  `years_with_one_half_left_out` names these years, and `extreme_left_out` each whose known
+  half-year is above every year used (for minima: below), with its value and date;
+  `days_with_data` is then `null`. They were left out without a notice. The results do not
+  change. The message of `extreme_left_out` no longer gives the days, which stay in its
+  details.
+- **`statystyk server` listens on `127.0.0.1:8071`**, the port Nogat's registry gives
+  Statystyk (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address,
+  or keep the old one with `--port`, `STATYSTYK_PORT` or `port` in `[statystyk]`.
+- **The run key of the server comes from a file only** (Nogat DEV-13.1). To do: move it to
+  `~/.config/nogat/keys/statystyk-api.key`, mode `0600`, or to the file
+  `STATYSTYK_API_KEY_FILE` names, and unset `STATYSTYK_API_KEY`, which now stops the
+  server and `config show`; a blank `STATYSTYK_API_KEY_FILE` stops them too.
+- The server is that of Szkarpawa 0.7.0, whose CHANGELOG lists each
+  change: it answers `403` for a host that is not `localhost`, a loopback address,
+  `--host` or in `hosts`, `429` above 300 requests of a client in 60 s, and `api` of
+  `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
+  or the address behind `--host 0.0.0.0` in `hosts`; raise `request_limit` for a client
+  that sends more.
+- **`series mean-vector` counts calms without a direction as vectors of length 0**; they
+  were left out as missing. The mean and the resultant magnitude of such a series are
+  lower, by the share of its calms without a direction; the direction and the steadiness
+  are the same. A magnitude of 0 is always a calm. A pair with a missing direction and a
+  magnitude that is no calm stays missing.
+- **A provider's code of a gap is refused** in every series, the half-years and the
+  magnitudes of pairs: IMGW-PIB's 99999.999, 9999 (a column `H` in cm) and 99.9 (`T` in
+  degC), GRDC's -999 (`Q`, or a series of an unnamed variable without other negative
+  values). They were computed with. The error is `validation_error` with `details.reason`
+  `gap_code`, the count and the first date. To do: leave the cell empty (`null` inline)
+  where there is no value ([ADR-004](docs/decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md)).
+- The notices `outside_support` and `ks_test_approximate` say when a low K-S or A² is no
+  acceptance of a fit.
+- `computation_version` 5 for `series homogeneity`, 4 for `series frequency` and `series
+  seasonality`, 3 for `series mean-vector`, `series rose` and `series trend`, 2 for the other
+  commands of a series: compute stored results again. Numbers change in `series
+  mean-vector` and, for a daily series with gaps, in the first three; the others change
+  notices, fields and errors.
+- The install commands of the README, USAGE and the agent guides name the
+  release that runs (they named `v0.2.1`); the contract suite compares them with it.
+- Statystyk imports only Szkarpawa's public names (Nogat AGI-7.1); it needs
+  Szkarpawa 0.7.0, whose changes come with it: a page of `commands schema` ends
+  before 20,000 characters.
+- The description of `aggregate daily` is within the 600 characters an MCP tool has.
+- Szkarpawa is pinned at its release tag `v0.7.0` (Nogat REL-5.3).
+
+### Fixed
+
+- FORMULAS, `annual_duration_curves`: a year with a missing day is no longer said to be
+  left out as for the annual extremes, which take years from 300 days.
+- The documentation of the homogeneity tests no longer recommends Pettitt's
+  `change_point_year` as `split_year`: the p-values of the other two tests are then too
+  small.
+- FORMULAS: the step of the harmonics' time at the turn of a leap year (0.25 days, not
+  1.25), and the mean date of single leap-year dates from March to August, one day late.
+
+### Documentation
+
+- The README links the Polish handbook of applied hydrology in Hydrolog's repository,
+  which explains the formulas of Statystyk.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added

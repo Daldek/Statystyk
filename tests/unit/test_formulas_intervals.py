@@ -19,7 +19,7 @@ import numpy as np
 import pytest
 from hypothesis import given
 from scipy.stats import genextreme, weibull_min
-from szkarpawa.exceptions import InvalidParameterError
+from szkarpawa import InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Case,
     FormulaSpec,
@@ -190,8 +190,9 @@ def test_the_bootstrap_reads_the_samples_of_the_critical_values_of_a_squared():
         label: float(np.quantile(statistics, 1.0 - level))
         for label, level in {"15%": 0.15, "5%": 0.05, "1%": 0.01}.items()
     }
-    found = _ad_critical_values(name, parameters, size)
-    assert found is not None
+    bootstrap = _ad_critical_values(name, parameters, size)
+    assert bootstrap is not None
+    found, _ = bootstrap
     for label, value in expected.items():
         assert_within(
             found[label],

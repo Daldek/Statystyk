@@ -56,12 +56,12 @@ without dates, whole numbers.
 
 Errors
 ------
-A missing file is :class:`~szkarpawa.exceptions.NotFoundError`; an unreadable or
+A missing file is :class:`~szkarpawa.NotFoundError`; an unreadable or
 malformed file (encoding, syntax, missing column, bad number or date) is
-:class:`~szkarpawa.exceptions.InputDataError` with ``details`` ``path`` and ``reason``
+:class:`~szkarpawa.InputDataError` with ``details`` ``path`` and ``reason``
 (and ``column``, ``row`` -- the 1-based data row -- ``value``, ``available`` where they
 apply). A wrong combination of inline arguments is
-:class:`~szkarpawa.exceptions.InvalidParameterError` with ``details.option``.
+:class:`~szkarpawa.InvalidParameterError` with ``details.option``.
 """
 
 from __future__ import annotations
@@ -81,13 +81,13 @@ from typing import (
     TYPE_CHECKING,
     Any,
     Final,
+    NamedTuple,
     NoReturn,
 )
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import cite
-from szkarpawa.exceptions import InputDataError, InvalidParameterError, NotFoundError
+from szkarpawa import InputDataError, InvalidParameterError, NotFoundError, cite
 
 from statystyk._attribution import (
     CSV_COLUMNS,
@@ -116,6 +116,7 @@ _NUMBER = re.compile(r"[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?")
 _DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})(?:[T ]00:00(?::00(?:\.0+)?)?)?")
 _UNIT_SUFFIX = re.compile(r"\s*\[[^\]]*\]\s*$")
 _MISSING_TOKENS = frozenset({"", "nan", "na", "n/a", "null", "none"})
+_UNIT = re.compile(r"\[([^\]]*)\]\s*$")
 _MAX_LISTED = 20
 _SHOWN_CHARS = 60
 
@@ -403,6 +404,168 @@ class Table:
         ]
 
 
+class GapCode(NamedTuple):
+    """A number a provider writes in its files where it has no value.
+
+    Attributes
+    ----------
+    value : float
+        The number, as the provider's files print it.
+    variables : tuple of str
+        The columns it stands for, as IMGW-PIB's variables are named: ``"Q"`` (a
+        discharge), ``"H"`` (a stage), ``"T"`` (a water temperature).
+    unit : str or None
+        The unit of the provider's file: in a column that declares another one the
+        number may be a measurement. ``None``: a code in every unit.
+    provider : str
+        Whose code it is.
+    source : str
+        The provider's document that says so.
+    """
+
+    value: float
+    variables: tuple[str, ...]
+    unit: str | None
+    provider: str
+    source: str
+
+
+_IMGW_FORMATS: Final = (
+    "https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/"
+)
+_IMGW_GAP: Final = GapCode(
+    99999.999,
+    ("Q", "H", "T"),
+    None,
+    "IMGW-PIB",
+    f"{_IMGW_FORMATS}polroczne_i_roczne/POLR_publiczne_format.txt",
+)
+_GRDC_GAP: Final = GapCode(
+    -999.0, ("Q",), None, "GRDC", "https://grdc.bafg.de/help/faq"
+)
+GAP_CODES: Final[tuple[GapCode, ...]] = (
+    # "Przepływ 99999.999 albo NULL oznacza, że przepływ w tym dniu nie był
+    # opracowywany" (dobowe); "Wartość stanu wody/przepływu/temperatury wody równa
+    # 99999.999 albo NULL oznacza przerwy w obserwacjach" (polroczne_i_roczne)
+    _IMGW_GAP,
+    # "Stan wody 9999 albo NULL oznacza brak danych w bazie"
+    GapCode(
+        9999.0,
+        ("H",),
+        "cm",
+        "IMGW-PIB",
+        f"{_IMGW_FORMATS}dobowe/CODZ_publiczne_format.txt",
+    ),
+    # "Temperatura 99.9 albo NULL oznacza brak danych w bazie"
+    GapCode(
+        99.9,
+        ("T",),
+        "degC",
+        "IMGW-PIB",
+        f"{_IMGW_FORMATS}dobowe/CODZ_publiczne_format.txt",
+    ),
+    # "the monthly column shows -999.000 because the statistical requirements for
+    # calculation are not fulfilled"
+    _GRDC_GAP,
+)
+"""The codes of a gap that the commands refuse, from the providers' documentation
+(ADR-004). A value is a code when it equals the number the provider's files print,
+never when it is near it."""
+
+
+def _codes_of(values: NDArray[np.float64], name: str | None) -> tuple[GapCode, ...]:
+    """Return the codes that no value of a column can be.
+
+    ``name`` is the column's name with its unit suffix (``"H [cm]"``). A column named
+    Q, H or T holds that variable. Of any other, whose variable Statystyk does not
+    know, 99999.999 is a code, and -999 when no other value is below 0: a sea level
+    or a temperature with negative values may be -999 in some unit.
+    """
+    base = None if name is None else _UNIT_SUFFIX.sub("", name).strip()
+    if base in ("Q", "H", "T"):
+        found = _UNIT.search(name or "")
+        unit = found[1].strip() if found else None
+        return tuple(
+            code
+            for code in GAP_CODES
+            if base in code.variables
+            and (None in (unit, code.unit) or unit == code.unit)
+        )
+    others = values[(values < 0.0) & (values != _GRDC_GAP.value)]
+    return (_IMGW_GAP,) if others.size else (_IMGW_GAP, _GRDC_GAP)
+
+
+def refuse_gap_codes(
+    values: NDArray[np.float64],
+    *,
+    option: str,
+    name: str | None = None,
+    column: str | None = None,
+    path: Path | None = None,
+    dates: NDArray[Any] | None = None,
+) -> None:
+    """Refuse values that are a provider's code of a gap (:data:`GAP_CODES`).
+
+    A gap of a series is an empty cell, ``null`` or an absent date, which every
+    command knows how to treat; a code is a number, which would be computed with.
+
+    Parameters
+    ----------
+    values : numpy.ndarray
+        The values as their input gives them; ``NaN`` where missing.
+    option : str
+        The option that gave the values, for the error.
+    name : str, optional
+        The variable with its unit suffix (``"H [cm]"``), as a column is named.
+    column : str, optional
+        The column of the file, by default ``name``.
+    path : pathlib.Path, optional
+        The file the values come from.
+    dates : numpy.ndarray, optional
+        The date of each value.
+
+    Raises
+    ------
+    InvalidParameterError
+        ``details.reason`` ``gap_code`` with ``value``, ``count``, ``first_row`` (from
+        1), ``first_date`` when dates are given, and the ``provider`` and ``source``
+        of the code.
+    """
+    for code in _codes_of(values, name):
+        rows = np.flatnonzero(values == code.value)
+        if not rows.size:
+            continue
+        first = int(rows[0])
+        placed: dict[str, object] = {}
+        if path is not None:
+            placed["path"] = str(path)
+        if path is not None or column is not None:
+            placed["column"] = column or name
+        where = f"row {first + 1}"
+        if dates is not None:
+            where = placed["first_date"] = str(dates[first])
+        origin = (
+            f"Option {option!r}"
+            if path is None
+            else f"{path}, column {column or name!r}"
+        )
+        raise InvalidParameterError(
+            f"{origin}: {rows.size} value(s) equal {code.value:.10g}, "
+            f"{code.provider}'s code of a gap, the first at {where}",
+            details={
+                "option": option,
+                "reason": "gap_code",
+                "value": code.value,
+                "count": int(rows.size),
+                "first_row": first + 1,
+                **placed,
+                "provider": code.provider,
+                "source": code.source,
+            },
+            hint="Leave the cell empty (null inline) where there is no value.",
+        )
+
+
 def _table_from_csv(path: Path, text: str) -> Table:
     lines = [line for line in text.splitlines() if line.strip()]
     if not lines:
@@ -504,11 +667,14 @@ class SeriesColumns:
         ``"date"`` for daily values (``step`` ``day``), else ``None``.
     year : str or None
         ``"year"`` for annual values (``step`` ``year``), else ``None``.
+    unit : str
+        The unit of the values, the document's ``unit``.
     """
 
     value: str
     date: str | None
     year: str | None
+    unit: str
 
 
 def _series_payload(document: Mapping[str, Any], source: _Source) -> object:
@@ -612,8 +778,8 @@ def _table_from_series(path: Path, payload: object, attribution: Attribution) ->
             reason="missing_field",
             fields=missing,
         )
-    for name in ("name", "unit"):
-        _series_field(payload, name, source)
+    _series_field(payload, "name", source)
+    unit = _series_field(payload, "unit", source)
     variable = _series_field(payload, "variable", source)
     for name, choices in _SERIES_CHOICES.items():
         if name in allowed and payload[name] not in choices:
@@ -651,6 +817,7 @@ def _table_from_series(path: Path, payload: object, attribution: Attribution) ->
             value=variable,
             date=key if step == "day" else None,
             year=key if step == "year" else None,
+            unit=unit,
         ),
     )
 
@@ -1006,6 +1173,12 @@ def _series_from_table(
     years = None if year_column is None else _table_years(table, year_column)
     if len(values) == 0:
         source.fail("the file has no data rows", reason="empty")
+    name = table.resolve_column(value_column)
+    if document is not None:  # its column has no suffix, its unit a field
+        name = f"{name} [{document.unit}]"
+    refuse_gap_codes(
+        values, option="value_column", name=name, path=table.source, dates=dates
+    )
     return Series(values=values, dates=dates, source=str(table.source), years=years)
 
 
@@ -1062,7 +1235,8 @@ def load_series(
     InvalidParameterError
         If the source is ambiguous or missing, file options are mixed with inline
         values, years are given with dates, the lengths differ, inline years are not
-        whole numbers or not strictly increasing, or dates are required but absent.
+        whole numbers or not strictly increasing, dates are required but absent, or a
+        value is a provider's code of a gap (``gap_code``, :func:`refuse_gap_codes`).
     NotFoundError
         If ``input_file`` does not exist.
     InputDataError
@@ -1134,6 +1308,7 @@ def load_series(
             "Option 'dates' is required: this command needs dates",
             details={"option": "dates", "reason": "required"},
         )
+    refuse_gap_codes(numbers_array, option="values", dates=date_array)
     year_array = None if years is None else _inline_years(years, len(numbers_array))
     return Series(
         values=numbers_array, dates=date_array, source="inline", years=year_array
@@ -1168,6 +1343,7 @@ def load_columns(
     input_file: str | os.PathLike[str] | None,
     columns: Mapping[str, tuple[str, str | None]],
     optional: Sequence[str] = (),
+    codes_kept: Sequence[str] = (),
 ) -> Columns:
     """Load several numeric columns from inline lists or from one file.
 
@@ -1186,6 +1362,9 @@ def load_columns(
         (``{"directions": ("direction_column", "dir")}``).
     optional : sequence of str, optional
         The keys that may be left out; the others are required.
+    codes_kept : sequence of str, optional
+        The keys whose codes of a gap are not refused here (directions, for which
+        :mod:`statystyk.directions` has its own rule).
 
     Returns
     -------
@@ -1237,6 +1416,11 @@ def load_columns(
             out[key] = table.numbers(name, option=option)
         if table.n_rows == 0:
             _Source(path=table.source).fail("the file has no data rows", reason="empty")
+        for key, name in names.items():
+            if key not in codes_kept:
+                refuse_gap_codes(
+                    out[key], option=columns[key][0], name=name, path=table.source
+                )
         return Columns(values=out, source=str(table.source), columns=names)
     for option, name in columns.values():
         if name is not None:
@@ -1271,6 +1455,9 @@ def load_columns(
             f"Option {first!r}: must not be an empty list",
             details={"option": first, "reason": "empty"},
         )
+    for key in out:
+        if key not in codes_kept:
+            refuse_gap_codes(out[key], option=key)
     return Columns(values=out, source="inline", columns={})
 
 
@@ -1386,8 +1573,9 @@ def load_half_years(
     Raises
     ------
     InvalidParameterError
-        If neither or both of ``path`` and ``records`` are given, or ``records`` fail
-        as a file would (``details.option`` ``half_years``, the same reasons).
+        If neither or both of ``path`` and ``records`` are given, ``records`` fail
+        as a file would (``details.option`` ``half_years``, the same reasons), or a
+        value is a provider's code of a gap (``gap_code``).
     NotFoundError
         If the file does not exist.
     InputDataError
@@ -1463,6 +1651,23 @@ def _half_years_of_table(table: Table, parameter: str, option: str) -> HalfYearV
         rows[(year, period)] = row
     if not rows:
         source.fail("the file has no data rows", reason="empty")
+    starts_on = np.array(
+        [
+            f"{year}-05-01" if period == "summer" else f"{year - 1}-11-01"
+            for year, period in rows  # in the order of the rows
+        ]
+    )
+    for stat, column in numbers.items():
+        name = table.resolve_column(f"{parameter}_{stat}", option=option)
+        found = _UNIT.search(name)
+        refuse_gap_codes(
+            column,
+            option=option,
+            name=f"{parameter} {found[0]}" if found else parameter,
+            column=name,
+            path=table.source if option == "half_year_file" else None,
+            dates=starts_on,
+        )
     years = sorted({year for year, _ in rows})
 
     def values(period: str, stat: str) -> NDArray[np.float64]:

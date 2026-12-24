@@ -10,18 +10,18 @@ Use it on numbers or local CSV/JSON files; it computes offline, with no network 
 
 - measurement series of IMGW-PIB and ČHMÚ: Obserwator exports them (`obserwator series export`), Archiwista hands them off (`hydrolog-series/1`);
 - hydrological quantities (characteristic flows WQ to NNQ, low flows, baseflow, the flow regime, runoff volumes, hydrographs, routing): use Hydrolog;
-- meteorological statistics (precipitation, SPI, spells, air temperature, snow cover): use Hydrolog's `meteo` group.
+- meteorological statistics (precipitation, SPI, spells, air temperature, snow cover): use Meteorolog (`meteorolog climate`).
 
 ## Install
 
-Python >= 3.12: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.2.1"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
+Python >= 3.12: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.4.0"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
 
 ## Interfaces
 
 - Python: <!-- statystyk:python_example --> (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema`, `format_command` and `parse_command` of `statystyk`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `statystyk.SzkarpawaError` subclasses (`code`, `hint`, `details`).
 - CLI: `statystyk <group> <verb> --option value --json`, e.g. <!-- statystyk:cli_example -->. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--return-periods 10,50,100`), objects JSON text. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
 - MCP: `statystyk mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]`. `--allow-dir` can be repeated; `--tools` selects families (a command group or `core`). A tool is named like the `operation_id`, its arguments are the options.
-- REST: `statystyk server [--host HOST] [--port PORT]` (127.0.0.1:8070): `POST /api/v1/<group>/<verb>` with the options as a JSON object, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`. The server takes no file path: give `values` and `dates` (or `half_years`) in the request.
+- REST: `statystyk server [--host HOST] [--port PORT]` (127.0.0.1:8071): `POST /api/v1/<group>/<verb>` with the options as a JSON object, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`. The server takes no file path: give `values` and `dates` (or `half_years`) in the request.
 - Settings: `statystyk config show` prints each setting with its source.
 
 ## Workflow rules

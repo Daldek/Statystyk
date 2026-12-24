@@ -23,7 +23,7 @@ from collections.abc import Callable
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 from szkarpawa.nogat_formulas import Bounds, FormulaSpec, assert_coverage
 
 from statystyk.frequency import (

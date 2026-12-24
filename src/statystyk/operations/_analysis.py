@@ -9,6 +9,8 @@ of ``stats``, ``hydrometrics`` and ``network`` need:
 * the reference period of a dated series: the hydrological years ``first_year`` to
   ``last_year`` (:func:`check_years`, :func:`select_years`) and the notice of a period
   shorter than the recommended 30 years (:func:`reference_period_notices`);
+* the annual extremes of the years that count and the notices of the others
+  (:func:`extremes_of_years`, :func:`year_notices`);
 * the checks the catalog applies to options (:func:`check_choice`,
   :func:`check_open_unit_interval`), repeated here because the operations are also
   called directly from Python, without the catalog in front of them.
@@ -19,16 +21,22 @@ from __future__ import annotations
 import math
 import os
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa.catalog.envelope import Notice
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError, Notice
 
-from statystyk._hydrological_year import hydrological_year
+from statystyk._hydrological_year import (
+    AnnualExtremes,
+    YearLeftOut,
+    annual_extremes,
+    hydrological_year,
+    record_cut_years,
+)
 from statystyk.catalog.inputs import Series, load_series
 from statystyk.catalog.notices import notice
+from statystyk.half_years import HalfYearLeftOut
 
 __all__ = [
     "MIN_REFERENCE_YEARS",
@@ -37,11 +45,13 @@ __all__ = [
     "check_years",
     "dates_of",
     "drop_missing",
+    "extremes_of_years",
     "load_valid_series",
     "reference_period_notices",
     "require_count",
     "require_values",
     "select_years",
+    "year_notices",
 ]
 
 MIN_REFERENCE_YEARS = 30
@@ -405,3 +415,155 @@ def dates_of(series: Series) -> NDArray[np.datetime64]:
             details={"option": "dates", "reason": "required"},
         )
     return series.dates
+
+
+def extremes_of_years(
+    record: Series,
+    chosen: Series,
+    statistic: Literal["max", "min"],
+    min_year_days: int,
+) -> tuple[AnnualExtremes, list[Notice]]:
+    """Return the annual extremes of the chosen years and what the user must know.
+
+    Parameters
+    ----------
+    record : Series
+        The dated series as loaded, without its missing values: its ends tell which
+        years are cut.
+    chosen : Series
+        Its years to take (:func:`select_years`).
+    statistic : {"max", "min"}
+        The annual maximum or minimum.
+    min_year_days : int
+        The least number of days with a value of a year that counts.
+
+    Returns
+    -------
+    AnnualExtremes
+        The years that count with their extremes, and those left out
+        (:func:`~statystyk._hydrological_year.annual_extremes`).
+    list of Notice
+        The notices of the years (:func:`year_notices`).
+    """
+    days = dates_of(record)
+    extremes = annual_extremes(
+        chosen.values,
+        dates_of(chosen),
+        statistic,
+        min_year_days=min_year_days,
+        cut_years=record_cut_years(days),
+    )
+    return extremes, year_notices(extremes, statistic, days, min_year_days)
+
+
+def year_notices(
+    extremes: AnnualExtremes,
+    statistic: Literal["max", "min"],
+    record_days: NDArray[np.datetime64],
+    min_year_days: int,
+) -> list[Notice]:
+    """Return the notices about the years used and left out.
+
+    The years the record cuts (``record_cuts_years``), those with too few days
+    (``short_years_left_out``), those used with days missing
+    (``years_with_missing_days``), and years left out whose extreme goes beyond every
+    year used (``extreme_left_out``).
+    """
+    notices: list[Notice] = []
+    cut = [item.year for item in extremes.left_out if item.cut]
+    short = [item.year for item in extremes.left_out if not item.cut]
+    if cut:
+        notices.append(
+            notice(
+                "record_cuts_years",
+                years=cut,
+                first_date=str(record_days.min()),
+                last_date=str(record_days.max()),
+            )
+        )
+    if short:
+        notices.append(
+            notice(
+                "short_years_left_out",
+                count=len(short),
+                minimum=min_year_days,
+                years=short,
+            )
+        )
+    gaps = extremes.with_missing_days
+    if gaps:
+        notices.append(
+            notice(
+                "years_with_missing_days",
+                count=len(gaps),
+                total=len(extremes.years),
+                years=[item.year for item in gaps],
+                days_with_data=[item.days_with_data for item in gaps],
+                fewest_days=min(item.days_with_data for item in gaps),
+            )
+        )
+    beyond = _beyond(extremes.values, extremes.left_out, statistic)
+    if beyond:
+        notices.append(
+            _extreme_left_out(
+                beyond, statistic, [item.days_with_data for item in beyond]
+            )
+        )
+    return notices
+
+
+def half_year_notices(
+    left_out: Sequence[HalfYearLeftOut],
+    used: NDArray[np.float64],
+    statistic: Literal["max", "min"],
+) -> list[Notice]:
+    """Return the notices about the years left out for a missing half-year.
+
+    The years (``years_with_one_half_left_out``) and those whose known half-year goes
+    beyond every value ``used`` (``extreme_left_out``; the days with a value are not
+    known).
+    """
+    if not left_out:
+        return []
+    notices = [
+        notice(
+            "years_with_one_half_left_out",
+            count=len(left_out),
+            statistic=statistic,
+            years=[item.year for item in left_out],
+        )
+    ]
+    beyond = _beyond(used, left_out, statistic)
+    if beyond:
+        notices.append(_extreme_left_out(beyond, statistic, None))
+    return notices
+
+
+def _beyond[Year: (YearLeftOut, HalfYearLeftOut)](
+    values: NDArray[np.float64],
+    left_out: Sequence[Year],
+    statistic: Literal["max", "min"],
+) -> list[Year]:
+    """Return the years left out that are more extreme than every value used."""
+    if not values.size:
+        return []
+    if statistic == "max":
+        highest = float(values.max())
+        return [item for item in left_out if item.value > highest]
+    lowest = float(values.min())
+    return [item for item in left_out if item.value < lowest]
+
+
+def _extreme_left_out(
+    years: Sequence[YearLeftOut] | Sequence[HalfYearLeftOut],
+    statistic: Literal["max", "min"],
+    days_with_data: list[int] | None,
+) -> Notice:
+    return notice(
+        "extreme_left_out",
+        statistic=statistic,
+        years=[item.year for item in years],
+        values=[item.value for item in years],
+        dates=[item.date for item in years],
+        days_with_data=days_with_data,
+    )

@@ -27,15 +27,16 @@ from typing import Final, Literal, cast, get_args
 import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import kstest
-from szkarpawa import JsonResultMixin
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError, JsonResultMixin
 
 from statystyk._ranges import typical_range
 from statystyk._types import EmpiricalFrequency, compute_plotting_positions
 from statystyk._warnings import (
+    AdCriticalValuesInflated,
     DistributionLeftOut,
     IntervalNotComputed,
     KsTestApproximate,
+    NarrowIntervals,
     OutsideSupport,
     ShortRecord,
     SmallSample,
@@ -66,6 +67,7 @@ from statystyk.intervals import (
 )
 
 _DEFAULT_RETURN_PERIODS = np.array([2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 500.0, 1000.0])
+_DELTA_MIN_YEARS: Final = 60  # below it the delta method's coverage falls (ADR-004)
 _MIN_RELIABLE_YEARS = 10  # below it the estimates may be unreliable
 # KZGW (2017): the minimum record for flood frequency analysis (one table of ranges)
 _KZGW_MIN_YEARS = int(cast(float, typical_range("flood_frequency", "years").minimum))
@@ -136,6 +138,13 @@ class FrequencyAnalysisResult(JsonResultMixin):
         the distribution fitted to this sample, from a parametric bootstrap
         (:func:`_ad_critical_values`); ``None`` for a method other than
         ``"l_moments"``, whose refits are too slow to bootstrap.
+    ad_inconclusive_levels : list of str or None
+        Levels of ``ad_critical_values`` at which an A² below the critical value is no
+        acceptance of the fit: all when an annual maximum lies outside the support of
+        the fitted distribution, else those not above the share of bootstrap samples
+        whose refit gives no density to some of their values (the warning
+        ``ad_critical_values_inflated``). An A² above a critical value speaks against
+        the fit at any level. ``None`` without ``ad_critical_values``.
     aic : float
         Akaike Information Criterion, from the log-likelihood at the fitted
         parameters (spec ``akaike_information_criterion``); infinite, without the
@@ -165,11 +174,12 @@ class FrequencyAnalysisResult(JsonResultMixin):
     ad_critical_values: dict[str, float] | None
     aic: float
     intervals: list[ConfidenceInterval] = field(default_factory=list)
+    ad_inconclusive_levels: list[str] | None = None
 
 
 def _ad_critical_values(
     name: str, parameters: tuple[float, float, float], size: int
-) -> dict[str, float] | None:
+) -> tuple[dict[str, float], float] | None:
     """Critical values of A² of an L-moments fit, by a parametric bootstrap.
 
     With the parameters estimated from the sample, the distribution of A² is much
@@ -183,19 +193,25 @@ def _ad_critical_values(
     the seed and the refits are those of the spec ``quantile_interval_bootstrap``,
     which reads the interval of the quantiles from the same refits (ADR-0074). A
     sample that the L-moments cannot fit is left out.
+
+    Returns the values by level and the share of the samples to some value of which
+    their refit gives no density: their A² holds the constant ``cdf_clip``, not a
+    distance, and lies among the highest.
     """
     refits = _bootstrap_refits(name, *parameters, size)
     if not refits.kept.size:
         return None
     shape, loc, scale = (refits.parameters[:, k, None] for k in range(3))
+    samples = refits.samples[refits.kept]
     with np.errstate(all="ignore"):
-        statistics = _a_squared(
-            _DISTRIBUTIONS[name].cdf(refits.samples[refits.kept], shape, loc, scale)
-        )
-    return {
+        statistics = _a_squared(_DISTRIBUTIONS[name].cdf(samples, shape, loc, scale))
+        densities = _DISTRIBUTIONS[name].logpdf(samples, shape, loc, scale)
+    outside = float(np.mean(~np.isfinite(densities).all(axis=1)))
+    values = {
         label: float(np.quantile(statistics, 1.0 - level))
         for label, level in _AD_LEVELS.items()
     }
+    return values, outside
 
 
 _ESTIMATORS: Final = {
@@ -698,11 +714,25 @@ class FrequencyAnalysis:
         # Anderson-Darling: the critical values of this fit by a parametric
         # bootstrap, for the L-moments only (the other refits are too slow)
         ad_stat = anderson_darling(self._data, name, shape, loc, scale)
-        ad_critical = (
+        bootstrap = (
             _ad_critical_values(name, (shape, loc, scale), self._data.size)
             if fit_method == "l_moments"
             else None
         )
+        ad_critical: dict[str, float] | None = None
+        inconclusive: list[str] | None = None
+        if bootstrap is not None:
+            ad_critical, share = bootstrap
+            inconclusive = [
+                label for label, level in _AD_LEVELS.items() if level <= share
+            ]
+            if inconclusive:
+                warnings.warn(
+                    AdCriticalValuesInflated(
+                        distribution=name, share=share, levels=inconclusive
+                    ),
+                    stacklevel=3,
+                )
 
         # AIC: infinite, without the formula, where a value has no density (the
         # precondition values_within_support of its spec)
@@ -715,6 +745,8 @@ class FrequencyAnalysis:
                 stacklevel=3,
             )
             aic = math.inf
+            if ad_critical is not None:
+                inconclusive = list(_AD_LEVELS)
         else:
             aic = akaike_information_criterion(self._data, name, shape, loc, scale)
 
@@ -734,6 +766,7 @@ class FrequencyAnalysis:
             ks_valid=False,
             ad_statistic=ad_stat,
             ad_critical_values=ad_critical,
+            ad_inconclusive_levels=inconclusive,
             aic=aic,
             intervals=self._intervals(name, fit_method, (shape, loc, scale)),
         )
@@ -780,6 +813,15 @@ class FrequencyAnalysis:
                     self._variable,
                     "maxima",
                 )
+                if name != "log_normal" and self._data.size < _DELTA_MIN_YEARS:
+                    warnings.warn(
+                        NarrowIntervals(
+                            distribution=name,
+                            years=int(self._data.size),
+                            minimum=_DELTA_MIN_YEARS,
+                        ),
+                        stacklevel=4,
+                    )
                 return interval_entries(levels, "delta", delta.lower, delta.upper)
         except InvalidParameterError as exc:
             if exc.details.get("constraint") not in (

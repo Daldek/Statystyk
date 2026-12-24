@@ -2,8 +2,8 @@
   "commands": [
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Maximum, mean, median, minimum and count for each day of the hydrological year (1 = 1 Nov, up to 366) over all years. Days are counted: from 1 Mar a leap year's day is one higher, so a later day pools two dates and day 366 holds leap years only. Use for daily regime curves; for monthly values use `aggregate monthly`. Needs dates; NaN is skipped. The result is arrays of equal length.",
+      "computation_version": 2,
+      "description": "Maximum, mean, median, minimum and count for each day of the hydrological year (1 = 1 Nov, up to 366) over all years. Days are counted: from 1 Mar a leap year's day is one higher, so a later day pools two dates and day 366 holds leap years only. Use for daily regime curves; for monthly values use `aggregate monthly`. Needs dates; NaN is skipped. Results are arrays of equal length.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -177,7 +177,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "For months 1–12: maximum, mean, median, minimum, standard deviation, variation coefficient, skewness and the confidence interval of the long-term mean from the yearly means of the month. The variation coefficient is null for a month with a value below 0 or all 0. Use for monthly regime tables; for daily values use `aggregate daily`.",
       "effects": {
         "destructive": false,
@@ -775,7 +775,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Returns the `statystyk-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -837,10 +837,10 @@
         },
         {
           "default": 5,
-          "description": "Number of commands on one page.",
+          "description": "Most commands on one page; a page also ends before 20,000 characters.",
           "i18n": {
             "pl": {
-              "description": "Liczba komend na jednej stronie."
+              "description": "Najwięcej komend na jednej stronie; strona kończy się też przed 20 tys. znaków."
             }
           },
           "max": 50,
@@ -878,8 +878,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
+      "computation_version": 2,
+      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -888,7 +888,8 @@
         "writes": "none"
       },
       "errors": [
-        "validation_error"
+        "validation_error",
+        "io_error"
       ],
       "examples": [
         {
@@ -896,12 +897,10 @@
           "result": {
             "credentials": [
               {
-                "name": "STATYSTYK_API_KEY",
-                "present": false
+                "name": "STATYSTYK_FRONT_KEY"
               },
               {
-                "name": "STATYSTYK_API_KEY_FILE",
-                "present": false
+                "name": "STATYSTYK_API_KEY"
               }
             ],
             "store": null
@@ -914,10 +913,10 @@
       "function": "szkarpawa.catalog.config.config_show",
       "i18n": {
         "pl": {
-          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, czy ustawiono każdą zmienną danych uwierzytelniających (nigdy jej wartość) i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
+          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
           "rules": [
             "Z `settings[].source` odczytasz, skąd wynika wartość.",
-            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają tylko `present`, nigdy wartości."
+            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
           ],
           "summary": "Pokaż obowiązujące ustawienia narzędzia i źródło każdego."
         }
@@ -936,13 +935,13 @@
       },
       "rules": [
         "Read `settings[].source` to see why a value applies.",
-        "The tool has no store: `store` is null. A credential shows `present`, never its value."
+        "The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value."
       ],
       "summary": "Show the effective settings of the tool and the source of each."
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "The value equalled or exceeded on p % of the days (Weibull positions m/(n+1)) over the period or one month, and the days of each class (equal width or logarithmic) with the cumulative days including higher and lower, split by hydrological month, and the median annual curve with its `intervals`. For Rybczyński zones use `hydrometrics water-level-zones`.",
       "effects": {
         "destructive": false,
@@ -1309,7 +1308,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 4,
       "description": "Fits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.",
       "effects": {
         "destructive": false,
@@ -1401,8 +1400,8 @@
           "description": "Dopasowuje rozkłady log-normalny, GEV, Pearsona III i Weibulla do maksimów rocznych (domyślnie L-momenty; największa wiarygodność, momenty, najmniejsze kwadraty albo wszystkie metody naraz) i podaje kwantyle z przedziałami ufności (`intervals`) i miarami zgodności (KS, A², AIC). Do przepływów miarodajnych; niżówki: `hydrolog stats low-flow`.",
           "rules": [
             "Podaj maksima roczne bez dat, szereg dobowy z datami albo `half_year_file`.",
-            "Sprawdź `notices`: `incomplete_years`, próby krótsze niż 30 lat, `interval_not_computed`.",
-            "Porządkuj rozkłady wg `aic`; p-value KS jest orientacyjne; `ad_critical_values` tylko dla L-momentów."
+            "Sprawdź `notices`: `extreme_left_out`, próby krótsze niż 30 lat, `interval_not_computed`.",
+            "Porządkuj rozkłady wg `aic`; p-value KS jest orientacyjne; A² poniżej wartości krytycznej nie potwierdza rozkładu na poziomach `ad_inconclusive_levels`."
           ],
           "summary": "Oblicz kwantyle wezbrań dla okresów powtarzalności z maksimów rocznych"
         }
@@ -1426,10 +1425,10 @@
       "operation_id": "statystyk_series_frequency",
       "options": [
         {
-          "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken for the complete hydrological years Nov–Oct). Give long series in a file (`input_file`).",
+          "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken of the hydrological years Nov–Oct, see `min_year_days`). Give long series in a file (`input_file`).",
           "i18n": {
             "pl": {
-              "description": "Szereg w kolejności czasowej: maksima roczne (bez `dates`) albo wartości dobowe (z `dates`; maksima roczne są wtedy wybierane dla kompletnych lat hydrologicznych XI–X). Długie szeregi podawaj w pliku (`input_file`)."
+              "description": "Szereg w kolejności czasowej: maksima roczne (bez `dates`) albo wartości dobowe (z `dates`; maksima roczne są wtedy wybierane z lat hydrologicznych XI–X, zob. `min_year_days`). Długie szeregi podawaj w pliku (`input_file`)."
             }
           },
           "items": "number",
@@ -1697,6 +1696,20 @@
           "type": "integer"
         },
         {
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+          "i18n": {
+            "pl": {
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne. Domyślne 300 to granica Statystyka, łagodniejsza od zwykle stosowanych (329–350). 366 oznacza każdy dzień: tak, gdy maksimum ma być na pewno najwyższe w roku (KZGW 2017) albo jak w charakterystykach IMGW-PIB. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
+          "required": false,
+          "type": "integer"
+        },
+        {
           "default": 0.95,
           "description": "Confidence level of the quantiles' `intervals`, in the open interval (0, 1), e.g. 0.95, or a list of distinct levels, e.g. [0.95, 0.68] (results in that order).",
           "examples": [
@@ -1740,8 +1753,8 @@
       },
       "rules": [
         "Pass annual maxima without dates, a daily series with dates or `half_year_file`.",
-        "Check `notices`: `incomplete_years`, samples under 30 years, `interval_not_computed`.",
-        "Rank by `aic`; KS p-value is indicative; `ad_critical_values` only for L-moments."
+        "Check `notices`: `extreme_left_out`, under 30 years, `interval_not_computed`.",
+        "Rank by `aic`; KS p-value is indicative; a low A² proves nothing at `ad_inconclusive_levels`."
       ],
       "summary": "Compute flood quantiles for return periods from annual maxima",
       "typical_ranges": [
@@ -1766,7 +1779,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Least squares fit of the mean and 1–4 harmonics of period 365.25 d on the day of the hydrological year (1 = 1 Nov), over the period and each year of 300+ values: each harmonic's amplitude, day of its first maximum and share of the variance. Needs no gap of 365.25/(2·harmonics) days and values not all equal. For the annual cycle of water or air temperature or flow; daily means: `aggregate daily`.",
       "effects": {
         "destructive": false,
@@ -1986,7 +1999,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 5,
       "description": "Compares the annual maxima before and after `split_year` (default: the halves) by the two-sided Mann-Whitney U and two-sample Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change point. Use before `series frequency`.",
       "effects": {
         "destructive": false,
@@ -2089,11 +2102,11 @@
       "function": "statystyk.operations.series_homogeneity",
       "i18n": {
         "pl": {
-          "description": "Porównuje maksima roczne sprzed i od roku `split_year` (domyślnie połowy ciągu) dwustronnymi testami Manna-Whitneya U i Kołmogorowa-Smirnowa dla dwóch prób; test Pettitta wskazuje najbardziej prawdopodobny punkt zmiany. Do sprawdzenia ciągu przed `series frequency`. Lata z brakami dni są pomijane.",
+          "description": "Porównuje maksima roczne sprzed i od roku `split_year` (domyślnie połowy ciągu) dwustronnymi testami Manna-Whitneya U i Kołmogorowa-Smirnowa dla dwóch prób; test Pettitta wskazuje najbardziej prawdopodobny punkt zmiany. Do sprawdzenia ciągu przed `series frequency`. Lata z mniej niż `min_year_days` dniami są pomijane.",
           "rules": [
             "Podaj maksima roczne (z `years` albo `year_column`, by użyć `split_year`), szereg dobowy z datami albo `half_year_file`.",
             "Test odrzuca jednorodność, gdy `homogeneous` jest fałszem (`p_value` mniejsze niż `alpha`).",
-            "`split_year` i `change_point_year` testu Pettitta to pierwszy rok drugiej części."
+            "Ustal `split_year` według znanego zdarzenia, a nie `change_point_year` testu Pettitta."
           ],
           "summary": "Zbadaj jednorodność maksimów rocznych testami Manna-Whitneya, Kołmogorowa-Smirnowa i Pettitta"
         }
@@ -2117,7 +2130,7 @@
       "operation_id": "statystyk_series_homogeneity",
       "options": [
         {
-          "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken for the complete hydrological years Nov–Oct). Give long series in a file (`input_file`).",
+          "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken of the hydrological years Nov–Oct, see `min_year_days`). Give long series in a file (`input_file`).",
           "examples": [
             [
               52.0,
@@ -2134,7 +2147,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Szereg w kolejności czasowej: maksima roczne (bez `dates`) albo wartości dobowe (z `dates`; maksima roczne są wtedy wybierane dla kompletnych lat hydrologicznych XI–X). Długie szeregi podawaj w pliku (`input_file`)."
+              "description": "Szereg w kolejności czasowej: maksima roczne (bez `dates`) albo wartości dobowe (z `dates`; maksima roczne są wtedy wybierane z lat hydrologicznych XI–X, zob. `min_year_days`). Długie szeregi podawaj w pliku (`input_file`)."
             }
           },
           "items": "number",
@@ -2339,6 +2352,20 @@
           "type": "integer"
         },
         {
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+          "i18n": {
+            "pl": {
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne. Domyślne 300 to granica Statystyka, łagodniejsza od zwykle stosowanych (329–350). 366 oznacza każdy dzień: tak, gdy maksimum ma być na pewno najwyższe w roku (KZGW 2017) albo jak w charakterystykach IMGW-PIB. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
+          "required": false,
+          "type": "integer"
+        },
+        {
           "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
@@ -2363,13 +2390,13 @@
       "rules": [
         "Pass annual maxima (`years`/`year_column` for `split_year`), a daily series with dates or `half_year_file`.",
         "A test rejects homogeneity when `homogeneous` is false (`p_value` below `alpha`).",
-        "`split_year` and Pettitt's `change_point_year` are the first year of the second part."
+        "Set `split_year` by a known event, not by Pettitt's `change_point_year`."
       ],
       "summary": "Test annual maxima for homogeneity (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt)"
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Pairs in the classes of the first (rows) and the second magnitude (columns), their shares and the margins: the scatter table, e.g. of the wave height Hm0 and the peak period Tp (WMO-No. 702, 9.3.3). Classes [b_k, b_k+1), the last open.",
       "effects": {
         "destructive": false,
@@ -2626,7 +2653,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 3,
       "description": "The vectors' mean components, the direction and length of the resultant, the mean magnitude and the steadiness (persistence): 1 when the vectors point one way, 0 when they cancel (EPA 2000). Without `magnitudes` they are unit vectors. The resultant direction is in the directions' convention.",
       "effects": {
         "destructive": false,
@@ -2644,13 +2671,15 @@
       ],
       "examples": [
         {
-          "call": "statystyk series mean-vector --input-file tests/fixtures/wind_hourly.csv --direction-column wind_direction --magnitude-column wind_speed",
+          "call": "statystyk series mean-vector --input-file tests/fixtures/wind_hourly.csv --direction-column wind_direction --magnitude-column wind_speed --calm 0.5",
           "result": {
-            "count": 92,
-            "mean_magnitude": 5.93587,
-            "missing": 4,
+            "calm_count": 3,
+            "calms_without_direction": 2,
+            "count": 94,
+            "mean_magnitude": 5.80957,
+            "missing": 2,
             "resultant_direction": 243.580477,
-            "resultant_magnitude": 4.82972,
+            "resultant_magnitude": 4.72696,
             "steadiness": 0.813651
           }
         },
@@ -2682,6 +2711,7 @@
           "description": "Średnie składowe wektorów, kierunek i długość wektora wypadkowego, średnia wielkość i stałość (persystencja): 1, gdy wektory wskazują jeden kierunek, 0, gdy się znoszą (EPA 2000). Bez `magnitudes` wektory są jednostkowe. Kierunek wypadkowy jest w konwencji kierunków.",
           "rules": [
             "Czytaj `resultant_direction` ze `steadiness`: blisko 0 mówi niewiele.",
+            "`calm` jak w `series rose`: cisza bez kierunku to wektor zerowy.",
             "Sprawdź `notices`: pominięte pary."
           ],
           "summary": "Oblicz wektor średni kierunków z wielkościami i jego stałość"
@@ -2795,6 +2825,21 @@
           "type": "string"
         },
         {
+          "description": "Calm threshold, as in `series rose`: a magnitude below it is a calm. A calm without a direction (an empty cell or a code) counts as a zero vector; by default only a magnitude of 0 is a calm. Not without magnitudes.",
+          "examples": [
+            0.5
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Próg ciszy, jak w `series rose`: wielkość poniżej niego to cisza. Cisza bez kierunku (pusta komórka albo kod) wchodzi jako wektor zerowy; domyślnie ciszą jest tylko wielkość 0. Nie bez wielkości."
+            }
+          },
+          "min": 0,
+          "name": "calm",
+          "required": false,
+          "type": "number"
+        },
+        {
           "default": "from",
           "description": "What the directions give: where the quantity comes from (`from`: wind, waves) or goes to (`to`: sea currents). It names the result and converts nothing.",
           "enum": [
@@ -2847,13 +2892,14 @@
       },
       "rules": [
         "Read `resultant_direction` with `steadiness`: near 0 it says little.",
+        "`calm` as in `series rose`: a calm without a direction is a zero vector.",
         "Check `notices` for pairs left out."
       ],
       "summary": "Compute the mean vector of directions and its steadiness"
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 3,
       "description": "Shares of pairs (wind, current, waves) in equal direction sectors (sector 0 on north) and magnitude classes [b_k, b_k+1), the last open. A magnitude below `calm` is a calm, counted apart whatever its direction. Shares are fractions of all pairs, calms included. The caller picks the period.",
       "effects": {
         "destructive": false,
@@ -2935,6 +2981,7 @@
           "rules": [
             "Podaj `bounds` od progu ciszy (albo 0) w górę.",
             "`convention`: `from` dla wiatru i fal, `to` dla prądów.",
+            "Kierunki co 10 stopni: 12, 18 albo 36 `sectors`.",
             "Sprawdź `notices`: pominięte pary."
           ],
           "summary": "Policz różę kierunków: pary kierunku i wielkości w sektorach"
@@ -3175,14 +3222,15 @@
       "rules": [
         "Give `bounds` from the calm threshold (or 0) up.",
         "`convention`: `from` for wind and waves, `to` for currents.",
+        "Directions in tens of degrees: 12, 18 or 36 `sectors`.",
         "Check `notices` for pairs left out."
       ],
       "summary": "Count a direction rose: pairs of direction and magnitude by sector"
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Dates of the annual maximum (or minimum) of each complete hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.",
+      "computation_version": 4,
+      "description": "Dates of the annual maximum (or minimum) of each hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -3201,13 +3249,13 @@
         {
           "call": "statystyk series seasonality --input-file tests/fixtures/station_daily.csv --value-column Q --date-column date",
           "result": {
-            "concentration": 0.679086,
-            "mean_date": "07-07",
-            "mean_day": 188.385,
-            "period_years": 3,
+            "concentration": 0.608904,
+            "mean_date": "06-22",
+            "mean_day": 172.683,
+            "period_years": 5,
             "source": "daily",
             "statistic": "max",
-            "winter_share": 0.0,
+            "winter_share": 0.2,
             "years": [
               {
                 "date": "2019-05-22",
@@ -3241,10 +3289,10 @@
       "function": "statystyk.operations.series_seasonality",
       "i18n": {
         "pl": {
-          "description": "Daty maksimum (albo minimum) rocznego każdego pełnego roku hydrologicznego (XI–X) albo z pliku półroczy IMGW-PIB jako kąty na roku: średni termin, koncentracja r (0 rozproszone, 1 jeden dzień; Bayliss i Jones 1993, Burn 1997) i udziały półrocza zimowego (XI–IV) i letniego (V–X). Same wartości: `hydrolog stats characteristic`.",
+          "description": "Daty maksimum (albo minimum) rocznego każdego roku hydrologicznego (XI–X) albo z pliku półroczy IMGW-PIB jako kąty na roku: średni termin, koncentracja r (0 rozproszone, 1 jeden dzień; Bayliss i Jones 1993, Burn 1997) i udziały półrocza zimowego (XI–IV) i letniego (V–X). Same wartości: `hydrolog stats characteristic`.",
           "rules": [
             "Podaj szereg dobowy z datami albo `half_year_file`.",
-            "Szereg dobowy pomija lata z brakującym dniem.",
+            "Szereg dobowy pomija lata z mniej niż `min_year_days` dniami.",
             "`mean_day` liczy się od 1 stycznia."
           ],
           "summary": "Oblicz średni termin i koncentrację dat maksimów albo minimów rocznych"
@@ -3459,6 +3507,20 @@
           "type": "integer"
         },
         {
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+          "i18n": {
+            "pl": {
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne. Domyślne 300 to granica Statystyka, łagodniejsza od zwykle stosowanych (329–350). 366 oznacza każdy dzień: tak, gdy maksimum ma być na pewno najwyższe w roku (KZGW 2017) albo jak w charakterystykach IMGW-PIB. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
+          "required": false,
+          "type": "integer"
+        },
+        {
           "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
@@ -3482,14 +3544,14 @@
       },
       "rules": [
         "Give a daily series with dates or `half_year_file`.",
-        "A daily series skips years with a missing day.",
+        "A daily series skips years with under `min_year_days` days.",
         "`mean_day` counts from 1 January."
       ],
       "summary": "Compute the mean date and concentration of the annual maxima or minima"
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Runs of days with a value at or above `threshold` (or below it) with start, end, duration and peak, and the days beyond the threshold in each hydrological year (Nov–Oct). Use for warning and characteristic levels; for low-flow deficits use `hydrolog stats low-flow-sequences`. A day without a value ends an event unless `max_gap_days` bridges it.",
       "effects": {
         "destructive": false,
@@ -3777,8 +3839,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Non-parametric Mann–Kendall test (S, Z, two-sided p-value, exact below 10 values; trend direction) with Sen's slope, Conover's intercept and Gilbert's 1 − alpha slope interval (from 10 values). Use for trends of annual values and to check stationarity before `series frequency`. NaN is skipped. Var(S) is corrected for ties (Kendall 1975).",
+      "computation_version": 3,
+      "description": "Non-parametric Mann–Kendall test (S, Z, two-sided p-value, exact below 10 values; trend direction) with Sen's slope, Conover's intercept and Gilbert's 1 − alpha slope interval (from 10 values). For trends of independent, e.g. annual, values and before `series frequency`. NaN is skipped. Var(S) is corrected for ties.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -3845,7 +3907,7 @@
           "rules": [
             "Podaj od 3 do 5000 wartości w kolejności czasowej; z `years` nachylenie jest na rok.",
             "Trend jest wykryty, gdy `p_value` jest mniejsze niż `alpha`.",
-            "Sprawdź `notices` pod kątem pominiętych braków danych."
+            "Uwaga `serial_correlation`: trend wykrywa się zbyt często."
           ],
           "summary": "Zbadaj trend monotoniczny szeregu testem Manna–Kendalla i oszacuj nachylenie Sena"
         }
@@ -4023,12 +4085,12 @@
       "rules": [
         "Pass 3 to 5,000 values in time order; `years` make the slope per year.",
         "A trend is detected when `p_value` is below `alpha`.",
-        "Check `notices` for skipped missing values."
+        "Notice `serial_correlation`: too many trends are found."
       ],
       "summary": "Test a series for a monotonic trend (Mann–Kendall) and estimate Sen's slope"
     }
   ],
   "schema": "statystyk-commands/1",
   "tool": "statystyk",
-  "version": "0.3.0"
+  "version": "0.4.0"
 }
