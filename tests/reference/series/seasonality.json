@@ -1,6 +1,6 @@
 {
   "command": "series seasonality",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -675,6 +675,17 @@
         },
         "notices": [
           {
+            "level": "info",
+            "code": "years_with_one_half_left_out",
+            "details": {
+              "count": 1,
+              "statistic": "max",
+              "years": [
+                2021
+              ]
+            }
+          },
+          {
             "level": "warning",
             "code": "undated_extremes",
             "details": {
@@ -696,7 +707,7 @@
           }
         ]
       },
-      "sha256": "23eb3b83092da06f4cf55196034f15d9a61b91b4ed3aaa65fed887b369310e93"
+      "sha256": "c613c1d2ef9f4b7557055efc94ee45a963234284c4e7264a19a498bc90edacd7"
     },
     {
       "name": "branch-7",
@@ -799,6 +810,17 @@
         "notices": [
           {
             "level": "info",
+            "code": "years_with_one_half_left_out",
+            "details": {
+              "count": 1,
+              "statistic": "min",
+              "years": [
+                2021
+              ]
+            }
+          },
+          {
+            "level": "info",
             "code": "short_reference_period",
             "details": {
               "years": 2,
@@ -809,7 +831,7 @@
           }
         ]
       },
-      "sha256": "90b0decd14ce75f80f5a6621fa62505a19816eb6a1ac8f54b6e12357722e72ca"
+      "sha256": "651c6af0bd1461823036fb01841b4d9378082a74128d78c845965bc637cfad84"
     },
     {
       "name": "branch-8",
@@ -2464,6 +2486,154 @@
         ]
       },
       "sha256": "ac883e8e15d55f2ebc03f90c70cd85c1712377b33721909ff12a70959e4cd6e9"
+    },
+    {
+      "name": "half-years-one-half-missing",
+      "options": {
+        "half_years": [
+          {
+            "year": 2019,
+            "period": "summer",
+            "Q_min": 0.54,
+            "Q_min_start": "2019-09-21",
+            "Q_mean": 4.62,
+            "Q_max": 72.18,
+            "Q_max_start": "2019-05-22"
+          },
+          {
+            "year": 2020,
+            "period": "winter",
+            "Q_min": 1.59,
+            "Q_min_start": "2019-11-03",
+            "Q_mean": 6.09,
+            "Q_max": 35.12,
+            "Q_max_start": "2020-02-03"
+          },
+          {
+            "year": 2020,
+            "period": "summer",
+            "Q_min": 0.71,
+            "Q_min_start": "2020-08-30",
+            "Q_mean": 5.03,
+            "Q_max": 51.4,
+            "Q_max_start": "2020-06-24"
+          },
+          {
+            "year": 2021,
+            "period": "winter",
+            "Q_min": 1.33,
+            "Q_min_start": "2021-01-28",
+            "Q_mean": 5.77,
+            "Q_max": 41.85,
+            "Q_max_start": "2021-02-04"
+          },
+          {
+            "year": 2021,
+            "period": "summer",
+            "Q_min": 0.62,
+            "Q_min_start": "2021-09-14",
+            "Q_mean": 3.98,
+            "Q_max": 29.73,
+            "Q_max_start": "2021-07-18"
+          },
+          {
+            "year": 2022,
+            "period": "winter",
+            "Q_min": 1.48,
+            "Q_min_start": "2022-01-05",
+            "Q_mean": 5.21,
+            "Q_max": 38.66,
+            "Q_max_start": "2022-02-21"
+          },
+          {
+            "year": 2022,
+            "period": "summer",
+            "Q_min": 0.49,
+            "Q_min_start": "2022-08-17",
+            "Q_mean": 3.12,
+            "Q_max": 22.05,
+            "Q_max_start": "2022-06-09"
+          }
+        ],
+        "statistic": "max"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-seasonality/1",
+          "statistic": "max",
+          "parameter": "Q",
+          "source": "half_years",
+          "first_year": 2020,
+          "last_year": 2022,
+          "period_years": 3,
+          "years": [
+            {
+              "year": 2020,
+              "value": 51.4,
+              "date": "2020-06-24"
+            },
+            {
+              "year": 2021,
+              "value": 41.85,
+              "date": "2021-02-04"
+            },
+            {
+              "year": 2022,
+              "value": 38.66,
+              "date": "2022-02-21"
+            }
+          ],
+          "mean_day": 73.77186323296637,
+          "mean_date": "03-15",
+          "concentration": 0.5120867967177786,
+          "winter_share": 0.6666666666666666,
+          "summer_share": 0.3333333333333333,
+          "incomplete_years": null,
+          "years_with_missing_days": null
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "years_with_one_half_left_out",
+            "details": {
+              "count": 1,
+              "statistic": "max",
+              "years": [
+                2019
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "extreme_left_out",
+            "details": {
+              "statistic": "max",
+              "years": [
+                2019
+              ],
+              "values": [
+                72.18
+              ],
+              "dates": [
+                "2019-05-22"
+              ],
+              "days_with_data": null
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2020,
+              "last_year": 2022,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "a4338ebe6218989a3da240e5c80e5c8f66f5ff3456fd22587cee4ee5aaf83352"
     }
   ]
 }

@@ -268,7 +268,7 @@ COMMANDS: tuple[Command, ...] = (
             "or all at once) and gives quantiles with `intervals` and goodness-of-fit "
             "(KS, A², AIC). Use for design discharges; low flows are Hydrolog's."
         ),
-        computation_version=3,
+        computation_version=4,
         result_schema="statystyk-series-frequency/1",
         cardinality="bounded",
         rules=(
@@ -649,7 +649,7 @@ COMMANDS: tuple[Command, ...] = (
             "Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change "
             "point. Use before `series frequency`."
         ),
-        computation_version=4,
+        computation_version=5,
         result_schema="statystyk-series-homogeneity/1",
         rules=(
             (
@@ -930,7 +930,7 @@ COMMANDS: tuple[Command, ...] = (
             "1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer "
             "(May–Oct) half-years. For the values use `hydrolog stats characteristic`."
         ),
-        computation_version=3,
+        computation_version=4,
         result_schema="statystyk-series-seasonality/1",
         cardinality="bounded",
         rules=(

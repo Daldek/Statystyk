@@ -67,11 +67,13 @@ days and needs ten good years to know the season.
    out, as before.
 4. **A flood does not disappear in silence.** A year left out whose maximum is above that of
    every year used (for minima: below) is named by the notice `extreme_left_out` with its
-   value, its date and its days.
+   value, its date and its days. IMGW-PIB's half-years follow it: a year with one half-year
+   only is named by `years_with_one_half_left_out`, and by `extreme_left_out` when its known
+   half-year is beyond every year used.
 5. **One place.** `usable_years`, `record_cut_years`, `annual_extremes` and `MIN_YEAR_DAYS`
    are public, and Hydrolog takes them from here. The notices of the years
-   (`record_cuts_years`, `short_years_left_out`, `years_with_missing_days`,
-   `extreme_left_out`) have one text in both tools; they replace `incomplete_years`, which
+   (`record_cuts_years`, `short_years_left_out`, `years_with_one_half_left_out`,
+   `years_with_missing_days`, `extreme_left_out`) have one text in both tools; they replace `incomplete_years`, which
    told neither why a year was left out nor what it held.
 6. The median annual duration curve keeps complete years: its interval counts independent
    whole curves. `series harmonics` keeps its own limit (300 values, ADR-0031). A sum needs

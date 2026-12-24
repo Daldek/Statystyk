@@ -29,12 +29,14 @@ from szkarpawa import CalculationError, InvalidParameterError, Notice
 
 from statystyk._hydrological_year import (
     AnnualExtremes,
+    YearLeftOut,
     annual_extremes,
     hydrological_year,
     record_cut_years,
 )
 from statystyk.catalog.inputs import Series, load_series
 from statystyk.catalog.notices import notice
+from statystyk.half_years import HalfYearLeftOut
 
 __all__ = [
     "MIN_REFERENCE_YEARS",
@@ -500,19 +502,68 @@ def year_notices(
                 fewest_days=min(item.days_with_data for item in gaps),
             )
         )
-    if len(extremes.years):
-        sign = 1.0 if statistic == "max" else -1.0
-        beyond = float(np.max(sign * extremes.values))
-        found = [item for item in extremes.left_out if sign * item.value > beyond]
-        if found:
-            notices.append(
-                notice(
-                    "extreme_left_out",
-                    statistic=statistic,
-                    years=[item.year for item in found],
-                    values=[item.value for item in found],
-                    dates=[item.date for item in found],
-                    days_with_data=[item.days_with_data for item in found],
-                )
+    beyond = _beyond(extremes.values, extremes.left_out, statistic)
+    if beyond:
+        notices.append(
+            _extreme_left_out(
+                beyond, statistic, [item.days_with_data for item in beyond]
             )
+        )
     return notices
+
+
+def half_year_notices(
+    left_out: Sequence[HalfYearLeftOut],
+    used: NDArray[np.float64],
+    statistic: Literal["max", "min"],
+) -> list[Notice]:
+    """Return the notices about the years left out for a missing half-year.
+
+    The years (``years_with_one_half_left_out``) and those whose known half-year goes
+    beyond every value ``used`` (``extreme_left_out``; the days with a value are not
+    known).
+    """
+    if not left_out:
+        return []
+    notices = [
+        notice(
+            "years_with_one_half_left_out",
+            count=len(left_out),
+            statistic=statistic,
+            years=[item.year for item in left_out],
+        )
+    ]
+    beyond = _beyond(used, left_out, statistic)
+    if beyond:
+        notices.append(_extreme_left_out(beyond, statistic, None))
+    return notices
+
+
+def _beyond[Year: (YearLeftOut, HalfYearLeftOut)](
+    values: NDArray[np.float64],
+    left_out: Sequence[Year],
+    statistic: Literal["max", "min"],
+) -> list[Year]:
+    """Return the years left out that are more extreme than every value used."""
+    if not values.size:
+        return []
+    if statistic == "max":
+        highest = float(values.max())
+        return [item for item in left_out if item.value > highest]
+    lowest = float(values.min())
+    return [item for item in left_out if item.value < lowest]
+
+
+def _extreme_left_out(
+    years: Sequence[YearLeftOut] | Sequence[HalfYearLeftOut],
+    statistic: Literal["max", "min"],
+    days_with_data: list[int] | None,
+) -> Notice:
+    return notice(
+        "extreme_left_out",
+        statistic=statistic,
+        years=[item.year for item in years],
+        values=[item.value for item in years],
+        dates=[item.date for item in years],
+        days_with_data=days_with_data,
+    )

@@ -139,7 +139,8 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 - **Notices:** `short_record` (< 30 years), `small_sample` (< 10), `ks_test_approximate`,
   `distribution_left_out`, `outside_support`, `ad_critical_values_inflated`,
   `narrow_intervals`, `interval_not_computed`, `missing_values_removed` and those of the
-  years: `record_cuts_years`, `short_years_left_out`, `years_with_missing_days`, `extreme_left_out`.
+  years: `record_cuts_years`, `short_years_left_out`, `years_with_missing_days`, for the
+  half-years `years_with_one_half_left_out`, and `extreme_left_out`.
 
 ### 4.2 `series trend` (Hydrolog's `stats mann-kendall`)
 

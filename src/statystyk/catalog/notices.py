@@ -111,6 +111,14 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("years", "first_date", "last_date"),
     ),
     NoticeSpec(
+        "years_with_one_half_left_out",
+        "info",
+        "{count} hydrological year(s) of the period have the {statistic}imum of one "
+        "half-year only (winter, November to April, or summer, May to October) and no "
+        "annual value: {years}",
+        ("count", "statistic", "years"),
+    ),
+    NoticeSpec(
         "years_with_missing_days",
         "warning",
         "{count} of the {total} hydrological years used have days without a value "
@@ -122,9 +130,9 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "extreme_left_out",
         "warning",
         "Hydrological year(s) left out have a more extreme {statistic}imum than every "
-        "year used: {years}, {values} on {dates}, from {days_with_data} days with a "
-        "value. The annual values and what is fitted to them do not know it; a lower "
-        "`min_year_days` takes in a year with too few days",
+        "year used: {years}, {values} on {dates}. The annual values and what is fitted "
+        "to them do not know it; a lower `min_year_days` takes in a year of a daily "
+        "series with too few days",
         ("statistic", "years", "values", "dates", "days_with_data"),
     ),
     NoticeSpec(

@@ -80,8 +80,11 @@ Obserwator exports: `half_year_file` (CSV or JSON), or `half_years`, the same re
 inline (for REST, which takes no path). `parameter` (`Q` or `H`; also `T` for
 seasonality) picks their columns. The annual maximum of a year is the larger of the
 winter (November to April) and summer (May to October) maxima, the annual minimum the
-smaller of the minima; a year without both half-years is left out and named in the
-notice `incomplete_years`.
+smaller of the minima. A year with one half-year only is left out, because the other may
+hold its extreme: the notice `years_with_one_half_left_out` names these years, and
+`extreme_left_out` each of them whose known half-year is above every year used (for minima:
+below), with its value and date. Where the file gives no date, it is the interval of the
+half-year (`2018-11-01/2019-04-30`).
 
 ```bash
 obserwator series export --dataset pl.imgw.hydro_semiannual --station CODE --format csv --output /data/q_half_years.csv
@@ -354,8 +357,8 @@ Nogat's registry; in Python it is raised as a `statystyk.SzkarpawaError` subclas
 
 `notices` are non-fatal warnings (`level`, `code`, `message`, `details`); decide by
 `code`. The statistics' own codes: `missing_values_removed`, `record_cuts_years`,
-`short_years_left_out`, `years_with_missing_days`, `extreme_left_out`,
-`short_reference_period`, `years_without_fit`,
+`short_years_left_out`, `years_with_missing_days`, `years_with_one_half_left_out`,
+`extreme_left_out`, `short_reference_period`, `years_without_fit`,
 `undated_extremes`, `single_value_month`, `single_year_month`, `homogeneity_rejected`,
 `pettitt_cannot_reject`, `serial_correlation`, `directions_in_tens`,
 `small_sample`, `short_record`, `ks_test_approximate`, `distribution_left_out`,
