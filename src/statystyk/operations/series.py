@@ -18,13 +18,13 @@ in which they end, :mod:`statystyk._hydrological_year`). ``first_year`` and
 result that describes the period as a whole carries the notice
 ``short_reference_period`` when it has fewer than 30 years with values.
 
-The annual maxima of ``series frequency`` (from a daily series) are extremes of
-*complete* hydrological years only: a year in which some day has no value (an absent
-date or a ``NaN``) is skipped and named in the ``incomplete_years`` notice and result
-field (KZGW, 2017; WMO No. 1029, 2009). A calendar-year export therefore loses its
-first and last hydrological year. ``series homogeneity`` takes the annual maxima of a
-daily series the same way (the skipped years are named in the notice only), and so
-does ``series seasonality`` for the dates of its extremes.
+The annual maxima that ``series frequency`` and ``series homogeneity`` take from a daily
+series, and the extremes of ``series seasonality``, are those of the hydrological years
+that count: with a value on at least ``min_year_days`` days, and not cut by the ends of
+the record (:func:`statystyk._hydrological_year.usable_years`, ADR-005). A calendar-year
+export therefore loses its first and last hydrological year. The years left out, the
+days of the years used and a more extreme value in a year left out are told in the
+result and the notices.
 """
 
 from __future__ import annotations
@@ -50,11 +50,11 @@ from szkarpawa import (
 )
 
 from statystyk._hydrological_year import (
+    MIN_YEAR_DAYS,
     AnnualExtremes,
-    annual_extremes,
-    describe_incomplete_years,
+    YearDays,
+    describe_years_left_out,
     hydrological_year,
-    incomplete_years_details,
 )
 from statystyk._types import EmpiricalFrequency
 from statystyk.autocorrelation import serial_correlation
@@ -112,6 +112,7 @@ from statystyk.operations._analysis import (
     check_years,
     dates_of,
     drop_missing,
+    extremes_of_years,
     load_valid_series,
     reference_period_notices,
     require_count,
@@ -122,7 +123,7 @@ from statystyk.operations._common import forbid_options
 from statystyk.seasonality import (
     DatedExtreme,
     ExtremeSeasonality,
-    daily_extremes,
+    dated_extremes,
     extreme_seasonality,
     half_year_extremes,
 )
@@ -182,7 +183,7 @@ class FrequencyResult(JsonResultMixin):
         Number of annual maxima the distributions were fitted to.
     annual_maxima : list of float
         The sample: annual maxima in time order (derived from a daily series by
-        complete hydrological year, from IMGW-PIB's half-years, or the values as
+        hydrological year, from IMGW-PIB's half-years, or the values as
         given).
     hydrological_years : list of int or None
         Hydrological year of every annual maximum when they were derived from a daily
@@ -201,15 +202,20 @@ class FrequencyResult(JsonResultMixin):
         Empirical frequency of the sample (Weibull plotting positions; values sorted
         descending, exceedance probabilities and return periods of exceedance).
     incomplete_years : list of int or None
-        Hydrological years that were skipped: of a daily series, because some day
-        has no value; of the half-year file, because one half-year has no maximum
-        (empty when none was); ``None`` when the annual maxima were given directly.
+        Hydrological years that were left out: of a daily series, because the record
+        cuts them or fewer than ``min_year_days`` of their days have a value; of the
+        half-year file, because one half-year has no maximum (empty when none was);
+        ``None`` when the annual maxima were given directly.
     fit_method : str
         Method requested: ``"mle"``, ``"moments"``, ``"l_moments"``,
         ``"least_squares"`` or ``"all"`` (every item names its own).
     source : str
         Where the annual maxima come from: ``"daily"`` (a daily series),
         ``"half_years"`` (IMGW-PIB's half-year file) or ``"values"`` (given).
+    years_with_missing_days : list of YearDays or None
+        The years used of a daily series that have days without a value, with their
+        days: such a maximum may be lower than the true one. ``None`` when the maxima
+        do not come from a daily series.
     """
 
     n_years: int
@@ -221,6 +227,7 @@ class FrequencyResult(JsonResultMixin):
     incomplete_years: list[int] | None = None
     fit_method: str = "l_moments"
     source: str = "values"
+    years_with_missing_days: list[YearDays] | None = None
 
 
 @dataclass
@@ -232,15 +239,22 @@ class HomogeneityAnalysis(HomogeneityResult):
     Attributes
     ----------
     source : str
-        ``"daily"`` (the complete hydrological years of a daily series),
+        ``"daily"`` (the hydrological years of a daily series),
         ``"half_years"`` (IMGW-PIB's half-year file) or ``"values"`` (given).
     hydrological_years : list of int or None
         Hydrological year of every annual maximum when they were derived from a daily
         series or the half-year file; ``None`` for given values.
+    incomplete_years : list of int or None
+        Hydrological years that were left out, as of ``series frequency``.
+    years_with_missing_days : list of YearDays or None
+        The years used of a daily series that have days without a value, with their
+        days; ``None`` when the maxima do not come from a daily series.
     """
 
     source: str = "values"
     hydrological_years: list[int] | None = None
+    incomplete_years: list[int] | None = None
+    years_with_missing_days: list[YearDays] | None = None
 
 
 # --- helpers --------------------------------------------------------------------------
@@ -271,62 +285,59 @@ def _return_periods(return_periods: Sequence[float]) -> NDArray[np.float64]:
     return periods
 
 
-def _annual_extremes(
-    series: Series, kind: Literal["max", "min"]
-) -> tuple[AnnualExtremes, list[Notice]]:
-    """Maximum or minimum of every complete hydrological year of a dated series.
-
-    The notice (code ``incomplete_years``) names the years that were skipped, with
-    the same template and details as the warning of the library.
-    """
-    extremes = annual_extremes(series.values, dates_of(series), kind)
-    notices: list[Notice] = []
-    if extremes.incomplete:
-        notices.append(notice("incomplete_years", **incomplete_years_details(extremes)))
-    return extremes, notices
+_YEAR_HINT = (
+    "A hydrological year counts with a value on at least `min_year_days` days, unless "
+    "the record begins or ends inside it; fill the gaps, provide a longer series or "
+    "lower `min_year_days`."
+)
 
 
 def _require_years(
     extremes: AnnualExtremes,
     what: str,
     *,
+    min_year_days: int,
     advice: str = "",
     minimum: int = _MIN_ANNUAL_VALUES,
 ) -> None:
-    """Require ``minimum`` complete hydrological years (by default 3).
+    """Require ``minimum`` hydrological years that count (by default 3).
 
     Parameters
     ----------
     extremes : AnnualExtremes
-        Annual extremes of the complete years of the series.
+        Annual extremes of the years of the series.
     what : str
         Name of the analysis for the message.
+    min_year_days : int
+        The least number of days with a value of a year that counts.
     advice : str, optional
         Sentence appended to the hint when years were skipped.
     minimum : int, optional
-        Number of complete years required.
+        Number of years required.
 
     Raises
     ------
     CalculationError
-        If fewer are available (``details``: ``count``, ``minimum`` and, when years
-        were skipped, ``incomplete_years``).
+        If fewer are available (``details``: ``count``, ``minimum``, ``min_year_days``
+        and, when years were left out, ``incomplete_years``).
     """
     count = len(extremes.years)
     if count >= minimum:
         return
     message = (
-        f"{what} needs at least {minimum} complete hydrological years, got {count}"
+        f"{what} needs at least {minimum} hydrological years with annual values, got "
+        f"{count}"
     )
-    details: dict[str, Any] = {"count": count, "minimum": minimum}
+    details: dict[str, Any] = {
+        "count": count,
+        "minimum": minimum,
+        "min_year_days": min_year_days,
+    }
     hint = "Provide a longer series."
-    if extremes.incomplete:
-        message += f"; incomplete years: {describe_incomplete_years(extremes)}"
+    if extremes.left_out:
+        message += f"; years left out: {describe_years_left_out(extremes)}"
         details["incomplete_years"] = extremes.incomplete_years
-        hint = (
-            "A hydrological year counts only with a value for every day of it; "
-            "fill the gaps or provide a longer series."
-        )
+        hint = _YEAR_HINT
         if advice:
             hint = f"{hint} {advice}"
     raise CalculationError(message, details=details, hint=hint)
@@ -469,6 +480,7 @@ def series_frequency(
     fit_method: FitMethod | Literal["all"] = "l_moments",
     first_year: int | None = None,
     last_year: int | None = None,
+    min_year_days: int = MIN_YEAR_DAYS,
     confidence_level: float | Sequence[float] = 0.95,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
@@ -478,8 +490,7 @@ def series_frequency(
     maxima and estimates the quantiles of the given return periods
     (:class:`statystyk.extremes.FrequencyAnalysis`). The series is the annual
     maxima themselves (no dates), a daily series with dates, from which the annual
-    maxima of every *complete* hydrological year are taken first (a year with a day
-    without a value is skipped and named in the ``incomplete_years`` notice), or
+    maxima of the hydrological years that count (``min_year_days``) are taken first, or
     IMGW-PIB's half-year characteristics, whose annual maximum is the larger of the
     winter and summer maxima of a year with both
     (:func:`statystyk.half_years.annual_extremes_from_half_years`).
@@ -515,6 +526,10 @@ def series_frequency(
     first_year, last_year : int, optional
         First and last hydrological year of a daily series or of ``half_year_file``,
         by default those of the record; not for annual maxima without dates.
+    min_year_days : int, optional
+        The least number of days with a value of a hydrological year of a daily series
+        that has an annual value, 1 to 366, by default 300; 366 asks for every day. A
+        year that the record begins or ends inside has none (ADR-005).
     confidence_level : float or sequence of float, optional
         Confidence level of the intervals of the quantiles, in (0, 1), or a list of
         distinct levels, by default 0.95.
@@ -529,7 +544,10 @@ def series_frequency(
         ``result`` is a :class:`FrequencyResult`; each fit carries
         ``intervals``, one per level in the order asked (bootstrap for L-moments,
         delta method for maximum likelihood). The notices report removed
-        missing values, skipped incomplete years (code ``incomplete_years``) and the
+        missing values, years left out or used with missing days
+        (``record_cuts_years``, ``short_years_left_out``, ``years_with_missing_days``),
+        a left-out year with a higher maximum than every year used
+        (``extreme_left_out``) and the
         warnings of the fit: a sample of fewer than 10 years (``small_sample``) or of
         fewer than the 30 years of the KZGW 2017 methodology (``short_record``), a
         K-S test that is not valid for fitted parameters (``ks_test_approximate``), a
@@ -570,6 +588,7 @@ def series_frequency(
     notices: list[Notice] = []
     hydrological_years: list[int] | None = None
     incomplete_years: list[int] | None = None
+    year_days: list[YearDays] | None = None
     source = "values"
     if half_year_file is not None or half_years is not None:
         half = _half_year_extremes(
@@ -613,16 +632,22 @@ def series_frequency(
                 unit="annual maxima",
             )
         else:
-            series = select_years(series, first_year, last_year)
-            extremes, year_notices = _annual_extremes(series, "max")
+            extremes, year_notices = extremes_of_years(
+                series,
+                select_years(series, first_year, last_year),
+                "max",
+                min_year_days,
+            )
             _require_years(
                 extremes,
                 "Flood frequency analysis",
+                min_year_days=min_year_days,
                 advice="Annual maxima that are already extracted go without dates.",
             )
             maxima = extremes.values
             hydrological_years = [int(year) for year in extremes.years]
             incomplete_years = extremes.incomplete_years
+            year_days = list(extremes.with_missing_days)
             notices.extend(year_notices)
             source = "daily"
     with capture_warnings(_NUMERIC_WARNINGS) as numeric:
@@ -654,6 +679,7 @@ def series_frequency(
         incomplete_years=incomplete_years,
         fit_method=fit_method,
         source=source,
+        years_with_missing_days=year_days,
     )
     return OperationOutput(result, [*notices, *numeric])
 
@@ -1006,6 +1032,7 @@ def series_seasonality(
     statistic: Literal["max", "min"] = "max",
     first_year: int | None = None,
     last_year: int | None = None,
+    min_year_days: int = MIN_YEAR_DAYS,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Seasonality of the annual maxima or minima (``series seasonality``).
@@ -1014,9 +1041,8 @@ def series_seasonality(
     concentration (Bayliss and Jones, 1993; Burn, 1997) and their shares in the
     winter (XI-IV) and the summer (V-X) half-year
     (:func:`statystyk.seasonality.extreme_seasonality`). The extremes are those of the
-    complete hydrological years of a daily series (a year with a day without a value
-    is skipped and named in the ``incomplete_years`` notice), or IMGW-PIB's: the
-    larger of the half-year maxima, the smaller of the minima
+    hydrological years of a daily series that count (``min_year_days``), or
+    IMGW-PIB's: the larger of the half-year maxima, the smaller of the minima
     (:func:`statystyk.seasonality.half_year_extremes`).
 
     Parameters
@@ -1043,6 +1069,10 @@ def series_seasonality(
     first_year, last_year : int, optional
         First and last hydrological year of the period, by default those of the
         record.
+    min_year_days : int, optional
+        The least number of days with a value of a hydrological year of a daily series
+        that has an annual value, 1 to 366, by default 300; 366 asks for every day. A
+        year that the record begins or ends inside has none (ADR-005).
     attribution : list of str, optional
         Lines of the providers of the series (ADR-0028); the envelope carries them,
         with those of ``input_file`` or ``half_year_file``.
@@ -1051,9 +1081,11 @@ def series_seasonality(
     -------
     OperationOutput
         ``result`` is a :class:`~statystyk.seasonality.ExtremeSeasonality`; the notices
-        report removed missing values, skipped incomplete years
-        (``incomplete_years``), extremes without a date (``undated_extremes``) and a
-        period shorter than 30 years (``short_reference_period``).
+        report removed missing values, years left out or used with missing days
+        (``record_cuts_years``, ``short_years_left_out``, ``years_with_missing_days``),
+        a left-out year with a more extreme value (``extreme_left_out``), extremes
+        without a date (``undated_extremes``) and a period shorter than 30 years
+        (``short_reference_period``).
 
     Raises
     ------
@@ -1073,6 +1105,8 @@ def series_seasonality(
     check_years(first_year, last_year)
     notices: list[Notice]
     extremes: list[DatedExtreme]
+    left_out: list[int] | None = None
+    year_days: list[YearDays] | None = None
     if half_year_file is not None or half_years is not None:
         half = _half_years_of_period(
             half_year_file,
@@ -1116,29 +1150,33 @@ def series_seasonality(
             date_column=date_column,
             require_dates=True,
         )
-        series = select_years(series, first_year, last_year)
-        extremes, annual = daily_extremes(series.values, dates_of(series), statistic)
-        if annual.incomplete:
-            notices.append(
-                notice("incomplete_years", **incomplete_years_details(annual))
-            )
+        annual, year_notices = extremes_of_years(
+            series,
+            select_years(series, first_year, last_year),
+            statistic,
+            min_year_days,
+        )
+        notices.extend(year_notices)
+        extremes = dated_extremes(annual)
+        left_out = annual.incomplete_years
+        year_days = list(annual.with_missing_days)
         if not extremes:
             raise CalculationError(
-                "The period has no complete hydrological year: "
-                f"{describe_incomplete_years(annual)}",
+                "The period has no hydrological year with annual values: "
+                f"{describe_years_left_out(annual)}",
                 details={
                     "reason": "no_complete_years",
                     "incomplete_years": annual.incomplete_years,
+                    "min_year_days": min_year_days,
                 },
-                hint=(
-                    "A hydrological year counts only with a value for every day of "
-                    "it; fill the gaps or choose other years."
-                ),
+                hint=_YEAR_HINT,
             )
         source = "daily"
     result: ExtremeSeasonality = extreme_seasonality(
         extremes, statistic=statistic, parameter=parameter, source=source
     )
+    result.incomplete_years = left_out
+    result.years_with_missing_days = year_days
     notices.extend(
         reference_period_notices(
             result.period_years, result.first_year, result.last_year
@@ -1390,6 +1428,7 @@ def series_homogeneity(
     alpha: float = 0.05,
     first_year: int | None = None,
     last_year: int | None = None,
+    min_year_days: int = MIN_YEAR_DAYS,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Homogeneity tests of annual maxima (``series homogeneity``, ADR-0022).
@@ -1399,9 +1438,8 @@ def series_homogeneity(
     Kolmogorov-Smirnov test; Pettitt's test finds the most probable change point
     (:func:`statystyk.homogeneity.homogeneity_tests`). The series is the annual maxima
     themselves (no dates; their years, if given, name the split and the change
-    point), a daily series with dates, whose annual maxima of the *complete*
-    hydrological years are taken first (a year with a day without a value is skipped
-    and named in the ``incomplete_years`` notice), or IMGW-PIB's half-year
+    point), a daily series with dates, whose annual maxima of the hydrological
+    years that count (``min_year_days``) are taken first, or IMGW-PIB's half-year
     characteristics, whose annual maximum is the larger of the winter and summer
     maxima of a year with both.
 
@@ -1439,6 +1477,10 @@ def series_homogeneity(
     first_year, last_year : int, optional
         First and last hydrological year of a daily series or of ``half_year_file``,
         by default those of the record; not for annual maxima without dates.
+    min_year_days : int, optional
+        The least number of days with a value of a hydrological year of a daily series
+        that has an annual value, 1 to 366, by default 300; 366 asks for every day. A
+        year that the record begins or ends inside has none (ADR-005).
     attribution : list of str, optional
         Lines of the providers of the series (ADR-0028); the envelope carries them,
         with those of ``input_file`` or ``half_year_file``.
@@ -1447,7 +1489,9 @@ def series_homogeneity(
     -------
     OperationOutput
         ``result`` is a :class:`HomogeneityAnalysis`; the notices report removed
-        missing values, skipped incomplete years (``incomplete_years``), the tests
+        missing values, years left out or used with missing days
+        (``record_cuts_years``, ``short_years_left_out``, ``years_with_missing_days``),
+        a left-out year with a more extreme value (``extreme_left_out``), the tests
         that reject homogeneity at ``alpha`` (``homogeneity_rejected``), a series too
         short for Pettitt's test to reject at ``alpha`` (``pettitt_cannot_reject``) and
         neighbouring values correlated within the parts before and after Pettitt's
@@ -1474,6 +1518,8 @@ def series_homogeneity(
     notices: list[Notice] = []
     labels: NDArray[np.integer] | None
     hydrological_years: list[int] | None = None
+    left_out: list[int] | None = None
+    year_days: list[YearDays] | None = None
     source = "values"
     if half_year_file is not None or half_years is not None:
         half = _half_year_extremes(
@@ -1496,6 +1542,7 @@ def series_homogeneity(
             len(maxima), _MIN_ANNUAL_VALUES, "Homogeneity testing", unit="annual maxima"
         )
         hydrological_years = [int(year) for year in half.years]
+        left_out = half.incomplete_years
         source = "half_years"
     else:
         series, notices = load_valid_series(
@@ -1517,15 +1564,22 @@ def series_homogeneity(
                 unit="annual maxima",
             )
         else:
-            series = select_years(series, first_year, last_year)
-            extremes, year_notices = _annual_extremes(series, "max")
+            extremes, year_notices = extremes_of_years(
+                series,
+                select_years(series, first_year, last_year),
+                "max",
+                min_year_days,
+            )
             _require_years(
                 extremes,
                 "Homogeneity testing",
+                min_year_days=min_year_days,
                 advice="Annual maxima that are already extracted go without dates.",
             )
             maxima, labels = extremes.values, extremes.years
             hydrological_years = [int(year) for year in extremes.years]
+            left_out = extremes.incomplete_years
+            year_days = list(extremes.with_missing_days)
             notices.extend(year_notices)
             source = "daily"
     if split_year is not None and labels is None:
@@ -1549,6 +1603,8 @@ def series_homogeneity(
         **{item.name: getattr(tested, item.name) for item in fields(tested)},
         source=source,
         hydrological_years=hydrological_years,
+        incomplete_years=left_out,
+        years_with_missing_days=year_days,
     )
     rejected = [name for name in _TESTS if not getattr(result, name).homogeneous]
     if rejected:

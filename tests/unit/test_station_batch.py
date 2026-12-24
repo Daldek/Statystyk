@@ -208,13 +208,20 @@ class TestHalfYearsInTheFrequencyCommands:
         ).to_dict()["result"]
         assert half["hydrological_years"] == [2020, 2021, 2022]
 
-        # The daily series' complete years are 2019, 2020 and 2023 (days are missing in
-        # 2021 and 2022): from 2020 on two are left.
-        options = {"input_file": str(station / DAILY), "value_column": "Q"}
-        daily = run("series homogeneity", **options, date_column="date").to_dict()
+        # Days are missing in 2021 and 2022, so every day asked for leaves 2019, 2020
+        # and 2023: from 2020 on two.
+        options = {
+            "input_file": str(station / DAILY),
+            "value_column": "Q",
+            "date_column": "date",
+        }
+        every = run("series homogeneity", **options).to_dict()
+        assert every["result"]["hydrological_years"] == [2019, 2020, 2021, 2022, 2023]
+        options["min_year_days"] = 366
+        daily = run("series homogeneity", **options).to_dict()
         assert daily["result"]["hydrological_years"] == [2019, 2020, 2023]
         with pytest.raises(CalculationError) as short:
-            run("series homogeneity", **options, date_column="date", first_year=2020)
+            run("series homogeneity", **options, first_year=2020)
         assert short.value.details["count"] == 2
 
     def test_a_period_needs_years_and_the_sources_exclude_each_other(self, station):

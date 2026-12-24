@@ -1308,7 +1308,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Fits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.",
       "effects": {
         "destructive": false,
@@ -1400,7 +1400,7 @@
           "description": "Dopasowuje rozkłady log-normalny, GEV, Pearsona III i Weibulla do maksimów rocznych (domyślnie L-momenty; największa wiarygodność, momenty, najmniejsze kwadraty albo wszystkie metody naraz) i podaje kwantyle z przedziałami ufności (`intervals`) i miarami zgodności (KS, A², AIC). Do przepływów miarodajnych; niżówki: `hydrolog stats low-flow`.",
           "rules": [
             "Podaj maksima roczne bez dat, szereg dobowy z datami albo `half_year_file`.",
-            "Sprawdź `notices`: `incomplete_years`, próby krótsze niż 30 lat, `interval_not_computed`.",
+            "Sprawdź `notices`: `extreme_left_out`, próby krótsze niż 30 lat, `interval_not_computed`.",
             "Porządkuj rozkłady wg `aic`; p-value KS jest orientacyjne; A² poniżej wartości krytycznej nie potwierdza rozkładu na poziomach `ad_inconclusive_levels`."
           ],
           "summary": "Oblicz kwantyle wezbrań dla okresów powtarzalności z maksimów rocznych"
@@ -1425,10 +1425,10 @@
       "operation_id": "statystyk_series_frequency",
       "options": [
         {
-          "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken for the complete hydrological years Nov–Oct). Give long series in a file (`input_file`).",
+          "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken of the hydrological years Nov–Oct, see `min_year_days`). Give long series in a file (`input_file`).",
           "i18n": {
             "pl": {
-              "description": "Szereg w kolejności czasowej: maksima roczne (bez `dates`) albo wartości dobowe (z `dates`; maksima roczne są wtedy wybierane dla kompletnych lat hydrologicznych XI–X). Długie szeregi podawaj w pliku (`input_file`)."
+              "description": "Szereg w kolejności czasowej: maksima roczne (bez `dates`) albo wartości dobowe (z `dates`; maksima roczne są wtedy wybierane z lat hydrologicznych XI–X, zob. `min_year_days`). Długie szeregi podawaj w pliku (`input_file`)."
             }
           },
           "items": "number",
@@ -1696,6 +1696,20 @@
           "type": "integer"
         },
         {
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values; 366 asks for every day. A year that the record begins or ends inside never has them.",
+          "i18n": {
+            "pl": {
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne; 366 oznacza każdy dzień roku. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
+          "required": false,
+          "type": "integer"
+        },
+        {
           "default": 0.95,
           "description": "Confidence level of the quantiles' `intervals`, in the open interval (0, 1), e.g. 0.95, or a list of distinct levels, e.g. [0.95, 0.68] (results in that order).",
           "examples": [
@@ -1739,7 +1753,7 @@
       },
       "rules": [
         "Pass annual maxima without dates, a daily series with dates or `half_year_file`.",
-        "Check `notices`: `incomplete_years`, under 30 years, `interval_not_computed`.",
+        "Check `notices`: `extreme_left_out`, under 30 years, `interval_not_computed`.",
         "Rank by `aic`; KS p-value is indicative; a low A² proves nothing at `ad_inconclusive_levels`."
       ],
       "summary": "Compute flood quantiles for return periods from annual maxima",
@@ -1985,7 +1999,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Compares the annual maxima before and after `split_year` (default: the halves) by the two-sided Mann-Whitney U and two-sample Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change point. Use before `series frequency`.",
       "effects": {
         "destructive": false,
@@ -2088,7 +2102,7 @@
       "function": "statystyk.operations.series_homogeneity",
       "i18n": {
         "pl": {
-          "description": "Porównuje maksima roczne sprzed i od roku `split_year` (domyślnie połowy ciągu) dwustronnymi testami Manna-Whitneya U i Kołmogorowa-Smirnowa dla dwóch prób; test Pettitta wskazuje najbardziej prawdopodobny punkt zmiany. Do sprawdzenia ciągu przed `series frequency`. Lata z brakami dni są pomijane.",
+          "description": "Porównuje maksima roczne sprzed i od roku `split_year` (domyślnie połowy ciągu) dwustronnymi testami Manna-Whitneya U i Kołmogorowa-Smirnowa dla dwóch prób; test Pettitta wskazuje najbardziej prawdopodobny punkt zmiany. Do sprawdzenia ciągu przed `series frequency`. Lata z mniej niż `min_year_days` dniami są pomijane.",
           "rules": [
             "Podaj maksima roczne (z `years` albo `year_column`, by użyć `split_year`), szereg dobowy z datami albo `half_year_file`.",
             "Test odrzuca jednorodność, gdy `homogeneous` jest fałszem (`p_value` mniejsze niż `alpha`).",
@@ -2116,7 +2130,7 @@
       "operation_id": "statystyk_series_homogeneity",
       "options": [
         {
-          "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken for the complete hydrological years Nov–Oct). Give long series in a file (`input_file`).",
+          "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken of the hydrological years Nov–Oct, see `min_year_days`). Give long series in a file (`input_file`).",
           "examples": [
             [
               52.0,
@@ -2133,7 +2147,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Szereg w kolejności czasowej: maksima roczne (bez `dates`) albo wartości dobowe (z `dates`; maksima roczne są wtedy wybierane dla kompletnych lat hydrologicznych XI–X). Długie szeregi podawaj w pliku (`input_file`)."
+              "description": "Szereg w kolejności czasowej: maksima roczne (bez `dates`) albo wartości dobowe (z `dates`; maksima roczne są wtedy wybierane z lat hydrologicznych XI–X, zob. `min_year_days`). Długie szeregi podawaj w pliku (`input_file`)."
             }
           },
           "items": "number",
@@ -2334,6 +2348,20 @@
           },
           "min": 1,
           "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values; 366 asks for every day. A year that the record begins or ends inside never has them.",
+          "i18n": {
+            "pl": {
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne; 366 oznacza każdy dzień roku. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
           "required": false,
           "type": "integer"
         },
@@ -3201,8 +3229,8 @@
     },
     {
       "check": null,
-      "computation_version": 2,
-      "description": "Dates of the annual maximum (or minimum) of each complete hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.",
+      "computation_version": 3,
+      "description": "Dates of the annual maximum (or minimum) of each hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -3221,13 +3249,13 @@
         {
           "call": "statystyk series seasonality --input-file tests/fixtures/station_daily.csv --value-column Q --date-column date",
           "result": {
-            "concentration": 0.679086,
-            "mean_date": "07-07",
-            "mean_day": 188.385,
-            "period_years": 3,
+            "concentration": 0.608904,
+            "mean_date": "06-22",
+            "mean_day": 172.683,
+            "period_years": 5,
             "source": "daily",
             "statistic": "max",
-            "winter_share": 0.0,
+            "winter_share": 0.2,
             "years": [
               {
                 "date": "2019-05-22",
@@ -3261,10 +3289,10 @@
       "function": "statystyk.operations.series_seasonality",
       "i18n": {
         "pl": {
-          "description": "Daty maksimum (albo minimum) rocznego każdego pełnego roku hydrologicznego (XI–X) albo z pliku półroczy IMGW-PIB jako kąty na roku: średni termin, koncentracja r (0 rozproszone, 1 jeden dzień; Bayliss i Jones 1993, Burn 1997) i udziały półrocza zimowego (XI–IV) i letniego (V–X). Same wartości: `hydrolog stats characteristic`.",
+          "description": "Daty maksimum (albo minimum) rocznego każdego roku hydrologicznego (XI–X) albo z pliku półroczy IMGW-PIB jako kąty na roku: średni termin, koncentracja r (0 rozproszone, 1 jeden dzień; Bayliss i Jones 1993, Burn 1997) i udziały półrocza zimowego (XI–IV) i letniego (V–X). Same wartości: `hydrolog stats characteristic`.",
           "rules": [
             "Podaj szereg dobowy z datami albo `half_year_file`.",
-            "Szereg dobowy pomija lata z brakującym dniem.",
+            "Szereg dobowy pomija lata z mniej niż `min_year_days` dniami.",
             "`mean_day` liczy się od 1 stycznia."
           ],
           "summary": "Oblicz średni termin i koncentrację dat maksimów albo minimów rocznych"
@@ -3479,6 +3507,20 @@
           "type": "integer"
         },
         {
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values; 366 asks for every day. A year that the record begins or ends inside never has them.",
+          "i18n": {
+            "pl": {
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne; 366 oznacza każdy dzień roku. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
+          "required": false,
+          "type": "integer"
+        },
+        {
           "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
@@ -3502,7 +3544,7 @@
       },
       "rules": [
         "Give a daily series with dates or `half_year_file`.",
-        "A daily series skips years with a missing day.",
+        "A daily series skips years with under `min_year_days` days.",
         "`mean_day` counts from 1 January."
       ],
       "summary": "Compute the mean date and concentration of the annual maxima or minima"

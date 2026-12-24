@@ -35,7 +35,7 @@ Rules:
 3. **Years:** a dated series is read by hydrological years (1 November to 31 October, named after the year they end in); `first_year` and `last_year` choose them.
 4. **Errors by code:** decide by `code`, `details.option` and `details.reason` (or the exit code), fix the argument as `hint` says and call again; never present an error as a result.
 5. **Absolute paths in allowed directories:** MCP refuses (`forbidden`) files outside `--allow-dir`, and every path option without it.
-6. **Read `notices`:** non-fatal warnings (a short series, skipped incomplete years, an interval not computed); pass them on with the result.
+6. **Read `notices`:** non-fatal warnings (a short series, years left out, a flood in one of them, an interval not computed); pass them on with the result.
 7. **Other sources:** series come from Obserwator (CSV) and Archiwista (`hydrolog-series/1`, also in a hand-off); Statystyk computes offline.
 
 ## Result envelope
@@ -98,7 +98,7 @@ CLI lines; in MCP call the tool `operation_id` with the same options as argument
 ### 1. Frequency of annual maxima from an Obserwator CSV export
 Obserwator's daily discharge CSV (`Q [m3/s]`, `date`) loads as it is.
 1. `obserwator series export --dataset pl.imgw.hydro_daily --station CODE --variables Q --format csv --output /data/statystyk/q_daily.csv` - Obserwator: export one station (`CODE` from `obserwator stations find`).
-2. `statystyk series homogeneity --input-file /data/statystyk/q_daily.csv --value-column Q --date-column date` - the annual maxima of complete hydrological years (Nov-Oct) are a homogeneous sample when no test rejects it (each test's `homogeneous`: `mann_whitney`, `kolmogorov_smirnov`, `pettitt`).
+2. `statystyk series homogeneity --input-file /data/statystyk/q_daily.csv --value-column Q --date-column date` - the annual maxima of the hydrological years (Nov-Oct) are a homogeneous sample when no test rejects it (each test's `homogeneous`: `mann_whitney`, `kolmogorov_smirnov`, `pettitt`).
 3. `statystyk series frequency --input-file /data/statystyk/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100` - the distributions fitted to them: `best_distribution`, `distributions[].quantiles` with their `intervals`; under 30 years adds a notice.
 ### 2. Seasonality and trend of IMGW-PIB's annual extremes
 Obserwator exports IMGW-PIB's half-year characteristics (`pl.imgw.hydro_semiannual`); their annual maxima carry dates.

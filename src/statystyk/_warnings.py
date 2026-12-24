@@ -28,7 +28,6 @@ __all__ = [
     "STATYSTYK_WARNINGS",
     "AdCriticalValuesInflated",
     "DistributionLeftOut",
-    "IncompleteYears",
     "IntervalNotComputed",
     "KsTestApproximate",
     "NarrowIntervals",
@@ -225,20 +224,6 @@ class NarrowIntervals(SzkarpawaWarning):
     keys = ("distribution", "years", "minimum")
 
 
-class IncompleteYears(SzkarpawaWarning):
-    """Hydrological years with a day without a value were skipped.
-
-    Details: ``skipped`` and ``total`` years, the skipped ``years`` and, for each of
-    them, ``days_with_data`` and ``days_in_year`` (lists in the order of ``years``).
-    """
-
-    template = (
-        "Skipped {skipped} of {total} hydrological year(s) that are incomplete (a "
-        "value is needed for every day of the year): {years}"
-    )
-    keys = ("skipped", "total", "years", "days_with_data", "days_in_year")
-
-
 STATYSTYK_WARNINGS: Final[tuple[type[SzkarpawaWarning], ...]] = (
     SmallSample,
     ShortRecord,
@@ -248,6 +233,5 @@ STATYSTYK_WARNINGS: Final[tuple[type[SzkarpawaWarning], ...]] = (
     AdCriticalValuesInflated,
     IntervalNotComputed,
     NarrowIntervals,
-    IncompleteYears,
 )
 """Every warning of Statystyk's statistics, in the order of the registry of notices."""

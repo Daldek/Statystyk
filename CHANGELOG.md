@@ -26,6 +26,9 @@ All notable changes to Statystyk. The format follows
   acceptance of the fit, which for Pearson III and Weibull are often all.
 - The notice `narrow_intervals` (`series frequency`): the maximum-likelihood intervals of a
   GEV, Pearson III or Weibull fit to fewer than 60 values are too narrow.
+- `usable_years`, `record_cut_years`, `annual_extremes`, `MIN_YEAR_DAYS` and their results
+  `UsableYears`, `AnnualExtremes`, `YearDays` and `YearLeftOut` in `statystyk.__all__`: which
+  hydrological years have annual values, one rule for the tools.
 - `fit_l_moments` in `statystyk.__all__`, which Hydrolog's tests compare with, and
   `tens_in_sectors`, which tells of directions in tens that favour some sectors of a rose.
 - Szkarpawa's contract suite runs on Statystyk (`tests/contract/test_tool_contract.py`):
@@ -34,6 +37,14 @@ All notable changes to Statystyk. The format follows
 
 ### Changed
 
+- **A hydrological year of a daily series counts from 300 days with a value** in `series
+  frequency`, `series homogeneity` and `series seasonality`; it needed every day. The option
+  `min_year_days` moves the limit, `366` asks for every day as before. A year that the
+  record begins or ends inside still never counts. The years used with missing days come
+  with their days (`years_with_missing_days`), and a year left out with a higher maximum
+  than every year used is named (`extreme_left_out`). The notice `incomplete_years` gives
+  way to `record_cuts_years` and `short_years_left_out`; the field stays. To do: compute
+  stored results of series with gaps again ([ADR-005](docs/decisions/005-how-complete-a-year-must-be-to-count.md)).
 - **`statystyk server` listens on `127.0.0.1:8071`**, the port Nogat's registry gives
   Statystyk (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address,
   or keep the old one with `--port`, `STATYSTYK_PORT` or `port` in `[statystyk]`.
@@ -60,10 +71,11 @@ All notable changes to Statystyk. The format follows
   where there is no value ([ADR-004](docs/decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md)).
 - The notices `outside_support` and `ks_test_approximate` say when a low K-S or A² is no
   acceptance of a fit.
-- `computation_version` 3 for `series mean-vector`, `series rose`, `series trend` and
-  `series homogeneity`, 2 for the other commands of a series: compute stored results
-  again. Only `series mean-vector` changes numbers of a series without codes; the others
-  change notices, fields and errors.
+- `computation_version` 4 for `series homogeneity`, 3 for `series frequency`, `series
+  seasonality`, `series mean-vector`, `series rose` and `series trend`, 2 for the other
+  commands of a series: compute stored results again. Numbers change in `series
+  mean-vector` and, for a daily series with gaps, in the first three; the others change
+  notices, fields and errors.
 - The install commands of the README, USAGE and the agent guides name the
   release that runs (they named `v0.2.1`); the contract suite compares them with it.
 - Statystyk imports only Szkarpawa's public names (Nogat AGI-7.1); it needs the release of

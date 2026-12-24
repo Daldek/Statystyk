@@ -40,7 +40,11 @@ BASE = "https://github.com/Daldek/Statystyk/blob/main/src/statystyk/schemas"
 
 _TYPE_ORDER = ["null", "boolean", "integer", "number", "string", "array", "object"]
 
-_ADDED_FIELDS: dict[str, tuple[str, ...]] = {}
+_ADDED_FIELDS: dict[str, tuple[str, ...]] = {
+    "statystyk-series-frequency/1": ("years_with_missing_days",),
+    "statystyk-series-homogeneity/1": ("incomplete_years", "years_with_missing_days"),
+    "statystyk-series-seasonality/1": ("incomplete_years", "years_with_missing_days"),
+}
 """Fields added to a document after its first version, by id: never ``required``."""
 
 

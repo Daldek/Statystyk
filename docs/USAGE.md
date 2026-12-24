@@ -93,9 +93,24 @@ statystyk series seasonality --half-year-file /data/q_half_years.csv --parameter
 A dated series is read by hydrological years: 1 November to 31 October, named after
 the year in which they end (the year 2024 runs from 1 November 2023). `first_year` and
 `last_year` choose the period; by default it runs from the first to the last year with
-a value. The annual maxima of a daily series come from complete years only: a year
-missing a day is skipped and named in `incomplete_years`. A reference period shorter
-than 30 years adds the notice `short_reference_period`.
+a value. A reference period shorter than 30 years adds the notice
+`short_reference_period`.
+
+**Which years have annual values** ([ADR-005](decisions/005-how-complete-a-year-must-be-to-count.md)).
+The annual maxima (minima) of a daily series come from the years with a value on at least
+`min_year_days` days, by default 300; `366` asks for every day. A year that the record
+begins or ends inside never counts. The result and the notices say what was done:
+
+- `incomplete_years` lists the years left out; the notices `record_cuts_years` and
+  `short_years_left_out` say why;
+- `years_with_missing_days` lists the years used that lack days, with their number of days.
+  Such a maximum may be lower than the true one. The notice of the same name gives the
+  lowest number;
+- the notice `extreme_left_out` names a year left out whose maximum is above that of every
+  year used, with its value and date. A flood was measured that the result does not know:
+  lower `min_year_days`, or judge the year by hand.
+
+Raise `min_year_days` for a gauge known to fail in floods.
 
 ### The providers' lines
 
@@ -330,8 +345,9 @@ infinities are `null`. An error is a `statystyk-error/1` document with a code of
 Nogat's registry; in Python it is raised as a `statystyk.SzkarpawaError` subclass.
 
 `notices` are non-fatal warnings (`level`, `code`, `message`, `details`); decide by
-`code`. The statistics' own codes: `missing_values_removed`, `incomplete_years`,
-`short_reference_period`, `short_years_left_out`, `years_without_fit`,
+`code`. The statistics' own codes: `missing_values_removed`, `record_cuts_years`,
+`short_years_left_out`, `years_with_missing_days`, `extreme_left_out`,
+`short_reference_period`, `years_without_fit`,
 `undated_extremes`, `single_value_month`, `single_year_month`, `homogeneity_rejected`,
 `pettitt_cannot_reject`, `serial_correlation`, `directions_in_tens`,
 `small_sample`, `short_record`, `ks_test_approximate`, `distribution_left_out`,
@@ -339,8 +355,9 @@ Nogat's registry; in Python it is raised as a `statystyk.SzkarpawaError` subclas
 `interval_not_computed`; the framework adds
 `outside_applicability` and others (`statystyk commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9): 3 for `series trend`,
-`series homogeneity`, `series rose` and `series mean-vector`, 2 for the others. It is raised whenever the command's result or error for the same input
+`computation_version` is an integer per command (Nogat CMP-2.9): 4 for
+`series homogeneity`, 3 for `series frequency`, `series seasonality`, `series trend`,
+`series rose` and `series mean-vector`, 2 for the others. It is raised whenever the command's result or error for the same input
 and options can change: store it with a result and compute again when it differs. The
 reference corpus `tests/reference/<group>/<verb>.json` guards it.
 
@@ -374,7 +391,7 @@ function per command (`series_trend`, ..., `series_rose`, `aggregate_monthly`).
 | `statystyk.homogeneity` | `homogeneity_tests`, `pettitt`, `ks_exact` |
 | `statystyk.autocorrelation` | `lag_one_correlation`, `serial_correlation` |
 | `statystyk.harmonics` | `harmonic_fit`, `annual_cycle` |
-| `statystyk.seasonality` | `circular_mean`, `extreme_seasonality`, `daily_extremes`, `half_year_extremes` |
+| `statystyk.seasonality` | `circular_mean`, `extreme_seasonality`, `dated_extremes`, `half_year_extremes` |
 | `statystyk.events` | `threshold_events`, `threshold_runs` |
 | `statystyk.directions` | `rose`, `mean_vector`, `resultant_vector`, `sector_indices` |
 | `statystyk.joint` | `joint_frequency`, `class_indices`, `check_bounds` |

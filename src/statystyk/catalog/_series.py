@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from szkarpawa import Option
 
+from statystyk._hydrological_year import MIN_YEAR_DAYS
+
 VALUES = Option(
     name="values",
     type="number_list",
@@ -134,6 +136,24 @@ LAST_YEAR = Option(
         "Last hydrological year of the period; by default the last year with a value."
     ),
     minimum=1,
+)
+
+MIN_YEAR_DAYS_OPTION = Option(
+    name="min_year_days",
+    type="integer",
+    description_pl=(
+        "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu "
+        "dobowego ma wartości roczne; 366 oznacza każdy dzień roku. Rok, w którym "
+        "zapis się zaczyna lub kończy, nie ma ich nigdy."
+    ),
+    description=(
+        "The least number of days with a value of a hydrological year of a daily "
+        "series that has annual values; 366 asks for every day. A year that the "
+        "record begins or ends inside never has them."
+    ),
+    minimum=1,
+    maximum=366,
+    default=MIN_YEAR_DAYS,
 )
 
 PERIOD_OPTIONS: tuple[Option, ...] = (FIRST_YEAR, LAST_YEAR)

@@ -612,6 +612,11 @@
               "type": "string"
             },
             {
+              "name": "--min-year-days",
+              "required": false,
+              "type": "string"
+            },
+            {
               "name": "--parameter",
               "required": false,
               "type": "string"
@@ -788,6 +793,11 @@
             },
             {
               "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--min-year-days",
               "required": false,
               "type": "string"
             },
@@ -1130,6 +1140,11 @@
             },
             {
               "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--min-year-days",
               "required": false,
               "type": "string"
             },

@@ -23,7 +23,8 @@ modules (:mod:`statystyk.extremes`, :mod:`statystyk.stationarity`,
 
 The library of the tools that compute with Statystyk on their own arrays (Hydrolog,
 Meteorolog, Oceanolog) is public too, imported from ``statystyk`` itself: empirical
-frequencies and plotting positions, the fitted GEV and its quantiles with their
+frequencies and plotting positions, the hydrological years that have annual values
+and their extremes, the fitted GEV and its quantiles with their
 confidence intervals, exceedance values of a duration curve, runs beyond a
 threshold, the direction rose with its check of directions in tens, the mean vector
 and the joint frequency table, the
@@ -56,6 +57,16 @@ from szkarpawa import (
 if TYPE_CHECKING:
     from szkarpawa import CommandResult, Document, ParsedCommand
 
+    from statystyk._hydrological_year import (
+        MIN_YEAR_DAYS,
+        AnnualExtremes,
+        UsableYears,
+        YearDays,
+        YearLeftOut,
+        annual_extremes,
+        record_cut_years,
+        usable_years,
+    )
     from statystyk._types import (
         EmpiricalFrequency,
         LowFlowEmpiricalFrequency,
@@ -92,13 +103,19 @@ __version__ = "0.3.0"
 __author__ = "Piotr de Bever"
 
 _LIBRARY: dict[str, str] = {
+    "AnnualExtremes": "statystyk._hydrological_year",
     "ConfidenceInterval": "statystyk.intervals",
     "EmpiricalFrequency": "statystyk._types",
     "FittedParameters": "statystyk.frequency",
     "FrequencyResult": "statystyk.operations.series",
     "LowFlowEmpiricalFrequency": "statystyk._types",
+    "MIN_YEAR_DAYS": "statystyk._hydrological_year",
     "NOTICES": "statystyk.catalog.notices",
     "TOOL": "statystyk.tool",
+    "UsableYears": "statystyk._hydrological_year",
+    "YearDays": "statystyk._hydrological_year",
+    "YearLeftOut": "statystyk._hydrological_year",
+    "annual_extremes": "statystyk._hydrological_year",
     "check_bounds": "statystyk.joint",
     "compute_non_exceedance_positions": "statystyk._types",
     "compute_plotting_positions": "statystyk._types",
@@ -112,18 +129,22 @@ _LIBRARY: dict[str, str] = {
     "joint_frequency": "statystyk.joint",
     "mean_vector": "statystyk.directions",
     "quantile_interval_delta": "statystyk.intervals",
+    "record_cut_years": "statystyk._hydrological_year",
     "rose": "statystyk.directions",
     "sector_indices": "statystyk.directions",
     "series_frequency": "statystyk.operations.series",
     "tens_in_sectors": "statystyk.directions",
     "threshold_runs": "statystyk.events",
+    "usable_years": "statystyk._hydrological_year",
 }
 """The library names by the module that defines them, imported on first use."""
 
 __all__ = [
     "ERROR_CODES",
+    "MIN_YEAR_DAYS",
     "NOTICES",
     "TOOL",
+    "AnnualExtremes",
     "CalculationError",
     "ConfidenceInterval",
     "ConflictError",
@@ -138,7 +159,11 @@ __all__ = [
     "NotFoundError",
     "OutputError",
     "SzkarpawaError",
+    "UsableYears",
+    "YearDays",
+    "YearLeftOut",
     "__version__",
+    "annual_extremes",
     "check_bounds",
     "check_command",
     "command_schema",
@@ -157,12 +182,14 @@ __all__ = [
     "mean_vector",
     "parse_command",
     "quantile_interval_delta",
+    "record_cut_years",
     "rose",
     "run_command",
     "sector_indices",
     "series_frequency",
     "tens_in_sectors",
     "threshold_runs",
+    "usable_years",
     "validate_command",
 ]
 
