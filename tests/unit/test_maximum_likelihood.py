@@ -298,7 +298,7 @@ def test_series_frequency_fits_what_three_maxima_allow():
         "series frequency",
         values=[95.0, 150.0, 290.0],
         fit_method="mle",
-        return_periods=[100],
+        return_periods_years=[100],
     ).to_dict()
 
     result = output["result"]

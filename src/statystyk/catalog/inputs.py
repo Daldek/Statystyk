@@ -711,7 +711,7 @@ def _series_field(payload: Mapping[str, Any], name: str, source: _Source) -> str
         source.fail(
             f"the series' {name!r} must be a{' non-empty' if name == 'name' else ''} "
             "text",
-            reason="type",
+            reason="wrong_type",
             field=name,
         )
     if name == "variable" and not _VARIABLE.fullmatch(value):
@@ -732,13 +732,15 @@ def _series_list(
     cells = payload[name]
     if not isinstance(cells, list) or not cells:
         source.fail(
-            f"the series' {name!r} must be a non-empty list", reason="type", field=name
+            f"the series' {name!r} must be a non-empty list",
+            reason="wrong_type",
+            field=name,
         )
     for index, cell in enumerate(cells):
         if isinstance(cell, bool) or not isinstance(cell, item):
             source.fail(
                 f"the series' {name!r}: item {index} is {_shown(cell)!r}",
-                reason="type",
+                reason="wrong_type",
                 field=name,
                 index=index,
                 value=_shown(cell),
@@ -1515,7 +1517,7 @@ def _inline_table(records: object, option: str) -> Table:
         or not isinstance(records, Sequence)
         or not all(isinstance(record, Mapping) for record in records)
     ):
-        source.fail("expected a list of objects", reason="type")
+        source.fail("expected a list of objects", reason="wrong_type")
     if not records:
         source.fail("no records given", reason="empty")
     return _table_from_json(Path(option), list(records))

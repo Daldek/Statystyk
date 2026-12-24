@@ -44,6 +44,11 @@ PROGRAM = Program(
             "--exceedances-percent",
         ),
         OldName(
+            ("series", "frequency", *VALUES, "--return-periods", "10,100"),
+            "--return-periods",
+            "--return-periods-years",
+        ),
+        OldName(
             ("series", "mean-vector", "--directions", "10,20"),
             "--directions",
             "--directions-deg",
