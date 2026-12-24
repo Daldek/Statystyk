@@ -43,6 +43,8 @@ All notable changes to Statystyk. The format follows
   (`--lang`); the notices go to stderr.
 - No result changes.
 
+## [0.4.0] - 2026-12-24
+
 ### Added
 
 - The settings `port`, `hosts` and `job_limit` of `statystyk server`, and the keys of its
@@ -100,7 +102,7 @@ All notable changes to Statystyk. The format follows
   `~/.config/nogat/keys/statystyk-api.key`, mode `0600`, or to the file
   `STATYSTYK_API_KEY_FILE` names, and unset `STATYSTYK_API_KEY`, which now stops the
   server and `config show`; a blank `STATYSTYK_API_KEY_FILE` stops them too.
-- The server is that of Szkarpawa's release after 0.6.0, whose CHANGELOG lists each
+- The server is that of Szkarpawa 0.7.0, whose CHANGELOG lists each
   change: it answers `403` for a host that is not `localhost`, a loopback address,
   `--host` or in `hosts`, `429` above 300 requests of a client in 60 s, and `api` of
   `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
@@ -126,10 +128,11 @@ All notable changes to Statystyk. The format follows
   notices, fields and errors.
 - The install commands of the README, USAGE and the agent guides name the
   release that runs (they named `v0.2.1`); the contract suite compares them with it.
-- Statystyk imports only Szkarpawa's public names (Nogat AGI-7.1); it needs the release of
-  Szkarpawa after 0.6.0, whose changes come with it: a page of `commands schema` ends
+- Statystyk imports only Szkarpawa's public names (Nogat AGI-7.1); it needs
+  Szkarpawa 0.7.0, whose changes come with it: a page of `commands schema` ends
   before 20,000 characters.
 - The description of `aggregate daily` is within the 600 characters an MCP tool has.
+- Szkarpawa is pinned at its release tag `v0.7.0` (Nogat REL-5.3).
 
 ### Fixed
 
