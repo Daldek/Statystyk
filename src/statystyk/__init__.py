@@ -99,7 +99,7 @@ if TYPE_CHECKING:
     from statystyk.operations.series import FrequencyResult, series_frequency
     from statystyk.tool import TOOL
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 __author__ = "Piotr de Bever"
 
 _LIBRARY: dict[str, str] = {
