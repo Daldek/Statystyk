@@ -644,9 +644,12 @@ SERIES_SCHEMA = "hydrolog-series/1"
 """The ``schema`` of a station's series (ADR-0020), read as a table (ADR-0068)."""
 HANDOFF_SCHEMA = "nogat-handoff/1"
 """The ``schema`` of Nogat's hand-off, read when its payload is a series (ADR-0068)."""
-_SERIES_OPTIONAL: Final = frozenset({"provider", "station_code", "interval", "dataset"})
+_SERIES_OPTIONAL: Final = frozenset(
+    {"provider", "station_code", "interval", "dataset", "provider_year"}
+)
 """What a series may say beside its required fields (DAT-2.1, DAT-3.3): read by their
-present or old names, kept out of the statistics, which take the dates as they are."""
+present or old names, kept out of the statistics, which take the dates as they are and
+the years of ``years``; ``provider_year`` stays beside them as a column (DAT-3.4)."""
 _SERIES_FIELDS: Final[Mapping[str, tuple[str, ...]]] = {
     "day": ("schema", "name", "variable", "unit", "step", "dates", "values"),
     "year": (
@@ -815,16 +818,28 @@ def _table_from_series(
         source.fail(
             message, reason="length_mismatch", years=len(keys), values=len(values)
         )
-    if variable == key:
+    beside: dict[str, list[Any]] = {}
+    if "provider_year" in payload:
+        beside["provider_year"] = _series_list(
+            payload, "provider_year", (int, type(None)), source
+        )
+        if len(beside["provider_year"]) != len(keys):
+            source.fail(
+                f"the series has {len(keys)} {key}s and "
+                f"{len(beside['provider_year'])} provider years",
+                reason="length_mismatch",
+                field="provider_year",
+            )
+    if variable in (key, *beside):
         source.fail(
-            f"the series' variable {variable!r} is the name of its {key} column",
+            f"the series' variable {variable!r} is the name of another of its columns",
             reason="duplicate_column",
-            columns=[key],
+            columns=[variable],
         )
     return Table(
         source=path,
-        columns=(key, variable),
-        data={key: list(keys), variable: list(values)},
+        columns=(key, variable, *beside),
+        data={key: list(keys), variable: list(values), **beside},
         attribution=attribution,
         series=SeriesColumns(
             value=variable,

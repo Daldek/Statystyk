@@ -9,6 +9,8 @@ import numpy as np
 import pytest
 from jsonschema import Draft202012Validator
 
+from statystyk import InputDataError
+from statystyk.catalog.inputs import read_table
 from statystyk.tool import TOOL
 
 SERIES = {
@@ -67,6 +69,25 @@ def test_a_series_in_either_form_gives_the_same_result(tmp_path, form, wrap):
 
     assert result.to_dict()["result"] == plain.to_dict()["result"]
     assert result.notices == plain.notices
+
+
+def test_the_providers_own_year_stands_beside_the_year(tmp_path):
+    """The statistics count by ``years``, whatever the provider's year is (DAT-3.4)."""
+    document = {**SERIES, "provider_year": [2000, 2001, 2002, 2003]}
+    path = tmp_path / "raba.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+
+    table = read_table(path)
+
+    assert table.columns == ("year", "Q", "provider_year")
+    assert table.data["provider_year"] == [2000, 2001, 2002, 2003]
+    result = _trend(tmp_path, document).to_dict()
+    assert result["result"] == _trend(tmp_path, SERIES).to_dict()["result"]
+    short = json.dumps({**document, "provider_year": [2000]})
+    path.write_text(short, encoding="utf-8")
+    with pytest.raises(InputDataError) as caught:
+        read_table(path)
+    assert caught.value.details["reason"] == "length_mismatch"
 
 
 def test_an_unknown_field_of_a_persons_file_is_passed_over_and_named(tmp_path):

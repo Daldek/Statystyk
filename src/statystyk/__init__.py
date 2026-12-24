@@ -23,13 +23,13 @@ modules (:mod:`statystyk.extremes`, :mod:`statystyk.stationarity`,
 
 The library of the tools that compute with Statystyk on their own arrays (Hydrolog,
 Meteorolog, Oceanolog) is public too, imported from ``statystyk`` itself: empirical
-frequencies and plotting positions, the hydrological years that have annual values
-and their extremes, the fitted GEV and its quantiles with their
-confidence intervals, exceedance values of a duration curve, runs beyond a
-threshold, the direction rose with its check of directions in tens, the mean vector
-and the joint frequency table, the
-frequency analysis of a series and the registry of Statystyk's notices. The modules
-they live in are not public: they may change without notice.
+frequencies and plotting positions, the hydrological year of a date, its first day and
+its number of days (Nogat DAT-3.4), the years that have annual values and their
+extremes, the fitted GEV and its quantiles with their confidence intervals, exceedance
+values of a duration curve, runs beyond a threshold, the direction rose with its check
+of directions in tens, the mean vector and the joint frequency table, the frequency
+analysis of a series and the registry of Statystyk's notices. The modules they live in
+are not public: they may change without notice.
 
 Importing the package reads no files, uses no network and imports no numerical
 library: the functions import the catalog when they are first called, and each name
@@ -64,6 +64,9 @@ if TYPE_CHECKING:
         YearDays,
         YearLeftOut,
         annual_extremes,
+        days_in_hydrological_year,
+        hydrological_year,
+        hydrological_year_start,
         record_cut_years,
         usable_years,
     )
@@ -120,10 +123,13 @@ _LIBRARY: dict[str, str] = {
     "compute_non_exceedance_positions": "statystyk._types",
     "compute_plotting_positions": "statystyk._types",
     "confidence_levels": "statystyk.intervals",
+    "days_in_hydrological_year": "statystyk._hydrological_year",
     "exceedance_values": "statystyk.duration",
     "fit_l_moments": "statystyk.frequency",
     "fit_maximum_likelihood": "statystyk.frequency",
     "gev_quantiles": "statystyk.frequency",
+    "hydrological_year": "statystyk._hydrological_year",
+    "hydrological_year_start": "statystyk._hydrological_year",
     "interval_entries": "statystyk.intervals",
     "intervals_not_computed": "statystyk.intervals",
     "joint_frequency": "statystyk.joint",
@@ -170,11 +176,14 @@ __all__ = [
     "compute_non_exceedance_positions",
     "compute_plotting_positions",
     "confidence_levels",
+    "days_in_hydrological_year",
     "exceedance_values",
     "fit_l_moments",
     "fit_maximum_likelihood",
     "format_command",
     "gev_quantiles",
+    "hydrological_year",
+    "hydrological_year_start",
     "interval_entries",
     "intervals_not_computed",
     "joint_frequency",
