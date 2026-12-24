@@ -118,7 +118,8 @@ values, or a file with its columns, or IMGW-PIB's half-years.
   default `all`), `fit_method` (`mle`, `moments`, `l_moments`, `least_squares`, `all`;
   default `l_moments`), `return_periods` (each > 1; default 2, 5, 10, 20, 50, 100,
   500, 1000), `confidence_level` (one or a list in (0, 1); default 0.95),
-  `min_year_days` (1 to 366; default 300: the days with a value of a year that counts).
+  `min_year_days` (1 to 366; default 300: the days with a value of a year that counts,
+  wider than the limits in use; 366 for a study that needs whole years).
 - **Result `statystyk-series-frequency/1`:** `n_years`, `annual_maxima`,
   `hydrological_years`, `incomplete_years` (left out), `years_with_missing_days` (used,
   with their days), `source`, `fit_method`,

@@ -528,8 +528,10 @@ def series_frequency(
         by default those of the record; not for annual maxima without dates.
     min_year_days : int, optional
         The least number of days with a value of a hydrological year of a daily series
-        that has an annual value, 1 to 366, by default 300; 366 asks for every day. A
-        year that the record begins or ends inside has none (ADR-005).
+        that has an annual value, 1 to 366, by default 300, which is wider than the
+        limits in use (ADR-005); 366 asks for every day, so that each maximum is known
+        to be the highest of its year (KZGW, 2017). A year that the record begins or
+        ends inside has none.
     confidence_level : float or sequence of float, optional
         Confidence level of the intervals of the quantiles, in (0, 1), or a list of
         distinct levels, by default 0.95.
@@ -1071,8 +1073,10 @@ def series_seasonality(
         record.
     min_year_days : int, optional
         The least number of days with a value of a hydrological year of a daily series
-        that has an annual value, 1 to 366, by default 300; 366 asks for every day. A
-        year that the record begins or ends inside has none (ADR-005).
+        that has an annual value, 1 to 366, by default 300, which is wider than the
+        limits in use (ADR-005); 366 asks for every day, so that each maximum is known
+        to be the highest of its year (KZGW, 2017). A year that the record begins or
+        ends inside has none.
     attribution : list of str, optional
         Lines of the providers of the series (ADR-0028); the envelope carries them,
         with those of ``input_file`` or ``half_year_file``.
@@ -1479,8 +1483,10 @@ def series_homogeneity(
         by default those of the record; not for annual maxima without dates.
     min_year_days : int, optional
         The least number of days with a value of a hydrological year of a daily series
-        that has an annual value, 1 to 366, by default 300; 366 asks for every day. A
-        year that the record begins or ends inside has none (ADR-005).
+        that has an annual value, 1 to 366, by default 300, which is wider than the
+        limits in use (ADR-005); 366 asks for every day, so that each maximum is known
+        to be the highest of its year (KZGW, 2017). A year that the record begins or
+        ends inside has none.
     attribution : list of str, optional
         Lines of the providers of the series (ADR-0028); the envelope carries them,
         with those of ``input_file`` or ``half_year_file``.

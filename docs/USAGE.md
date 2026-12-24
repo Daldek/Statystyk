@@ -110,7 +110,15 @@ begins or ends inside never counts. The result and the notices say what was done
   year used, with its value and date. A flood was measured that the result does not know:
   lower `min_year_days`, or judge the year by hand.
 
-Raise `min_year_days` for a gauge known to fail in floods.
+**The default is wider than what is in use.** KZGW (2017, pp. 6-9), the Polish methodology of
+design floods, takes the highest discharge of each year and asks for 30 years or more; it has
+no rule for a year with missing days. WMO-No. 1029 (p. 27) reports limits of 5 or 10 % of
+missing days (347 or 329 days with a value) for low flows and leaves the choice to the study.
+IMGW-PIB publishes no characteristic of a period with a break. In a study by these sources set
+`min_year_days` yourself: `366` when each maximum must be known to be the highest of its year,
+or `347` or `329`. Against 366 the default gains years, and floods that were measured, and
+gave smaller errors in a test on 40 complete records; it loses that certainty. Raise the limit
+for a gauge known to fail in floods.
 
 ### The providers' lines
 

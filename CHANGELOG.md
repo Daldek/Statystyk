@@ -43,8 +43,11 @@ All notable changes to Statystyk. The format follows
   record begins or ends inside still never counts. The years used with missing days come
   with their days (`years_with_missing_days`), and a year left out with a higher maximum
   than every year used is named (`extreme_left_out`). The notice `incomplete_years` gives
-  way to `record_cuts_years` and `short_years_left_out`; the field stays. To do: compute
-  stored results of series with gaps again ([ADR-005](docs/decisions/005-how-complete-a-year-must-be-to-count.md)).
+  way to `record_cuts_years` and `short_years_left_out`; the field stays. The default is
+  wider than the limits in use (WMO-No. 1029 reports 5 or 10 % of missing days; KZGW 2017
+  has no rule), and neither source asked for complete years, as the texts said. To do: set
+  `366` for a study that needs whole years, and compute stored
+  results of series with gaps again ([ADR-005](docs/decisions/005-how-complete-a-year-must-be-to-count.md)).
 - **`statystyk server` listens on `127.0.0.1:8071`**, the port Nogat's registry gives
   Statystyk (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address,
   or keep the old one with `--port`, `STATYSTYK_PORT` or `port` in `[statystyk]`.

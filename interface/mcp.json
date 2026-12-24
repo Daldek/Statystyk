@@ -3165,7 +3165,7 @@
           },
           "min_year_days": {
             "default": 300,
-            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values; 366 asks for every day. A year that the record begins or ends inside never has them.",
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
             "maximum": 366,
             "minimum": 1,
             "type": "integer"
@@ -4025,7 +4025,7 @@
           },
           "min_year_days": {
             "default": 300,
-            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values; 366 asks for every day. A year that the record begins or ends inside never has them.",
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
             "maximum": 366,
             "minimum": 1,
             "type": "integer"
@@ -5771,7 +5771,7 @@
           },
           "min_year_days": {
             "default": 300,
-            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values; 366 asks for every day. A year that the record begins or ends inside never has them.",
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
             "maximum": 366,
             "minimum": 1,
             "type": "integer"

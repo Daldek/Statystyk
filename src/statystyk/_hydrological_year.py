@@ -13,6 +13,13 @@ ADR-005): a year with a value on at least :data:`MIN_YEAR_DAYS` days, unless the
 begins or ends inside it (:func:`record_cut_years`). Annual extremes
 (:func:`annual_extremes`) are those of such years.
 
+The default is wider than what the sources use. KZGW (2017, pp. 6-9) defines the annual
+maximum as the highest value in the year and asks for 30 of them, without a rule for a
+year with missing days; WMO-No. 1029 (2009, p. 27) reports limits of 5 or 10 % of
+missing days (347 or 329 days with a value) and leaves the choice to the study; IMGW-PIB
+publishes no characteristic of a period with a break. 366 takes only years with every
+day.
+
 Examples
 --------
 >>> import numpy as np
@@ -157,7 +164,10 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "year the missing ones lie; a limit above the length of a year asks for "
         "every day. Tested on 40 complete records with real gaps laid on them: 300 "
         "days gave smaller errors of the mean annual minimum and maximum than 330 or "
-        "350 days, every day or limits by season.",
+        "350 days, every day or limits by season. The limit is wider than those in "
+        "use: 5 or 10 % of missing days (WMO-No. 1029, p. 27), no gap at all in "
+        "IMGW-PIB's characteristics; KZGW (2017, pp. 6-9) has no rule for a year with "
+        "missing days.",
         source=_ADR_005,
         constants=(_MIN_YEAR_DAYS,),
     ),
@@ -431,7 +441,8 @@ def usable_years(
         The days with a value, in any order; a date given twice counts once.
     min_year_days : int, optional
         The least number of days with a value, 1 to 366, by default
-        :data:`MIN_YEAR_DAYS` (300); 366 asks for every day of a year of 365 too.
+        :data:`MIN_YEAR_DAYS` (300); 366 asks for every day of a year of 365 too, so
+        that each annual maximum is known to be the highest of its year (KZGW, 2017).
     cut_years : sequence of int, optional
         The years the record cuts, when ``dates`` are chosen years of a longer record;
         by default those of ``dates`` (:func:`record_cut_years`).
