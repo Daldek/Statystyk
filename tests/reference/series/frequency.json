@@ -1,6 +1,6 @@
 {
   "command": "series frequency",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -115,7 +115,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             },
             {
               "distribution_name": "gev",
@@ -173,7 +174,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             },
             {
               "distribution_name": "pearson3",
@@ -231,6 +233,13 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             },
             {
@@ -289,6 +298,13 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             }
           ],
@@ -416,6 +432,36 @@
           },
           {
             "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "pearson3",
+              "share": 0.20520520520520522,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "weibull",
+              "share": 0.22422422422422422,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
             "code": "outside_support",
             "details": {
               "distribution": "weibull",
@@ -427,7 +473,7 @@
           }
         ]
       },
-      "sha256": "75444f29606c6f09816a33eb947282eaf8232374f0d34685fb9403610dfca2fd"
+      "sha256": "74a12abbe7437d46e66b76dc2dc8ac5d96df78087952e0346ccd84de799335a7"
     },
     {
       "name": "example-2",
@@ -540,7 +586,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             }
           ],
           "empirical": {
@@ -579,7 +626,7 @@
           }
         ]
       },
-      "sha256": "8b38a10f0fbfb1434e3441f8c8233eadf32e28a72b13cc39e506db7a0ac44bc3"
+      "sha256": "d70a598febad930157e782504201a850c3d06c738ff399519e7a801aba30c898"
     },
     {
       "name": "example-3",
@@ -678,7 +725,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             },
             {
               "distribution_name": "weibull",
@@ -731,6 +779,10 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "2.5%",
+                "1%"
               ]
             },
             {
@@ -796,6 +848,11 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "5%",
+                "2.5%",
+                "1%"
               ]
             },
             {
@@ -861,6 +918,10 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "2.5%",
+                "1%"
               ]
             }
           ],
@@ -906,6 +967,43 @@
           },
           {
             "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "gev",
+              "share": 0.026026026026026026,
+              "levels": [
+                "2.5%",
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "pearson3",
+              "share": 0.07407407407407407,
+              "levels": [
+                "5%",
+                "2.5%",
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "weibull",
+              "share": 0.030612244897959183,
+              "levels": [
+                "2.5%",
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
             "code": "interval_not_computed",
             "details": {
               "reason": "bootstrap_failures",
@@ -922,7 +1020,7 @@
           }
         ]
       },
-      "sha256": "3f5ae7db72cd474704f18f51a1dc0b16281d01cce707c4831b72d97f201f51c4"
+      "sha256": "c7c7938e2e6d0eee805a1397af45d88183cb56f4853fedccae2ff424d5edf28e"
     },
     {
       "name": "branch-1",
@@ -1054,7 +1152,8 @@
                   ],
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "log_normal",
@@ -1142,7 +1241,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             },
             {
               "distribution_name": "log_normal",
@@ -1206,7 +1306,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "gev",
@@ -1288,7 +1389,8 @@
                   ],
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "gev",
@@ -1352,7 +1454,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "gev",
@@ -1440,7 +1543,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             },
             {
               "distribution_name": "pearson3",
@@ -1522,7 +1626,8 @@
                   ],
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "log_normal",
@@ -1586,7 +1691,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "weibull",
@@ -1668,7 +1774,8 @@
                   ],
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "gev",
@@ -1732,7 +1839,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "pearson3",
@@ -1796,7 +1904,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "pearson3",
@@ -1884,6 +1993,13 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             },
             {
@@ -1948,7 +2064,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "weibull",
@@ -2012,7 +2129,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "weibull",
@@ -2100,6 +2218,13 @@
                   ],
                   "ci_samples": 997
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             },
             {
@@ -2164,7 +2289,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             }
           ],
           "empirical": {
@@ -2269,6 +2395,15 @@
           },
           {
             "level": "warning",
+            "code": "narrow_intervals",
+            "details": {
+              "distribution": "gev",
+              "years": 15,
+              "minimum": 60
+            }
+          },
+          {
+            "level": "warning",
             "code": "interval_not_computed",
             "details": {
               "reason": "fit_method",
@@ -2311,6 +2446,15 @@
           },
           {
             "level": "warning",
+            "code": "narrow_intervals",
+            "details": {
+              "distribution": "pearson3",
+              "years": 15,
+              "minimum": 60
+            }
+          },
+          {
+            "level": "warning",
             "code": "outside_support",
             "details": {
               "distribution": "pearson3",
@@ -2334,6 +2478,21 @@
               "return_periods": null,
               "complete_years": null,
               "required_years": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "pearson3",
+              "share": 0.24124124124124124,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
             }
           },
           {
@@ -2379,6 +2538,15 @@
           },
           {
             "level": "warning",
+            "code": "narrow_intervals",
+            "details": {
+              "distribution": "weibull",
+              "years": 15,
+              "minimum": 60
+            }
+          },
+          {
+            "level": "warning",
             "code": "outside_support",
             "details": {
               "distribution": "weibull",
@@ -2402,6 +2570,21 @@
               "return_periods": null,
               "complete_years": null,
               "required_years": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "weibull",
+              "share": 0.2337011033099298,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
             }
           },
           {
@@ -2447,7 +2630,7 @@
           }
         ]
       },
-      "sha256": "55f5f9bb3bd8a525866ffa69af772b0ed57f41113cd9f94ac729a784cb95fa4e",
+      "sha256": "b705d743ae9f9aa778c1461df7ef856b9ac774b6ca7ae24f53343f59fb0ebf6a",
       "iterative": "scipy.optimize.minimize (Nelder-Mead) of the maximum likelihood and scipy.optimize.minimize (Nelder-Mead) of the least squares; scipy.optimize.brentq of the GEV shape of the L-moments, also in the parametric bootstrap of the A² critical values"
     },
     {
@@ -2611,7 +2794,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             },
             {
               "distribution_name": "gev",
@@ -2699,7 +2883,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             },
             {
               "distribution_name": "pearson3",
@@ -2787,6 +2972,13 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             },
             {
@@ -2875,6 +3067,13 @@
                   ],
                   "ci_samples": 997
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             }
           ],
@@ -2950,6 +3149,21 @@
           },
           {
             "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "pearson3",
+              "share": 0.24124124124124124,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
             "code": "outside_support",
             "details": {
               "distribution": "pearson3",
@@ -2957,6 +3171,21 @@
               "values": [
                 9.59,
                 10.71
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "weibull",
+              "share": 0.2337011033099298,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             }
           },
@@ -2974,7 +3203,7 @@
           }
         ]
       },
-      "sha256": "3950e56a141bd65340235c8bb2a6179c93cc8732ba8711df3d1d766ea403698b"
+      "sha256": "63507521afb7a14c8d506c161cc089a257001e73e442490465f9b37be747a64f"
     },
     {
       "name": "branch-4",
@@ -3072,6 +3301,9 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "1%"
               ]
             }
           ],
@@ -3117,6 +3349,17 @@
           },
           {
             "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "weibull",
+              "share": 0.02092050209205021,
+              "levels": [
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
             "code": "interval_not_computed",
             "details": {
               "reason": "bootstrap_failures",
@@ -3132,7 +3375,7 @@
           }
         ]
       },
-      "sha256": "ab94a1e04261c85ed586fef8b32ae9489d0b65ed67fc87fdc2d79927c42dbb49"
+      "sha256": "63a165361dbf2d1cddd8309f14787458e4041766bb01a7ccb91d6663fc94fab9"
     },
     {
       "name": "branch-5",
@@ -3228,6 +3471,13 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             },
             {
@@ -3316,7 +3566,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             },
             {
               "distribution_name": "log_normal",
@@ -3404,7 +3655,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             },
             {
               "distribution_name": "pearson3",
@@ -3492,6 +3744,13 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             }
           ],
@@ -3537,12 +3796,42 @@
           },
           {
             "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "pearson3",
+              "share": 0.3123123123123123,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
             "code": "outside_support",
             "details": {
               "distribution": "pearson3",
               "fit_method": "l_moments",
               "values": [
                 90.0
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "weibull",
+              "share": 0.24564994882292732,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             }
           },
@@ -3563,7 +3852,7 @@
           }
         ]
       },
-      "sha256": "d74191e497fabeaa5f8f7b7a2569cda135093b1be639a5395d839fc3f9e6c4f8"
+      "sha256": "e5b397aee248d76d9aa2175c2d55bf451e8519b034e3112ed97d804a66aa4068"
     },
     {
       "name": "branch-6",
@@ -3768,7 +4057,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             }
           ],
           "empirical": {
@@ -3895,7 +4185,7 @@
           }
         ]
       },
-      "sha256": "d23fdf8468d9531be8d1e49fe3a71a956bfffe17935295e7960b4e4fa6d2179c"
+      "sha256": "b261b20ab4163932838a8f7e3633b00e1e1e37fc9db4d37f6796e75554733593"
     },
     {
       "name": "distribution-pearson3",
@@ -4003,6 +4293,13 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             }
           ],
@@ -4127,10 +4424,25 @@
           {
             "level": "warning",
             "code": "ks_test_approximate"
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "pearson3",
+              "share": 0.20520520520520522,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
+            }
           }
         ]
       },
-      "sha256": "66578db23393d6a1008755fe18e0b864a779f744ba48e8f4480d6de90c77edf0"
+      "sha256": "feb23108871510c5424df9013ab857a10721db017a565914ffae29526d3c6cbf"
     },
     {
       "name": "distribution-weibull",
@@ -4238,6 +4550,13 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             }
           ],
@@ -4365,6 +4684,21 @@
           },
           {
             "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "weibull",
+              "share": 0.22422422422422422,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
             "code": "outside_support",
             "details": {
               "distribution": "weibull",
@@ -4376,7 +4710,7 @@
           }
         ]
       },
-      "sha256": "5663d528f5e078f646fed65b25266f223829b4e0d7dd6735f43fafce972c364d"
+      "sha256": "9d9ebe1038260b7b57f892a642ef80383cbfce8fa210b05ebfc4b13f709d5f4e"
     },
     {
       "name": "fit-method-mle",
@@ -4478,7 +4812,8 @@
                   ],
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "pearson3",
@@ -4524,7 +4859,8 @@
                   ],
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "gev",
@@ -4570,7 +4906,8 @@
                   ],
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "weibull",
@@ -4616,7 +4953,8 @@
                   ],
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             }
           ],
           "empirical": {
@@ -4740,10 +5078,37 @@
           {
             "level": "warning",
             "code": "ks_test_approximate"
+          },
+          {
+            "level": "warning",
+            "code": "narrow_intervals",
+            "details": {
+              "distribution": "gev",
+              "years": 35,
+              "minimum": 60
+            }
+          },
+          {
+            "level": "warning",
+            "code": "narrow_intervals",
+            "details": {
+              "distribution": "pearson3",
+              "years": 35,
+              "minimum": 60
+            }
+          },
+          {
+            "level": "warning",
+            "code": "narrow_intervals",
+            "details": {
+              "distribution": "weibull",
+              "years": 35,
+              "minimum": 60
+            }
           }
         ]
       },
-      "sha256": "a2248f6cbc3c312f3844a0d7ea87020cae86c85137b95a19e94b5f9fafb113ea",
+      "sha256": "3df63b96b27a476cf5d789e8c6fe98a4ae5c1cdf28671dc375d47197cf1966c6",
       "iterative": "scipy.optimize.minimize (Nelder-Mead) of the maximum likelihood"
     },
     {
@@ -4840,7 +5205,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "gev",
@@ -4880,7 +5246,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "pearson3",
@@ -4920,7 +5287,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "weibull",
@@ -4960,7 +5328,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             }
           ],
           "empirical": {
@@ -5172,7 +5541,7 @@
           }
         ]
       },
-      "sha256": "0441b666b92fd6286e7b682ac2999598f3cff7116f1ab446e82dc293e2b477bb",
+      "sha256": "4d18cc47e26eefc0d63cf407b512c565521533b9b938f13012f4119a804144af",
       "iterative": "scipy.optimize.brentq of the GEV shape of the moments (the GEV and the Weibull fitted as a reversed GEV)"
     },
     {
@@ -5269,7 +5638,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "gev",
@@ -5309,7 +5679,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "pearson3",
@@ -5349,7 +5720,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "weibull",
@@ -5389,7 +5761,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             }
           ],
           "empirical": {
@@ -5601,7 +5974,7 @@
           }
         ]
       },
-      "sha256": "67523bbd0df30b52339a8e6edbc3083a258eeff1336acc67ba523c1e497f69f5",
+      "sha256": "968d2d726a134feef23abbe14d46560c3de1fe652e29ede7706555ae812bedc6",
       "iterative": "scipy.optimize.minimize (Nelder-Mead) of the least squares"
     },
     {
@@ -5704,7 +6077,8 @@
                   ],
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "log_normal",
@@ -5756,7 +6130,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             },
             {
               "distribution_name": "log_normal",
@@ -5796,7 +6171,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "pearson3",
@@ -5842,7 +6218,8 @@
                   ],
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "gev",
@@ -5888,7 +6265,8 @@
                   ],
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "gev",
@@ -5928,7 +6306,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "gev",
@@ -5980,7 +6359,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             },
             {
               "distribution_name": "weibull",
@@ -6026,7 +6406,8 @@
                   ],
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "pearson3",
@@ -6078,6 +6459,13 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             },
             {
@@ -6118,7 +6506,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "gev",
@@ -6158,7 +6547,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "pearson3",
@@ -6198,7 +6588,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "pearson3",
@@ -6238,7 +6629,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "weibull",
@@ -6278,7 +6670,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             },
             {
               "distribution_name": "weibull",
@@ -6330,6 +6723,13 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
               ]
             },
             {
@@ -6370,7 +6770,8 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": null
             }
           ],
           "empirical": {
@@ -6527,6 +6928,15 @@
           },
           {
             "level": "warning",
+            "code": "narrow_intervals",
+            "details": {
+              "distribution": "gev",
+              "years": 35,
+              "minimum": 60
+            }
+          },
+          {
+            "level": "warning",
             "code": "interval_not_computed",
             "details": {
               "reason": "fit_method",
@@ -6553,6 +6963,15 @@
               "return_periods": null,
               "complete_years": null,
               "required_years": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "narrow_intervals",
+            "details": {
+              "distribution": "pearson3",
+              "years": 35,
+              "minimum": 60
             }
           },
           {
@@ -6584,6 +7003,21 @@
           },
           {
             "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "pearson3",
+              "share": 0.20520520520520522,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
             "code": "outside_support",
             "details": {
               "distribution": "pearson3",
@@ -6607,6 +7041,15 @@
               "return_periods": null,
               "complete_years": null,
               "required_years": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "narrow_intervals",
+            "details": {
+              "distribution": "weibull",
+              "years": 35,
+              "minimum": 60
             }
           },
           {
@@ -6635,6 +7078,21 @@
               "return_periods": null,
               "complete_years": null,
               "required_years": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "weibull",
+              "share": 0.22422422422422422,
+              "levels": [
+                "15%",
+                "10%",
+                "5%",
+                "2.5%",
+                "1%"
+              ]
             }
           },
           {
@@ -6678,7 +7136,7 @@
           }
         ]
       },
-      "sha256": "0dc317a754d7c2e39192eabceb55094271645450fcacd6e06a9d9cf3b4ff4ca0",
+      "sha256": "03258bd78b46a26514b715d8d5db7660fe329b4cb7d5937e5d7d3d27e36e68c2",
       "iterative": "scipy.optimize.minimize (Nelder-Mead) of the maximum likelihood and scipy.optimize.minimize (Nelder-Mead) of the least squares; scipy.optimize.brentq of the GEV shape of the L-moments, also in the parametric bootstrap of the A² critical values"
     },
     {
@@ -6782,7 +7240,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             },
             {
               "distribution_name": "gev",
@@ -6840,6 +7299,10 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "2.5%",
+                "1%"
               ]
             },
             {
@@ -6890,6 +7353,9 @@
                   "ci_upper": null,
                   "ci_samples": null
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "1%"
               ]
             },
             {
@@ -6948,6 +7414,10 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "2.5%",
+                "1%"
               ]
             }
           ],
@@ -7014,6 +7484,41 @@
           },
           {
             "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "gev",
+              "share": 0.02702702702702703,
+              "levels": [
+                "2.5%",
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "pearson3",
+              "share": 0.037037037037037035,
+              "levels": [
+                "2.5%",
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "weibull",
+              "share": 0.024886877828054297,
+              "levels": [
+                "1%"
+              ]
+            }
+          },
+          {
+            "level": "warning",
             "code": "interval_not_computed",
             "details": {
               "reason": "bootstrap_failures",
@@ -7029,7 +7534,7 @@
           }
         ]
       },
-      "sha256": "99674b5ed1bfba2b81f4ca06032a9432f14e59d9219230fae192837e0afc8143",
+      "sha256": "882676b547e32b25c7177a310a19f1791cc35074f1dcbcc6b6e6988b9d80a80d",
       "iterative": "scipy.optimize.brentq of the GEV shape of the L-moments, also in the parametric bootstrap of the A² critical values"
     },
     {
@@ -7114,6 +7619,10 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "2.5%",
+                "1%"
               ]
             }
           ],
@@ -7156,10 +7665,22 @@
           {
             "level": "warning",
             "code": "ks_test_approximate"
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "gev",
+              "share": 0.028028028028028028,
+              "levels": [
+                "2.5%",
+                "1%"
+              ]
+            }
           }
         ]
       },
-      "sha256": "163a6b8606f5d67f854873535e04b57efa5e61cc00a456142ac1cf1012ff6ab7"
+      "sha256": "cb688a8459a8ff2e8ff03895225385601e9cd4c0675f9d51f3c458b3f26231a0"
     },
     {
       "name": "half-years-inline",
@@ -7313,7 +7834,8 @@
                   ],
                   "ci_samples": 999
                 }
-              ]
+              ],
+              "ad_inconclusive_levels": []
             }
           ],
           "empirical": {
@@ -7355,7 +7877,7 @@
           }
         ]
       },
-      "sha256": "90cabe9da3d42f4a5d418f4267f2462b14f300f90ee8312567861f4d3a32f08b"
+      "sha256": "b1574a4f85795f527660b0de9377464a1715ac0842773f1e88442a988cf70e42"
     },
     {
       "name": "half-years-period",
@@ -7438,6 +7960,10 @@
                   ],
                   "ci_samples": 999
                 }
+              ],
+              "ad_inconclusive_levels": [
+                "2.5%",
+                "1%"
               ]
             }
           ],
@@ -7477,10 +8003,22 @@
           {
             "level": "warning",
             "code": "ks_test_approximate"
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "gev",
+              "share": 0.03403403403403404,
+              "levels": [
+                "2.5%",
+                "1%"
+              ]
+            }
           }
         ]
       },
-      "sha256": "9b0b597b00dcae0776c2369222b79833e8ef61b624a00718931cc5fb7465a53b"
+      "sha256": "4d2a1935074bfa572a47ff8a20c2e75d7cec2e8901e27261364fe0b435dbd7f4"
     },
     {
       "name": "error-return-period-not-above-1",
@@ -7566,6 +8104,36 @@
         }
       },
       "sha256": "baca629e95d9454f7f4f11c4fa45f3f0a9bc09add2c76fb444e8dc4a341eb34b"
+    },
+    {
+      "name": "error-gap-code",
+      "options": {
+        "values": [
+          61.0,
+          72.5,
+          48.3,
+          99999.999,
+          85.1,
+          55.0,
+          99999.999,
+          67.2
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "values",
+            "reason": "gap_code",
+            "value": 99999.999,
+            "count": 2,
+            "first_row": 4,
+            "provider": "IMGW-PIB",
+            "source": "https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/polroczne_i_roczne/POLR_publiczne_format.txt"
+          }
+        }
+      },
+      "sha256": "ae97e16c51dc9be73a49e76aa0a868c24d239e5bda980dd160f94d3ac9c5b5c6"
     }
   ]
 }

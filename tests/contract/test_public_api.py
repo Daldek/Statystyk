@@ -1,7 +1,7 @@
 """The public library API (Nogat AGI-7.1): the names other tools import.
 
 Hydrolog, Meteorolog and Oceanolog compute with Statystyk's functions on their own
-arrays; the 24 names they take are public in ``statystyk.__all__``, imported from
+arrays; the 25 names they take are public in ``statystyk.__all__``, imported from
 ``statystyk`` itself, and each keeps the behaviour below. The modules behind them may
 change without notice. That every name imports, that importing the package stays cheap
 (AGI-7.3) and that a consumer type-checks is ``test_tool_contract.py``.
@@ -40,6 +40,7 @@ from statystyk import (
     rose,
     sector_indices,
     series_frequency,
+    tens_in_sectors,
     threshold_runs,
 )
 
@@ -65,6 +66,7 @@ LIBRARY = {
     "check_bounds",
     "mean_vector",
     "rose",
+    "tens_in_sectors",
     # Oceanolog (with threshold_runs, mean_vector and rose)
     "FrequencyResult",
     "NOTICES",
@@ -87,7 +89,7 @@ def _quiet():
 
 class TestAll:
     def test_the_library_is_public(self):
-        assert len(LIBRARY) == 24
+        assert len(LIBRARY) == 25
         assert set(statystyk.__all__) >= LIBRARY
 
     def test_tool_is_the_catalog_that_a_server_imports_by_its_ref(self):
@@ -241,6 +243,13 @@ class TestDirections:
         directions = np.array([0.0, 90.0, 180.0, 270.0, 359.0, 44.0, 46.0])
 
         assert sector_indices(directions, 4).tolist() == [0, 1, 2, 3, 0, 0, 1]
+
+    def test_tens_in_sectors_tells_of_an_uneven_rose(self):
+        tens = np.array([10.0, 90.0, np.nan, 360.0])
+
+        assert tens_in_sectors(tens, 16) == (3, 2)
+        assert tens_in_sectors(tens, 12) is None
+        assert tens_in_sectors(np.array([10.0, 95.0]), 16) is None
 
     def test_rose_counts_by_sector_and_class(self):
         table = rose(

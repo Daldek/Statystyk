@@ -1,6 +1,6 @@
 {
   "command": "series rose",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -2861,6 +2861,40 @@
         ]
       },
       "sha256": "1212a6723d74578fc04ceb7682718742179f73f31f3e78c59b26e4dec367a19d"
+    },
+    {
+      "name": "error-gap-code",
+      "options": {
+        "directions": [
+          10,
+          95,
+          200
+        ],
+        "magnitudes": [
+          2.0,
+          3.0,
+          99999.999
+        ],
+        "bounds": [
+          0,
+          5
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "magnitudes",
+            "reason": "gap_code",
+            "value": 99999.999,
+            "count": 1,
+            "first_row": 3,
+            "provider": "IMGW-PIB",
+            "source": "https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/polroczne_i_roczne/POLR_publiczne_format.txt"
+          }
+        }
+      },
+      "sha256": "3cfa5e92a5f7d0db72a0bddd5ec3c2790516047319f987d92c3ed793a7e45dcf"
     }
   ]
 }

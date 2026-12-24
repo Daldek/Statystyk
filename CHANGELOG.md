@@ -21,7 +21,13 @@ All notable changes to Statystyk. The format follows
   fill the sectors unevenly). The formula `lag_one_correlation` is behind the first.
 - USAGE, "Reading a test": what a p-value does not say, independence, short series and
   the choice of the split.
-- `fit_l_moments` in `statystyk.__all__`, which Hydrolog's tests compare with.
+- `ad_inconclusive_levels` of each fit of `series frequency` and the notice
+  `ad_critical_values_inflated`: the levels at which an A² below its critical value is no
+  acceptance of the fit, which for Pearson III and Weibull are often all.
+- The notice `narrow_intervals` (`series frequency`): the maximum-likelihood intervals of a
+  GEV, Pearson III or Weibull fit to fewer than 60 values are too narrow.
+- `fit_l_moments` in `statystyk.__all__`, which Hydrolog's tests compare with, and
+  `tens_in_sectors`, which tells of directions in tens that favour some sectors of a rose.
 - Szkarpawa's contract suite runs on Statystyk (`tests/contract/test_tool_contract.py`):
   the error of every command on the command line (Nogat ERR-3), the MCP server and the
   OpenAPI document against the catalog (AGI-5.13, AGI-6.6), and the library (AGI-7.1).
@@ -46,9 +52,18 @@ All notable changes to Statystyk. The format follows
   lower, by the share of its calms without a direction; the direction and the steadiness
   are the same. A magnitude of 0 is always a calm. A pair with a missing direction and a
   magnitude that is no calm stays missing.
-- `computation_version` 2 for `series mean-vector`, `series rose`, `series trend` and
-  `series homogeneity`: compute stored results again. The statistics of the last three
-  are unchanged, their notices are not.
+- **A provider's code of a gap is refused** in every series, the half-years and the
+  magnitudes of pairs: IMGW-PIB's 99999.999, 9999 (a column `H` in cm) and 99.9 (`T` in
+  degC), GRDC's -999 (`Q`, or a series of an unnamed variable without other negative
+  values). They were computed with. The error is `validation_error` with `details.reason`
+  `gap_code`, the count and the first date. To do: leave the cell empty (`null` inline)
+  where there is no value ([ADR-004](docs/decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md)).
+- The notices `outside_support` and `ks_test_approximate` say when a low K-S or A² is no
+  acceptance of a fit.
+- `computation_version` 3 for `series mean-vector`, `series rose`, `series trend` and
+  `series homogeneity`, 2 for the other commands of a series: compute stored results
+  again. Only `series mean-vector` changes numbers of a series without codes; the others
+  change notices, fields and errors.
 - The install commands of the README, USAGE and the agent guides name the
   release that runs (they named `v0.2.1`); the contract suite compares them with it.
 - Statystyk imports only Szkarpawa's public names (Nogat AGI-7.1); it needs the release of

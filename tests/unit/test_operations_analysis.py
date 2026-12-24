@@ -483,7 +483,11 @@ class TestFrequency:
         few = run(
             "series frequency", values=[100, 120, 90, 150, 130], distribution="gev"
         )
-        assert {n.code for n in few.notices} == {"small_sample", "ks_test_approximate"}
+        assert {n.code for n in few.notices} == {
+            "small_sample",
+            "ks_test_approximate",
+            "ad_critical_values_inflated",  # refits of five values exclude some
+        }
         small = next(n for n in few.notices if n.code == "small_sample")
         assert small.level == "warning"
         assert small.details == {"years": 5, "minimum": 10}

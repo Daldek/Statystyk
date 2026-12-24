@@ -66,6 +66,12 @@ hand-off's `attribution` and `terms_notice` as the lines of the run (Hydrolog's
 ADR-0068). Missing values (empty cells, `null`, `NaN`) are removed before the analysis
 with the notice `missing_values_removed`.
 
+A provider's code of a gap is a number, not a missing value, and is refused
+(`validation_error`, `details.reason` `gap_code`, with its count and first date):
+IMGW-PIB's 99999.999 in any series, its 9999 in a column `H` in cm and 99.9 in a column
+`T` in degC, GRDC's -999 in a column `Q` or in a series of an unnamed variable without
+other negative values. Leave the cell empty, or `null`, where there is no value.
+
 ### IMGW-PIB's half-years
 
 `series frequency`, `series homogeneity` and `series seasonality` also take IMGW-PIB's
@@ -121,6 +127,22 @@ Read `best_distribution` (lowest AIC), then `distributions[]`: each with
 `ks_p_value` (indicative), `ad_statistic` with `ad_critical_values` (L-moments only,
 Hydrolog's ADR-0048) and `aic`; `empirical` holds the plotting positions of the sample.
 Fewer than 30 years add `short_record` (KZGW 2017), fewer than 10 `small_sample`.
+
+What the goodness of fit does not say:
+
+- **`outside_support`: the fit excludes maxima that were observed.** Under it they could
+  not have occurred, so do not use it, however low its K-S or A². It is common for
+  Pearson III and Weibull, whose lower bound may lie above the smallest maxima.
+- **A² above a critical value speaks against the fit. Below one it speaks for the fit only
+  at the levels that `ad_inconclusive_levels` does not list.** The critical values come
+  from samples fitted again; when the refits exclude values of their own samples (notice
+  `ad_critical_values_inflated`), the critical values are far too high to reject anything.
+  For Pearson III and Weibull this is the rule, for the GEV and the log-normal an exception.
+  Compare such fits by `aic` and with the plotting positions of `empirical`.
+- **The intervals of a maximum-likelihood fit are too narrow in a short sample** (notice
+  `narrow_intervals`, fewer than 60 values): at 30 values a 0.95 interval of a GEV,
+  Pearson III or Weibull fit held the true quantile in 82 to 93 % of the simulated samples,
+  at 15 values in 68 to 93 %. The default `l_moments` held it in 88 to 94 % at 30 values.
 
 ### Trend: `series trend`
 
@@ -313,11 +335,12 @@ Nogat's registry; in Python it is raised as a `statystyk.SzkarpawaError` subclas
 `undated_extremes`, `single_value_month`, `single_year_month`, `homogeneity_rejected`,
 `pettitt_cannot_reject`, `serial_correlation`, `directions_in_tens`,
 `small_sample`, `short_record`, `ks_test_approximate`, `distribution_left_out`,
-`outside_support`, `interval_not_computed`; the framework adds
+`outside_support`, `ad_critical_values_inflated`, `narrow_intervals`,
+`interval_not_computed`; the framework adds
 `outside_applicability` and others (`statystyk commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9): 2 for `series trend`,
-`series homogeneity`, `series rose` and `series mean-vector`, 1 for the others. It is raised whenever the command's result or error for the same input
+`computation_version` is an integer per command (Nogat CMP-2.9): 3 for `series trend`,
+`series homogeneity`, `series rose` and `series mean-vector`, 2 for the others. It is raised whenever the command's result or error for the same input
 and options can change: store it with a result and compute again when it differs. The
 reference corpus `tests/reference/<group>/<verb>.json` guards it.
 
