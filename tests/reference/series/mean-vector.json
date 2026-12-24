@@ -82,7 +82,7 @@
     {
       "name": "example-3",
       "options": {
-        "directions": [
+        "directions_deg": [
           10.0,
           45.0,
           80.0,
@@ -129,7 +129,7 @@
     {
       "name": "zero-magnitudes",
       "options": {
-        "directions": [
+        "directions_deg": [
           10.0,
           200.0
         ],
@@ -163,7 +163,7 @@
     {
       "name": "north-and-full-circle",
       "options": {
-        "directions": [
+        "directions_deg": [
           360.0,
           0.0,
           359.0,
@@ -222,7 +222,7 @@
     {
       "name": "error-negative-magnitude",
       "options": {
-        "directions": [
+        "directions_deg": [
           10.0,
           20.0
         ],
@@ -287,7 +287,7 @@
     {
       "name": "calm-codes",
       "options": {
-        "directions": [
+        "directions_deg": [
           270.0,
           270.0,
           999.0
@@ -323,7 +323,7 @@
     {
       "name": "error-calm-of-unit-vectors",
       "options": {
-        "directions": [
+        "directions_deg": [
           10.0,
           20.0
         ],

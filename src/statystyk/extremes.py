@@ -573,7 +573,7 @@ class FrequencyAnalysis:
                 f"Unknown distribution: {distribution!r}. Use {allowed}.",
                 details={
                     "option": "distribution",
-                    "reason": "choice",
+                    "reason": "not_allowed",
                     "allowed": ["all", *_DISTRIBUTIONS],
                     "value": str(distribution),
                 },
@@ -651,7 +651,7 @@ class FrequencyAnalysis:
                 f"Unknown fit method: {fit_method!r}. Use {allowed}.",
                 details={
                     "option": "fit_method",
-                    "reason": "choice",
+                    "reason": "not_allowed",
                     "allowed": list(FIT_METHODS),
                     "value": str(fit_method),
                 },

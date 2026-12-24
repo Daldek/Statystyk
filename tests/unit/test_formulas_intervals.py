@@ -269,7 +269,12 @@ def test_levels_come_in_the_order_asked_from_one_computation():
 
 @pytest.mark.parametrize(
     ("value", "reason"),
-    [(1.0, "range"), ([0.95, 0.95], "duplicate_level"), ([], "empty"), (True, "type")],
+    [
+        (1.0, "out_of_range"),
+        ([0.95, 0.95], "duplicate_level"),
+        ([], "empty"),
+        (True, "wrong_type"),
+    ],
 )
 def test_a_level_outside_the_open_unit_interval_or_twice_is_refused(value, reason):
     with pytest.raises(InvalidParameterError) as refused:

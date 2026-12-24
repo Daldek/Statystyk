@@ -6,6 +6,28 @@ All notable changes to Statystyk. The format follows
 
 ## [Unreleased]
 
+### Names of options: one convention (Nogat AGI §3, DEV-8.2)
+
+| Old | New | Commands |
+|---|---|---|
+| `--first-year`, `--last-year` | `--years`: `1991-2020`, `1991-`, `-2020`, `2024` | `series frequency`, `threshold-events`, `duration-curve`, `seasonality`, `harmonics` |
+| `--years` (the years of the values) | `--value-years` | `series trend`, `homogeneity` |
+| `--directions` | `--directions-deg` | `series rose`, `mean-vector` |
+| `--exceedance-percents` | `--exceedances-percent` | `series duration-curve` |
+
+- The old names work until 0.6.0 in the command line, `run_command`, MCP and REST; each
+  use says so (`deprecated`). `inputs` of a result has the new names.
+- `series homogeneity` keeps `first_year` and `last_year` until then: its `years` were
+  those of the values, and one name cannot mean both at once.
+- `statystyk.series_frequency` takes `years` in place of `first_year` and `last_year`;
+  this function has no old names.
+- `details.reason` of a wrong option is one the tools share: `missing_option`,
+  `wrong_type`, `out_of_range`, `not_allowed`.
+- `--attribution` takes a line per flag and never splits it at commas.
+- A person at the command line reads the notices and the errors in Polish or English
+  (`--lang`); the notices go to stderr.
+- No result changes.
+
 ### Added
 
 - The settings `port`, `hosts` and `job_limit` of `statystyk server`, and the keys of its

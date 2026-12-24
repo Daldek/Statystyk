@@ -79,7 +79,7 @@ def check_choice(option: str, value: str, allowed: Sequence[str]) -> str:
     Raises
     ------
     InvalidParameterError
-        If ``value`` is not allowed (``details``: ``option``, ``reason="choice"``,
+        If ``value`` is not allowed (``details``: ``option``, ``reason="not_allowed"``,
         ``allowed``, ``value``).
     """
     if value not in allowed:
@@ -88,7 +88,7 @@ def check_choice(option: str, value: str, allowed: Sequence[str]) -> str:
             f"Option {option!r}: {value!r} is not one of: {listed}",
             details={
                 "option": option,
-                "reason": "choice",
+                "reason": "not_allowed",
                 "allowed": list(allowed),
                 "value": str(value),
             },
@@ -126,7 +126,7 @@ def check_open_unit_interval(option: str, value: float) -> float:
         raise InvalidParameterError(
             f"Option {option!r}: must be a number in the open interval (0, 1), "
             f"got {value!r}",
-            details={"option": option, "reason": "range", "value": str(value)},
+            details={"option": option, "reason": "out_of_range", "value": str(value)},
         )
     return number
 
@@ -283,14 +283,14 @@ def check_years(first_year: int | None, last_year: int | None) -> None:
     ------
     InvalidParameterError
         If ``first_year > last_year`` (``details``: ``option`` ``first_year``,
-        ``reason`` ``range``, ``first_year``, ``last_year``).
+        ``reason`` ``out_of_range``, ``first_year``, ``last_year``).
     """
     if first_year is not None and last_year is not None and first_year > last_year:
         raise InvalidParameterError(
             f"Option 'first_year' ({first_year}) is after 'last_year' ({last_year})",
             details={
                 "option": "first_year",
-                "reason": "range",
+                "reason": "out_of_range",
                 "first_year": first_year,
                 "last_year": last_year,
             },
@@ -331,7 +331,7 @@ def select_years(
     if series.dates is None:
         raise InvalidParameterError(
             "The series has no dates",
-            details={"option": "dates", "reason": "required"},
+            details={"option": "dates", "reason": "missing_option"},
         )
     years = hydrological_year(series.dates)
     keep = np.ones(len(series), dtype=bool)
@@ -412,7 +412,7 @@ def dates_of(series: Series) -> NDArray[np.datetime64]:
     if series.dates is None:
         raise InvalidParameterError(
             "The series has no dates",
-            details={"option": "dates", "reason": "required"},
+            details={"option": "dates", "reason": "missing_option"},
         )
     return series.dates
 

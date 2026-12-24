@@ -1,0 +1,85 @@
+"""The Polish texts of Statystyk's own errors, by ``details.reason`` (Nogat AGI-9.2).
+
+The command line shows them to a person; the error document stays in English. The
+reasons of the options, the files and the tables are Szkarpawa's.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from typing import Final
+
+__all__ = ["ERROR_TEXTS_PL"]
+
+ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
+    "too_few_values": (
+        (
+            "Za mało wartości: {count}, a potrzeba co najmniej {minimum}",
+            "Podaj dłuższy szereg",
+        ),
+    ),
+    "calculation_error": (
+        (
+            "Za mało wartości: {count}, a potrzeba co najmniej {minimum}",
+            "Podaj dłuższy szereg",
+        ),
+        (
+            "Wszystkie wartości szeregu ({n_values}) są puste",
+            "Sprawdź kolumnę wartości",
+        ),
+    ),
+    "constant_values": (("Wszystkie wartości są równe: nie ma czego badać", ""),),
+    "no_complete_years": (
+        (
+            "Żaden rok hydrologiczny nie ma dość dni z wartością",
+            "Zmniejsz --min-year-days albo podaj dłuższy szereg",
+        ),
+    ),
+    "no_dated_extremes": (
+        (
+            "Półrocza nie mają w tym okresie rocznej wartości skrajnej z datą",
+            "Rok potrzebuje obu półroczy i kolumny z datą",
+        ),
+    ),
+    "no_values_in_month": (("W wybranym miesiącu nie ma wartości", ""),),
+    "duplicate_level": (
+        ("Opcja {flag}: poziom ufności {value} podano dwa razy", "Podaj go raz"),
+    ),
+    "not_increasing": (("Opcja {flag}: wartości mają rosnąć", ""),),
+    "years_not_increasing": (
+        (
+            "Plik {path}, wiersz {row}: rok {value} nie jest późniejszy od "
+            "poprzedniego",
+            "Lata mają rosnąć i nie mogą się powtarzać",
+        ),
+        (
+            "Opcja {flag}, pozycja {row}: rok {value} nie jest późniejszy od "
+            "poprzedniego",
+            "Lata mają rosnąć i nie mogą się powtarzać",
+        ),
+    ),
+    "bad_year": (
+        (
+            "Plik {path}, wiersz {row}, kolumna {column}: {value} to nie jest rok",
+            "Rok to liczba całkowita",
+        ),
+    ),
+    "negative": (
+        ("Opcja {flag}, element {index} (licząc od 0): {value} jest ujemne", ""),
+    ),
+    "below_first_bound": (
+        (
+            "Opcja {flag}, element {index} (licząc od 0): {value} leży poniżej "
+            "pierwszej granicy klas",
+            "Zacznij granice od 0 albo od najmniejszej wartości",
+        ),
+    ),
+    "annual_series": (
+        (
+            "Plik {path} ma wartości roczne, a komenda potrzebuje dobowych z datami",
+            "Przekaż wartości dobowe stacji",
+        ),
+    ),
+    "handoff_payload": (("Przekazanie {path} nie niesie szeregu, lecz {value}", ""),),
+}
+"""Statystyk's wordings; a reason that is not here is shown in English."""

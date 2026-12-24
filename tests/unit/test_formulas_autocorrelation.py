@@ -117,7 +117,7 @@ def test_a_trend_or_a_step_alone_is_no_correlation():
     step = (noise + 8.0 * (np.arange(40) >= 25)).tolist()
 
     assert "serial_correlation" not in _codes(
-        "series trend", values=trend, years=years.tolist()
+        "series trend", values=trend, value_years=years.tolist()
     )
     assert "serial_correlation" not in _codes("series homogeneity", values=step)
 
