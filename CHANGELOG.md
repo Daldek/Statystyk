@@ -29,13 +29,15 @@ All notable changes to Statystyk. The format follows
 | `--years` (the years of the values) | `--value-years` | `series trend`, `homogeneity` |
 | `--directions` | `--directions-deg` | `series rose`, `mean-vector` |
 | `--exceedance-percents` | `--exceedances-percent` | `series duration-curve` |
+| `--return-periods` | `--return-periods-years` | `series frequency` |
 
 - The old names work until 0.6.0 in the command line, `run_command`, MCP and REST; each
   use says so (`deprecated`). `inputs` of a result has the new names.
 - `series homogeneity` keeps `first_year` and `last_year` until then: its `years` were
   those of the values, and one name cannot mean both at once.
-- `statystyk.series_frequency` takes `years` in place of `first_year` and `last_year`;
-  this function has no old names.
+- `statystyk.series_frequency` takes `years` in place of `first_year` and `last_year`,
+  and `return_periods_years` in place of `return_periods`; the old names work until 0.6.0
+  with a `DeprecationWarning`.
 - `details.reason` of a wrong option is one the tools share: `missing_option`,
   `wrong_type`, `out_of_range`, `not_allowed`.
 - `--attribution` takes a line per flag and never splits it at commas.

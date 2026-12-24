@@ -27,6 +27,11 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
             "Wszystkie wartości szeregu ({n_values}) są puste",
             "Sprawdź kolumnę wartości",
         ),
+        (
+            "Statystyki miesięczne wymagają wartości w każdym miesiącu roku; brak ich "
+            "w miesiącach: {missing_months}",
+            "Podaj szereg obejmujący co najmniej jeden pełny rok",
+        ),
     ),
     "constant_values": (("Wszystkie wartości są równe: nie ma czego badać", ""),),
     "no_complete_years": (
@@ -81,5 +86,36 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
         ),
     ),
     "handoff_payload": (("Przekazanie {path} nie niesie szeregu, lecz {value}", ""),),
+    "precondition_failed": (
+        (
+            "Metoda {formula} nie stosuje się do tych danych: nie spełniają warunku "
+            "{constraint}",
+            "Wybierz inną metodę albo inne dane",
+        ),
+    ),
+    "not_converged": (
+        (
+            "Szukanie parametrów ({formula}) nie zbiegło się w {runs} próbach",
+            "Wybierz inną metodę dopasowania",
+        ),
+    ),
+    "wrong_type": (("Plik {path}: pole {field} szeregu ma zły typ", ""),),
+    "invalid_value": (
+        ("Plik {path}: niedozwolona wartość pola {field} szeregu: {value}", ""),
+    ),
+    "unknown_field": (("Plik {path}: nieznane pola szeregu: {fields}", ""),),
+    "missing_field": (("Plik {path}: brakuje pól szeregu: {fields}", ""),),
+    "ragged_columns": (("Plik {path}: kolumny mają różne długości", ""),),
+    "shape": (("Plik {path} nie ma układu, który Statystyk czyta", ""),),
+    "bad_period": (
+        (
+            "Plik {path}, wiersz {row}, kolumna {column}: {value} to nie jest winter, "
+            "summer ani annual",
+            "",
+        ),
+    ),
+    "duplicate_period": (
+        ("Plik {path}, wiersz {row}: wartości {value} występują dwa razy", ""),
+    ),
 }
 """Statystyk's wordings; a reason that is not here is shown in English."""

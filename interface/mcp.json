@@ -3034,7 +3034,7 @@
           {
             "distribution": "all",
             "input_file": "tests/fixtures/annual_maxima.csv",
-            "return_periods": [
+            "return_periods_years": [
               10,
               50,
               100
@@ -3053,7 +3053,7 @@
               0.68
             ],
             "half_year_file": "tests/fixtures/station_half_years.csv",
-            "return_periods": [
+            "return_periods_years": [
               10,
               100
             ]
@@ -3164,7 +3164,7 @@
             ],
             "type": "string"
           },
-          "return_periods": {
+          "return_periods_years": {
             "default": [
               2.0,
               5.0,
@@ -3175,7 +3175,7 @@
               500.0,
               1000.0
             ],
-            "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000.",
+            "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000. [a]",
             "items": {
               "exclusiveMinimum": 1,
               "type": "number"

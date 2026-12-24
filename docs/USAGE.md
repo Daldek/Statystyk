@@ -140,7 +140,7 @@ Fits distributions to annual maxima and gives their quantiles for return periods
 - `distribution`: `all` (default), `gev`, `log_normal`, `pearson3`, `weibull`.
 - `fit_method`: `l_moments` (default), `mle`, `moments`, `least_squares` or `all`
   (Hydrolog's ADR-0021, ADR-0055).
-- `return_periods`: default 2, 5, 10, 20, 50, 100, 500, 1000 years.
+- `return_periods_years`: default 2, 5, 10, 20, 50, 100, 500, 1000 years.
 - `confidence_level`: the level of the quantiles' `intervals`, one or a list (default
   0.95): a parametric bootstrap for L-moments, the delta method for maximum
   likelihood, none for moments and least squares (Hydrolog's ADR-0074).
@@ -150,7 +150,7 @@ statystyk series frequency --input-file /data/q_daily.csv --value-column Q --dat
 ```
 
 Read `best_distribution` (lowest AIC), then `distributions[]`: each with
-`parameters`, `quantiles` for `return_periods`, `intervals`, `ks_statistic` and
+`parameters`, `quantiles` for `return_periods_years`, `intervals`, `ks_statistic` and
 `ks_p_value` (indicative), `ad_statistic` with `ad_critical_values` (L-moments only,
 Hydrolog's ADR-0048) and `aic`; `empirical` holds the plotting positions of the sample.
 Fewer than 30 years add `short_record` (KZGW 2017), fewer than 10 `small_sample`.
