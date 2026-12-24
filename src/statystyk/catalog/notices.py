@@ -38,6 +38,9 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "{missing} of {total} values are missing (NaN) and were removed before the "
         "analysis",
         ("missing", "total", "first_date"),
+        template_pl=(
+            "Brakuje {missing} z {total} wartości (NaN); usunięto je przed analizą"
+        ),
     ),
     NoticeSpec(
         "single_value_month",
@@ -45,6 +48,11 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "Month(s) {months} hold a single value: their standard deviation, coefficient "
         "of variation, skewness and confidence interval are undefined (null)",
         ("months",),
+        template_pl=(
+            "Miesiące {months} mają po jednej wartości: ich odchylenie standardowe, "
+            "współczynnik zmienności, skośność i przedział ufności są nieokreślone "
+            "(null)"
+        ),
     ),
     NoticeSpec(
         "single_year_month",
@@ -53,12 +61,20 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "their mean, built on the means of the month in separate years, is undefined "
         "(null)",
         ("months",),
+        template_pl=(
+            "Miesiące {months} mają wartości z jednego roku: przedział ufności ich "
+            "średniej, liczony ze średnich miesiąca w kolejnych latach, jest "
+            "nieokreślony (null)"
+        ),
     ),
     NoticeSpec(
         "homogeneity_rejected",
         "warning",
         "Homogeneity of the series rejected at alpha = {alpha:g} by: {tests}",
         ("tests", "alpha"),
+        template_pl=(
+            "Jednorodność szeregu odrzucona przy alpha = {alpha:g} przez testy: {tests}"
+        ),
     ),
     NoticeSpec(
         "pettitt_cannot_reject",
@@ -67,6 +83,11 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "{alpha:g}, whatever they are: its smallest p-value for so short a series is "
         "{smallest_p_value:.3g}",
         ("values", "smallest_p_value", "alpha"),
+        template_pl=(
+            "Test Pettitta nie może odrzucić jednorodności {values} wartości przy "
+            "alpha = {alpha:g}, jakiekolwiek by były: najmniejsza wartość p tak "
+            "krótkiego szeregu to {smallest_p_value:.3g}"
+        ),
     ),
     NoticeSpec(
         "serial_correlation",
@@ -78,6 +99,15 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "alpha = 0.05, in simulated series of 30 to 60 values without any change, "
         "about 10 % at a correlation of 0.2, 20 % at 0.4 and 30 to 40 % at 0.6",
         ("lag_one_correlation", "upper_limit", "values"),
+        template_pl=(
+            "Sąsiednie wartości są skorelowane silniej, niż tłumaczy to szukana zmiana "
+            "(korelacja o przesunięciu 1: {lag_one_correlation:.2f}, granica dla "
+            "wartości niezależnych: {upper_limit:.2f}), albo szereg ma zmianę o innym "
+            "kształcie. Test zakłada wartości niezależne, a skorelowane odrzuca zbyt "
+            "często: przy alpha = 0,05 w symulowanych szeregach 30–60 wartości bez "
+            "żadnej zmiany około 10 % przy korelacji 0,2, 20 % przy 0,4 i 30–40 % przy "
+            "0,6"
+        ),
     ),
     NoticeSpec(
         "directions_in_tens",
@@ -87,6 +117,12 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "and the prevailing direction, are favoured. Sectors whose width is a multiple "
         "of 10 degrees (12, 18 or 36 of them) have no such bias",
         ("sectors", "most", "fewest"),
+        template_pl=(
+            "Każdy kierunek jest wielokrotnością 10 stopni, a {sectors} sektorów "
+            "mieści od {fewest} do {most} takich kierunków: sektory, które mają ich "
+            "więcej, i kierunek przeważający są uprzywilejowane. Sektory o szerokości "
+            "podzielnej przez 10 stopni (12, 18 albo 36 sektorów) nie mają tego błędu"
+        ),
     ),
     NoticeSpec(
         "short_reference_period",
@@ -94,6 +130,10 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "The reference period {first_year}-{last_year} has {years} year(s) with "
         "values; at least {minimum} years are recommended",
         ("years", "first_year", "last_year", "minimum"),
+        template_pl=(
+            "Okres {first_year}–{last_year} ma wartości w tylu latach: {years}; zaleca "
+            "się co najmniej {minimum}"
+        ),
     ),
     NoticeSpec(
         "short_years_left_out",
@@ -101,6 +141,10 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "{count} hydrological year(s) of the period have fewer than {minimum} days "
         "with a value to use and no values of their own: {years}",
         ("count", "minimum", "years"),
+        template_pl=(
+            "Lata hydrologiczne okresu, w których mniej niż {minimum} dni ma wartość "
+            "({count}), nie mają własnych wartości: {years}"
+        ),
     ),
     NoticeSpec(
         "record_cuts_years",
@@ -109,6 +153,11 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "hydrological year(s) {years} (1 November - 31 October), which have no annual "
         "values: the means, medians and fits over the years leave them out",
         ("years", "first_date", "last_date"),
+        template_pl=(
+            "Zapis ma wartości od {first_date} do {last_date}, a więc tylko część lat "
+            "hydrologicznych {years} (1 listopada – 31 października); nie mają one "
+            "wartości rocznych i nie wchodzą do średnich, median ani dopasowań"
+        ),
     ),
     NoticeSpec(
         "years_with_one_half_left_out",
@@ -117,6 +166,11 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "half-year only (winter, November to April, or summer, May to October) and no "
         "annual value: {years}",
         ("count", "statistic", "years"),
+        template_pl=(
+            "Lata hydrologiczne okresu ze skrajną wartością ({statistic}) tylko "
+            "jednego półrocza (zima: listopad–kwiecień, lato: maj–październik) nie "
+            "mają wartości rocznej ({count}): {years}"
+        ),
     ),
     NoticeSpec(
         "years_with_missing_days",
@@ -125,6 +179,11 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "(the fewest days with one: {fewest_days}); their annual values are included "
         "and may be milder than the true ones: {years}",
         ("count", "total", "years", "days_with_data", "fewest_days"),
+        template_pl=(
+            "{count} z {total} użytych lat hydrologicznych ma dni bez wartości "
+            "(najmniej dni z wartością: {fewest_days}); ich wartości roczne są "
+            "uwzględnione, a mogą być łagodniejsze od prawdziwych: {years}"
+        ),
     ),
     NoticeSpec(
         "extreme_left_out",
@@ -134,6 +193,12 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "to them do not know it; a lower `min_year_days` takes in a year of a daily "
         "series with too few days",
         ("statistic", "years", "values", "dates", "days_with_data"),
+        template_pl=(
+            "Pominięte lata hydrologiczne mają wartość ({statistic}) skrajniejszą niż "
+            "każdy użyty rok: {years}, {values} w dniach {dates}. Wartości roczne i "
+            "dopasowania jej nie uwzględniają; mniejsze `min_year_days` włącza rok "
+            "szeregu dobowego, w którym brakuje dni"
+        ),
     ),
     NoticeSpec(
         "years_without_fit",
@@ -142,6 +207,11 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "needs but no fit of {harmonics} harmonic(s) of their own: their values are "
         "all equal or leave a gap of {max_gap_days} days or more: {years}",
         ("count", "harmonics", "max_gap_days", "years"),
+        template_pl=(
+            "Lata hydrologiczne okresu ({count}) mają dość dni z wartością, ale nie "
+            "mają własnego dopasowania {harmonics} harmonik: ich wartości są równe "
+            "albo mają przerwę {max_gap_days} dni lub dłuższą: {years}"
+        ),
     ),
     NoticeSpec(
         "undated_extremes",
@@ -149,6 +219,10 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "{count} annual extreme(s) have no date in the half-year file and were left "
         "out: {years}",
         ("count", "years"),
+        template_pl=(
+            "Roczne wartości skrajne bez daty w pliku półroczy ({count}) pominięto: "
+            "{years}"
+        ),
     ),
     *(warning_spec(warning) for warning in STATYSTYK_WARNINGS),
 )

@@ -2645,8 +2645,7 @@
         "date_column": "date",
         "distribution": "pearson3",
         "fit_method": "mle",
-        "first_year": 2012,
-        "last_year": 2022
+        "years": "2012-2022"
       },
       "canonical": {
         "error": {
@@ -7900,8 +7899,7 @@
       "name": "half-years-period",
       "options": {
         "half_year_file": "tests/fixtures/station_half_years.csv",
-        "first_year": 2020,
-        "last_year": 2023,
+        "years": "2020-2023",
         "distribution": "gev",
         "return_periods": [
           10,
@@ -8065,14 +8063,14 @@
           "code": "validation_error",
           "details": {
             "option": "return_periods",
-            "reason": "exclusive_minimum",
+            "reason": "out_of_range",
             "index": 0,
             "exclusive_minimum": 1,
             "value": 1.0
           }
         }
       },
-      "sha256": "4892ec1cc8f202164489d829e0098f751cf616bb9f98438c75ac3219590126a4"
+      "sha256": "fb195aed2ee8641ab7316e164878a31b84bced9f775be23a2a9f0f79a47a820d"
     },
     {
       "name": "error-too-few-maxima",
@@ -8110,18 +8108,18 @@
           365.0,
           342.6
         ],
-        "first_year": 2000
+        "years": "2000-"
       },
       "canonical": {
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "first_year",
+            "option": "years",
             "reason": "not_applicable"
           }
         }
       },
-      "sha256": "baca629e95d9454f7f4f11c4fa45f3f0a9bc09add2c76fb444e8dc4a341eb34b"
+      "sha256": "281320237d535f7d003a0d0d56a9918cad9067501f2dba33ba54fcfbf06e6fe9"
     },
     {
       "name": "error-gap-code",

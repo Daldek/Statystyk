@@ -30,8 +30,8 @@ def option_error(
     option : str
         Name of the offending option (``details["option"]``).
     reason : str
-        Machine-readable reason (``required``, ``one_of``, ``choice``,
-        ``not_applicable``, ``conflict``, ``type``...).
+        Machine-readable reason (``missing_option``, ``one_of``, ``not_allowed``,
+        ``not_applicable``, ``conflict``, ``wrong_type``...).
     message : str
         English message.
     hint : str, optional

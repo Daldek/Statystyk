@@ -67,7 +67,10 @@ class TestGapCodes:
         assert "first_date" not in caught.value.details
 
     def test_pairs(self):
-        pairs = {"directions": [10.0, 95.0, 200.0], "magnitudes": [2.0, 3.0, 99999.999]}
+        pairs = {
+            "directions_deg": [10.0, 95.0, 200.0],
+            "magnitudes": [2.0, 3.0, 99999.999],
+        }
         for command, options in (
             (series_rose, {"bounds": [0.0, 5.0]}),
             (series_mean_vector, {}),
@@ -87,7 +90,7 @@ class TestGapCodes:
     def test_a_direction_keeps_its_own_rule(self):
         """A calm with a code for its direction is a vector of length 0 (ADR-003)."""
         result = series_mean_vector(
-            directions=[90.0, -999.0], magnitudes=[2.0, 0.0]
+            directions_deg=[90.0, -999.0], magnitudes=[2.0, 0.0]
         ).result
         assert result.calms_without_direction == 1
 

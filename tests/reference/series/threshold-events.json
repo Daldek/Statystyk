@@ -174,8 +174,7 @@
         "date_column": "date",
         "threshold": 1.0,
         "direction": "below",
-        "first_year": 2021,
-        "last_year": 2022
+        "years": "2021-2022"
       },
       "canonical": {
         "status": "ok",
@@ -1597,8 +1596,7 @@
         "date_column": "date",
         "threshold": 1.0,
         "direction": "below",
-        "first_year": 2020,
-        "last_year": 2021
+        "years": "2020-2021"
       },
       "canonical": {
         "status": "ok",
@@ -1775,13 +1773,13 @@
           "code": "validation_error",
           "details": {
             "option": "max_gap_days",
-            "reason": "minimum",
+            "reason": "out_of_range",
             "minimum": 0,
             "value": -1
           }
         }
       },
-      "sha256": "f2a1fe1ac7f2d593d233d10f229cfb845d5e678f384da261dbcd763a62b98268"
+      "sha256": "f5e1949889bb33eb672ea608f273fc113bec1964abe06da87994600a0939ddb4"
     }
   ]
 }

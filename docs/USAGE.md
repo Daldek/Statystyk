@@ -39,11 +39,11 @@ and examples, and `--check` validates a call without running it.
 `values` is a list of numbers in time order. Without `dates` it is a series of annual
 values (`series frequency`, `series homogeneity` and `series trend` take annual maxima);
 with `dates` (ISO `YYYY-MM-DD`, strictly increasing, as many as `values`) a daily
-series. `series trend` and `series homogeneity` take `years` instead of dates, so that
+series. `series trend` and `series homogeneity` take `value_years` instead of dates, so that
 Sen's slope is per year and `split_year` can be given.
 
 ```bash
-statystyk series homogeneity --values 312,287.5,401.2,355.9,298.4,420.7,389.1,450.3,433.8,470.2 --years 2001,2002,2003,2004,2005,2006,2007,2008,2009,2010 --split-year 2006 --json
+statystyk series homogeneity --values 312,287.5,401.2,355.9,298.4,420.7,389.1,450.3,433.8,470.2 --value-years 2001,2002,2003,2004,2005,2006,2007,2008,2009,2010 --split-year 2006 --json
 ```
 
 ### Files
@@ -94,9 +94,10 @@ statystyk series seasonality --half-year-file /data/q_half_years.csv --parameter
 ### Hydrological years
 
 A dated series is read by hydrological years: 1 November to 31 October, named after
-the year in which they end (the year 2024 runs from 1 November 2023). `first_year` and
-`last_year` choose the period; by default it runs from the first to the last year with
-a value. A reference period shorter than 30 years adds the notice
+the year in which they end (the year 2024 runs from 1 November 2023). `years`
+chooses the period, one range: `1991-2020`, `1991-`, `-2020` or `2024`; by default every
+year with a value. `series homogeneity` still takes `first_year` and `last_year`, since
+its old option `years` were the years of the values. A reference period shorter than 30 years adds the notice
 `short_reference_period`.
 
 **Which years have annual values** ([ADR-005](decisions/005-how-complete-a-year-must-be-to-count.md)).
@@ -275,7 +276,7 @@ Read `n_events`, `days_beyond`, `max_duration_days`, `events[]` and `years[]`.
 ### Duration curve: `series duration-curve`
 
 The flow (or stage) duration curve of a daily series, optionally of one calendar
-`month`: values at `exceedance_percents`, the curve, the classes of `bin_method`
+`month`: values at `exceedances_percent`, the curve, the classes of `bin_method`
 `width` (`bin_width`, e.g. 10 cm for H) or `log` (`bin_count`, for Q) with the modal
 class, and the median annual curve with its `intervals` (order statistics of the
 complete years, Hydrolog's ADR-0074).
@@ -594,8 +595,8 @@ problem document. The shared registry:
 
 | Code | Exit | Typical cause |
 |---|---|---|
-| `validation_error` | 2 | missing, unknown or out-of-range option |
-| `not_found` | 3 | unknown command or missing input file |
+| `validation_error` | 2 | unknown command; missing, unknown or out-of-range option |
+| `not_found` | 3 | missing input file (`path_missing`) |
 | `conflict` | 4 | the output file of `commands guide` or `commands batch` exists |
 | `missing_dependency` | 6 | the extra `mcp` or `server` is not installed |
 | `data_error` | 7 | malformed CSV or JSON, a missing column |

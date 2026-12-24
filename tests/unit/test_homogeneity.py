@@ -186,7 +186,7 @@ class TestSplit:
 
         assert caught.value.details == {
             "option": "split_year",
-            "reason": "range",
+            "reason": "out_of_range",
             "value": str(split_year),
             "minimum": 2002,
             "maximum": 2004,
@@ -196,7 +196,7 @@ class TestSplit:
         with pytest.raises(InvalidParameterError) as caught:
             homogeneity_tests(np.array([1.0, 2.0, 3.0, 4.0]), split_year=2002)
 
-        assert caught.value.details == {"option": "years", "reason": "required"}
+        assert caught.value.details == {"option": "years", "reason": "missing_option"}
 
 
 class TestParts:
@@ -270,7 +270,7 @@ class TestErrors:
                 np.array([1.0, 2.0, 3.0, 4.0]),
                 np.arange(2001.0, 2005.0),
                 "years",
-                "type",
+                "wrong_type",
             ),
             (
                 np.array([1.0, 2.0, 3.0, 4.0]),

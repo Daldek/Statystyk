@@ -41,8 +41,8 @@ GUIDE: Final = Guide(
         "(`{opt:input_file}` with `{opt:value_column}` and `{opt:date_column}`), not "
         "a long list.",
         "**Years:** a dated series is read by hydrological years (1 November to 31 "
-        "October, named after the year they end in); `{opt:first_year}` and "
-        "`{opt:last_year}` choose them.",
+        "October, named after the year they end in); `{opt:years}` chooses them, e.g. "
+        "`1991-2020`.",
         "**Errors by code:** decide by `code`, `details.option` and `details.reason` "
         "(or the exit code), fix the argument as `hint` says and call again; never "
         "present an error as a result.",
@@ -56,7 +56,7 @@ GUIDE: Final = Guide(
     ),
     error_advice={
         "validation_error": "wrong or missing option: fix `details.option` (`hint`)",
-        "not_found": "unknown command (`details.suggestions`) or input file",
+        "not_found": "a missing input file (`path_missing`)",
         "conflict": "output file exists: another `output` or `force`",
         "missing_dependency": "optional extra missing: install it (`hint`)",
         "data_error": "malformed input file: see `details.path`, `details.reason`",

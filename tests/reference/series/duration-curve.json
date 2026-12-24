@@ -1073,7 +1073,7 @@
         "value_column": "Q",
         "date_column": "date",
         "month": 9,
-        "exceedance_percents": [
+        "exceedances_percent": [
           50,
           70,
           90
@@ -3651,7 +3651,7 @@
         "month": 5,
         "bin_method": "width",
         "bin_width": 2.5,
-        "exceedance_percents": [
+        "exceedances_percent": [
           10,
           50,
           90
@@ -5595,7 +5595,7 @@
           "2022-12-30",
           "2022-12-31"
         ],
-        "exceedance_percents": [
+        "exceedances_percent": [
           10,
           50,
           90
@@ -6049,8 +6049,7 @@
         "input_file": "tests/fixtures/station_daily.csv",
         "value_column": "Q",
         "date_column": "date",
-        "first_year": 2020,
-        "last_year": 2022,
+        "years": "2020-2022",
         "bin_width": 5.0
       },
       "canonical": {
@@ -7292,18 +7291,18 @@
           "2022-12-30",
           "2022-12-31"
         ],
-        "exceedance_percents": []
+        "exceedances_percent": []
       },
       "canonical": {
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "exceedance_percents",
+            "option": "exceedances_percent",
             "reason": "empty"
           }
         }
       },
-      "sha256": "97c7bf1ba09ac43bc8c6c127ff15a0bc063042697a13dbdf2ed27b262ecbc521"
+      "sha256": "0c5d97317ed09e346dc015ff875c574767cc730e56dc07abbd4f6bb146d55d39"
     }
   ]
 }

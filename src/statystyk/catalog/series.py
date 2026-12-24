@@ -26,11 +26,12 @@ from statystyk.catalog._series import (
     HALF_YEARS,
     INPUT_FILE,
     MIN_YEAR_DAYS_OPTION,
-    PERIOD_OPTIONS,
+    PERIOD_BOUNDS,
     SERIES_DOCUMENT,
     SERIES_DOCUMENT_PL,
     VALUE_COLUMN,
     VALUES,
+    YEARS,
 )
 
 _FIXTURES = "tests/fixtures"
@@ -164,9 +165,10 @@ _ANNUAL_DATE_COLUMN = replace(
 # The pairs of a direction with its magnitude: inline lists or two columns of a file.
 _DIRECTION_OPTIONS: tuple[Option, ...] = (
     Option(
-        name="directions",
+        name="directions_deg",
         type="number_list",
-        unit="degree",
+        unit="deg",
+        deprecated_names=("directions",),
         description_pl=(
             "Kierunki w stopniach od północy zgodnie z ruchem wskazówek zegara, od 0 "
             "do 360 (360 to północ). Szereg z brakami (pusta komórka) i długie szeregi "
@@ -183,11 +185,11 @@ _DIRECTION_OPTIONS: tuple[Option, ...] = (
         type="number_list",
         description_pl=(
             "Wielkość dla każdego kierunku, co najmniej 0: prędkość wiatru lub prądu, "
-            "wysokość fali; tyle samo co `directions`."
+            "wysokość fali; tyle samo co `directions_deg`."
         ),
         description=(
             "The magnitude of each direction, at least 0: the speed of the wind or a "
-            "current, a wave height; as many as `directions`."
+            "current, a wave height; as many as `directions_deg`."
         ),
     ),
     replace(
@@ -397,7 +399,7 @@ COMMANDS: tuple[Command, ...] = (
                 default="l_moments",
             ),
             _RETURN_PERIODS,
-            *PERIOD_OPTIONS,
+            YEARS,
             MIN_YEAR_DAYS_OPTION,
             _CONFIDENCE_LEVEL,
             ATTRIBUTION,
@@ -453,13 +455,14 @@ COMMANDS: tuple[Command, ...] = (
         computation_version=3,
         result_schema="statystyk-series-trend/1",
         rules=(
-            "Pass 3 to 5,000 values in time order; `years` make the slope per year.",
+            "Pass 3 to 5,000 values in time order; `value_years` make the slope per "
+            "year.",
             "A trend is detected when `p_value` is below `alpha`.",
             "Notice `serial_correlation`: too many trends are found.",
         ),
         rules_pl=(
-            "Podaj od 3 do 5000 wartości w kolejności czasowej; z `years` nachylenie "
-            "jest na rok.",
+            "Podaj od 3 do 5000 wartości w kolejności czasowej; z `value_years` "
+            "nachylenie jest na rok.",
             "Trend jest wykryty, gdy `p_value` jest mniejsze niż `alpha`.",
             "Uwaga `serial_correlation`: trend wykrywa się zbyt często.",
         ),
@@ -514,8 +517,9 @@ COMMANDS: tuple[Command, ...] = (
                 ),
             ),
             Option(
-                name="years",
+                name="value_years",
                 type="number_list",
+                deprecated_names=("years",),
                 description_pl=(
                     "Lata wartości z `values`: liczby całkowite, ściśle rosnące (mogą "
                     "mieć luki), tyle samo co `values`. Nachylenie Sena jest wtedy na "
@@ -622,7 +626,7 @@ COMMANDS: tuple[Command, ...] = (
                 "value_column": "Qmax",
                 "year_column": "year",
             },
-            {"values": [3.0, 4.5, 4.0, 6.2], "years": [2021, 2022, 2023, 2024]},
+            {"values": [3.0, 4.5, 4.0, 6.2], "value_years": [2021, 2022, 2023, 2024]},
         ),
     ),
     Command(
@@ -653,8 +657,8 @@ COMMANDS: tuple[Command, ...] = (
         result_schema="statystyk-series-homogeneity/1",
         rules=(
             (
-                "Pass annual maxima (`years`/`year_column` for `split_year`), a daily "
-                "series with dates or `half_year_file`."
+                "Pass annual maxima (`value_years`/`year_column` for `split_year`), a "
+                "daily series with dates or `half_year_file`."
             ),
             (
                 "A test rejects homogeneity when `homogeneous` is false (`p_value` "
@@ -667,7 +671,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         rules_pl=(
             (
-                "Podaj maksima roczne (z `years` albo `year_column`, by użyć "
+                "Podaj maksima roczne (z `value_years` albo `year_column`, by użyć "
                 "`split_year`), szereg dobowy z datami albo `half_year_file`."
             ),
             (
@@ -720,8 +724,9 @@ COMMANDS: tuple[Command, ...] = (
             _ANNUAL_VALUES,
             _ANNUAL_DATES,
             Option(
-                name="years",
+                name="value_years",
                 type="number_list",
+                deprecated_names=("years",),
                 description_pl=(
                     "Lata maksimów rocznych z `values`: liczby całkowite, ściśle "
                     "rosnące (mogą mieć luki), tyle samo co `values`; potrzebne do "
@@ -769,12 +774,13 @@ COMMANDS: tuple[Command, ...] = (
                 type="integer",
                 description_pl=(
                     "Pierwszy rok drugiej części: maksima wcześniejszych lat tworzą "
-                    "pierwszą część. Wymaga lat (`years`, `year_column` albo dat); "
-                    "domyślnie pierwszą część tworzy pierwsza połowa wartości (n // 2)."
+                    "pierwszą część. Wymaga lat (`value_years`, `year_column` albo "
+                    "dat); domyślnie pierwszą część tworzy pierwsza połowa wartości (n "
+                    "// 2)."
                 ),
                 description=(
                     "First year of the second part: the annual maxima of earlier years "
-                    "form the first part. Needs years (`years`, `year_column` or "
+                    "form the first part. Needs years (`value_years`, `year_column` or "
                     "dates); by default the first half of the values (n // 2) is the "
                     "first part."
                 ),
@@ -793,7 +799,7 @@ COMMANDS: tuple[Command, ...] = (
                 exclusive_minimum=0,
                 exclusive_maximum=1,
             ),
-            *PERIOD_OPTIONS,
+            *PERIOD_BOUNDS,
             MIN_YEAR_DAYS_OPTION,
             ATTRIBUTION,
         ),
@@ -894,7 +900,7 @@ COMMANDS: tuple[Command, ...] = (
                 minimum=1,
                 maximum=4,
             ),
-            *PERIOD_OPTIONS,
+            YEARS,
             ATTRIBUTION,
         ),
         one_of=DATED_ONE_OF,
@@ -1009,7 +1015,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
                 default="max",
             ),
-            *PERIOD_OPTIONS,
+            YEARS,
             MIN_YEAR_DAYS_OPTION,
             ATTRIBUTION,
         ),
@@ -1143,7 +1149,7 @@ COMMANDS: tuple[Command, ...] = (
                 minimum=0,
                 unit="d",
             ),
-            *PERIOD_OPTIONS,
+            YEARS,
             ATTRIBUTION,
         ),
         one_of=DATED_ONE_OF,
@@ -1160,8 +1166,7 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
                 "threshold": 1.0,
                 "direction": "below",
-                "first_year": 2021,
-                "last_year": 2022,
+                "years": "2021-2022",
             },
         ),
     ),
@@ -1240,7 +1245,7 @@ COMMANDS: tuple[Command, ...] = (
         function="statystyk.operations.series_duration_curve",
         options=(
             *DATED_OPTIONS,
-            *PERIOD_OPTIONS,
+            YEARS,
             Option(
                 name="month",
                 type="integer",
@@ -1256,7 +1261,8 @@ COMMANDS: tuple[Command, ...] = (
                 maximum=12,
             ),
             Option(
-                name="exceedance_percents",
+                name="exceedances_percent",
+                deprecated_names=("exceedance_percents",),
                 type="number_list",
                 description_pl=(
                     "Procenty przekroczenia tabeli, każdy z przedziału (0, 100); "
@@ -1343,7 +1349,7 @@ COMMANDS: tuple[Command, ...] = (
                 "value_column": "Q",
                 "date_column": "date",
                 "month": 9,
-                "exceedance_percents": [50, 70, 90],
+                "exceedances_percent": [50, 70, 90],
                 "bin_method": "log",
                 "bin_count": 20,
             },
@@ -1466,7 +1472,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=(
-            ("directions", "magnitudes"),
+            ("directions_deg", "magnitudes"),
             ("input_file", "direction_column", "magnitude_column"),
         ),
         examples=(
@@ -1485,7 +1491,7 @@ COMMANDS: tuple[Command, ...] = (
                 "bounds": [0.0, 0.5, 1.0, 1.5, 2.0],
             },
             {
-                "directions": _CURRENT_DIRECTIONS,
+                "directions_deg": _CURRENT_DIRECTIONS,
                 "magnitudes": _CURRENT_SPEEDS,
                 "sectors": 8,
                 "bounds": [0.0, 0.1, 0.2, 0.3],
@@ -1570,7 +1576,7 @@ COMMANDS: tuple[Command, ...] = (
             _CONVENTION,
             ATTRIBUTION,
         ),
-        one_of=(("directions",), ("input_file", "direction_column")),
+        one_of=(("directions_deg",), ("input_file", "direction_column")),
         examples=(
             {
                 "input_file": _WIND_HOURLY,
@@ -1580,7 +1586,7 @@ COMMANDS: tuple[Command, ...] = (
             },
             {"input_file": _WIND_HOURLY, "direction_column": "wind_direction"},
             {
-                "directions": _CURRENT_DIRECTIONS,
+                "directions_deg": _CURRENT_DIRECTIONS,
                 "magnitudes": _CURRENT_SPEEDS,
                 "convention": "to",
             },

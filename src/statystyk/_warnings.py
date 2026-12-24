@@ -47,6 +47,10 @@ class SmallSample(SzkarpawaWarning):
         "Only {years} year(s) in the sample, fewer than {minimum}: the frequency "
         "estimates may be unreliable."
     )
+    template_pl = (
+        "Próba ma tylko {years} lat, mniej niż {minimum}: oszacowania częstości mogą "
+        "być niewiarygodne."
+    )
     keys = ("years", "minimum")
 
 
@@ -59,6 +63,10 @@ class ShortRecord(SzkarpawaWarning):
     template = (
         "KZGW (2017) requires at least {minimum} years of data for flood frequency "
         "analysis; the sample has {years}."
+    )
+    template_pl = (
+        "KZGW (2017) wymaga co najmniej {minimum} lat danych do obliczenia częstości "
+        "wezbrań; próba ma {years}."
     )
     keys = ("years", "minimum")
 
@@ -77,6 +85,14 @@ class KsTestApproximate(SzkarpawaWarning):
         "below one speaks for it only at the levels that ad_inconclusive_levels does "
         "not name, which for Pearson III and Weibull are often none."
     )
+    template_pl = (
+        "Wartości krytyczne testu Kołmogorowa-Smirnowa nie obowiązują, gdy parametry "
+        "oszacowano z tych samych danych. Model wybierz według AIC. A² powyżej "
+        "wartości krytycznej swojego dopasowania (tylko L-momenty) świadczy przeciw "
+        "niemu; A² poniżej świadczy za nim tylko na poziomach, których nie wymienia "
+        "ad_inconclusive_levels, a dla rozkładów Pearsona III i Weibulla często nie ma "
+        "ich wcale."
+    )
     keys = ()
 
 
@@ -88,6 +104,10 @@ class DistributionLeftOut(SzkarpawaWarning):
     """
 
     template = "{cause}; the distribution is left out."
+    template_pl = (
+        "Metoda {fit_method} nie daje parametrów rozkładu {distribution} ({reason}); "
+        "pominięto go."
+    )
     keys = ("distribution", "fit_method", "reason", "cause")
 
 
@@ -105,6 +125,12 @@ class OutsideSupport(SzkarpawaWarning):
         "the annual maxima {values}: under it they could not have occurred. Its AIC is "
         "undefined (null) and it ranks last; a K-S or an A² below a critical value is "
         "no acceptance of this fit."
+    )
+    template_pl = (
+        "Rozkład {distribution} dopasowany metodą {fit_method} nie dopuszcza maksimów "
+        "rocznych {values}: według niego nie mogły wystąpić. Jego AIC jest "
+        "nieokreślone (null) i stoi na końcu; K-S ani A² poniżej wartości krytycznej "
+        "nie potwierdza tego dopasowania."
     )
     keys = ("distribution", "fit_method", "values")
 
@@ -126,6 +152,12 @@ class AdCriticalValuesInflated(SzkarpawaWarning):
         "raises the critical values of A² at the levels {levels}: an A² below them "
         "does not show that the fit is good. Compare the fits by AIC and against the "
         "plotting positions."
+    )
+    template_pl = (
+        "Rozkład {distribution} dopasowany ponownie do wylosowanych z niego prób nie "
+        "dopuszcza części ich wartości w {share:.0%} prób, co zawyża wartości "
+        "krytyczne A² na poziomach {levels}: A² poniżej nich nie dowodzi dobrego "
+        "dopasowania. Porównaj dopasowania według AIC i pozycji empirycznych."
     )
     keys = ("distribution", "share", "levels")
 
@@ -154,6 +186,10 @@ class IntervalNotComputed(SzkarpawaWarning):
     template = (
         "The interval at confidence level(s) {confidence_levels} is not computed "
         "(null): {reason}."
+    )
+    template_pl = (
+        "Przedziału na poziomach ufności {confidence_levels} nie obliczono (null): "
+        "{reason}."
     )
     keys = (
         "reason",
@@ -196,11 +232,47 @@ class IntervalNotComputed(SzkarpawaWarning):
         ),
     }
 
+    _texts_pl: ClassVar[Mapping[str, str]] = {
+        "fit_method": (
+            "Rozkład {distribution} dopasowany metodą {fit_method} nie ma przedziału "
+            "ufności (dopasowanie l_moments ma bootstrap parametryczny, mle metodę "
+            "delta): jego przedziały na poziomach {confidence_levels} są puste (null)."
+        ),
+        "bootstrap_failures": (
+            "Zbyt mało prób bootstrapowych rozkładu {distribution} dopasowanego metodą "
+            "{fit_method} dało się dopasować ponownie: jego przedziałów na poziomach "
+            "{confidence_levels} nie obliczono (null)."
+        ),
+        "nonregular_fit": (
+            "Wiarygodność rozkładu {distribution} dopasowanego metodą {fit_method} nie "
+            "jest regularna w punkcie oszacowania (kształt GEV xi najwyżej −0,5 albo "
+            "informacja obserwowana nie jest dodatnio określona): jego przedziałów na "
+            "poziomach {confidence_levels} nie obliczono (null)."
+        ),
+        "too_few_complete_years": (
+            "Medianowa roczna krzywa czasu trwania ma {complete_years} pełnych lat "
+            "hydrologicznych; jej przedział na poziomach {confidence_levels} wymaga "
+            "{required_years}: nie obliczono go (null)."
+        ),
+        "below_physical_range": (
+            "Granice rozkładu {distribution} dopasowanego metodą {fit_method} przy "
+            "okresach powtarzalności {return_periods} i poziomach ufności "
+            "{confidence_levels} leżą poniżej 0, czego przepływ ani opad nie osiąga: "
+            "pominięto je (null)."
+        ),
+    }
+
     @classmethod
     def message_of(cls, details: Mapping[str, Any]) -> str:
         """Return the message worded for its ``reason``, else the template."""
         text = cls._texts.get(str(details["reason"]))
         return render(cls.template if text is None else text, details)
+
+    @classmethod
+    def message_pl_of(cls, details: Mapping[str, Any]) -> str:
+        """Return the message in Polish, worded for its ``reason``."""
+        text = cls._texts_pl.get(str(details["reason"]))
+        return render(cls.template_pl if text is None else text, details)
 
 
 class NarrowIntervals(SzkarpawaWarning):
@@ -220,6 +292,13 @@ class NarrowIntervals(SzkarpawaWarning):
         "simulated samples the 0.95 interval held the true quantile in 82 to 93 % of "
         "the samples of 30 values and in 68 to 93 % of those of 15. The bootstrap "
         "intervals of l_moments held it in 88 to 94 % at 30 values."
+    )
+    template_pl = (
+        "Przedziały rozkładu {distribution} dopasowanego metodą mle są za wąskie dla "
+        "{years} wartości, mniej niż {minimum}, najbardziej dla długich okresów "
+        "powtarzalności: w symulowanych próbach przedział 0,95 obejmował prawdziwy "
+        "kwantyl w 82–93 % prób 30 wartości i w 68–93 % prób 15 wartości. Przedziały "
+        "bootstrapowe l_moments obejmowały go w 88–94 % przy 30 wartościach."
     )
     keys = ("distribution", "years", "minimum")
 

@@ -179,7 +179,7 @@ def _read_text(path: Path) -> str:
     except FileNotFoundError as exc:
         raise NotFoundError(
             f"Input file not found: {path}",
-            details={"path": str(path)},
+            details={"path": str(path), "reason": "path_missing"},
             hint="Check the path; a relative path is resolved against the working "
             "directory.",
         ) from exc
@@ -1026,9 +1026,9 @@ def _inline_years(
     years: Sequence[object] | NDArray[Any], count: int
 ) -> NDArray[np.int64]:
     """Return the inline years of ``count`` values (whole, strictly increasing)."""
-    source = _Source(option="years")
+    source = _Source(option="value_years")
     if isinstance(years, str) or not isinstance(years, Sequence | np.ndarray):
-        source.fail("must be a list of whole numbers", reason="type")
+        source.fail("must be a list of whole numbers", reason="wrong_type")
     cells = years.tolist() if isinstance(years, np.ndarray) else list(years)
     if len(cells) != count:
         source.fail(
@@ -1043,7 +1043,7 @@ def _inline_years(
         if year is None:
             source.fail(
                 f"item {index} is not a year (a whole number): {_shown(cell)!r}",
-                reason="type",
+                reason="wrong_type",
                 index=index,
                 value=_shown(cell),
             )
@@ -1101,10 +1101,10 @@ def _inline_numbers(
 ) -> NDArray[np.float64]:
     source = _Source(option=option)
     if isinstance(values, str) or not isinstance(values, Sequence | np.ndarray):
-        source.fail("must be a list of numbers", reason="type")
+        source.fail("must be a list of numbers", reason="wrong_type")
     if isinstance(values, np.ndarray):
         if values.ndim != 1:
-            source.fail("must be a one-dimensional array", reason="type")
+            source.fail("must be a one-dimensional array", reason="wrong_type")
         values = values.tolist()
     out = np.empty(len(values), dtype=np.float64)
     for index, item in enumerate(values):
@@ -1113,7 +1113,7 @@ def _inline_numbers(
         except ValueError:
             source.fail(
                 f"item {index} is not a number: {_shown(item)!r}",
-                reason="type",
+                reason="wrong_type",
                 index=index,
                 value=_shown(item),
             )
@@ -1147,7 +1147,7 @@ def _series_from_table(
                 "Option 'value_column' is required: the file has several columns",
                 details={
                     "option": "value_column",
-                    "reason": "required",
+                    "reason": "missing_option",
                     "available": list(table.columns),
                 },
                 hint=f"Available columns: {_listed(table.columns)}.",
@@ -1167,7 +1167,7 @@ def _series_from_table(
     elif require_dates:
         raise InvalidParameterError(
             "Option 'date_column' is required: this command needs dates",
-            details={"option": "date_column", "reason": "required"},
+            details={"option": "date_column", "reason": "missing_option"},
             hint=f"Available columns: {_listed(table.columns)}.",
         )
     years = None if year_column is None else _table_years(table, year_column)
@@ -1246,7 +1246,7 @@ def load_series(
     inline = values is not None or dates is not None or years is not None
     if inline == (input_file is not None):
         raise InvalidParameterError(
-            "Give either inline 'values' (with optional 'dates' or 'years') or "
+            "Give either inline 'values' (with optional 'dates' or 'value_years') or "
             "'input_file'",
             details={
                 "option": "input_file" if input_file is not None else "values",
@@ -1273,16 +1273,16 @@ def load_series(
                 details={"option": option, "reason": "conflict"},
             )
     if values is None:
-        given_name = "dates" if dates is not None else "years"
+        given_name = "dates" if dates is not None else "value_years"
         raise InvalidParameterError(
             f"Inline {given_name!r} need inline 'values'",
-            details={"option": "values", "reason": "required"},
+            details={"option": "values", "reason": "missing_option"},
         )
     if dates is not None and years is not None:
         raise InvalidParameterError(
-            "Option 'years' applies to values without dates: a daily series takes its "
-            "years from 'dates'",
-            details={"option": "years", "reason": "conflict"},
+            "Option 'value_years' applies to values without dates: a daily series "
+            "takes its years from 'dates'",
+            details={"option": "value_years", "reason": "conflict"},
         )
     numbers_array = _inline_numbers(values)
     if len(numbers_array) == 0:
@@ -1306,7 +1306,7 @@ def load_series(
     elif require_dates:
         raise InvalidParameterError(
             "Option 'dates' is required: this command needs dates",
-            details={"option": "dates", "reason": "required"},
+            details={"option": "dates", "reason": "missing_option"},
         )
     refuse_gap_codes(numbers_array, option="values", dates=date_array)
     year_array = None if years is None else _inline_years(years, len(numbers_array))
@@ -1353,13 +1353,13 @@ def load_columns(
     Parameters
     ----------
     inline : mapping of str to sequence of float or None
-        Each inline list by its option (``{"directions": [...], "magnitudes":
+        Each inline list by its option (``{"directions_deg": [...], "magnitudes":
         [...]}``); ``None`` where not given. ``None`` items are missing values.
     input_file : str or os.PathLike, optional
         CSV or JSON file (see :func:`read_table`) instead of the inline lists.
     columns : mapping of str to (str, str or None)
         For each key of ``inline``, the name of its column option and its value
-        (``{"directions": ("direction_column", "dir")}``).
+        (``{"directions_deg": ("direction_column", "dir")}``).
     optional : sequence of str, optional
         The keys that may be left out; the others are required.
     codes_kept : sequence of str, optional
@@ -1407,7 +1407,7 @@ def load_columns(
                     f"Option {option!r} is required with 'input_file'",
                     details={
                         "option": option,
-                        "reason": "required",
+                        "reason": "missing_option",
                         "available": list(table.columns),
                     },
                     hint=f"Available columns: {_listed(table.columns)}.",
@@ -1434,7 +1434,7 @@ def load_columns(
                 continue
             raise InvalidParameterError(
                 f"Option {key!r} is required with inline values",
-                details={"option": key, "reason": "required"},
+                details={"option": key, "reason": "missing_option"},
             )
         out[key] = _inline_numbers(value, key)
     first, *others = out
