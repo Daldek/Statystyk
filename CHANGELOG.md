@@ -33,7 +33,8 @@ All notable changes to Statystyk. The format follows
   `tens_in_sectors`, which tells of directions in tens that favour some sectors of a rose.
 - Szkarpawa's contract suite runs on Statystyk (`tests/contract/test_tool_contract.py`):
   the error of every command on the command line (Nogat ERR-3), the MCP server and the
-  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), and the library (AGI-7.1).
+  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), the library (AGI-7.1)
+  and the server against Tuga's conformance suite (AGI-6.13).
 
 ### Changed
 
