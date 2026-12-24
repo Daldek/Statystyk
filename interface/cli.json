@@ -547,6 +547,7 @@
             {
               "deprecated": true,
               "name": "--exceedance-percents",
+              "removed_in": "0.6.0",
               "replaced_by": "--exceedances-percent",
               "required": false,
               "type": "string",
@@ -561,6 +562,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.6.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -584,6 +586,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.6.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -668,6 +671,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.6.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -706,6 +710,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.6.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -730,6 +735,7 @@
             {
               "deprecated": true,
               "name": "--return-periods",
+              "removed_in": "0.6.0",
               "replaced_by": "--return-periods-years",
               "required": false,
               "type": "string",
@@ -799,6 +805,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.6.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -827,6 +834,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.6.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -999,6 +1007,7 @@
             {
               "deprecated": true,
               "name": "--years",
+              "removed_in": "0.6.0",
               "replaced_by": "--value-years",
               "required": false,
               "type": "string"
@@ -1114,6 +1123,7 @@
             {
               "deprecated": true,
               "name": "--directions",
+              "removed_in": "0.6.0",
               "replaced_by": "--directions-deg",
               "required": false,
               "type": "string",
@@ -1211,6 +1221,7 @@
             {
               "deprecated": true,
               "name": "--directions",
+              "removed_in": "0.6.0",
               "replaced_by": "--directions-deg",
               "required": false,
               "type": "string",
@@ -1303,6 +1314,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.6.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -1336,6 +1348,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.6.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -1425,6 +1438,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.6.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -1448,6 +1462,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.6.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -1597,6 +1612,7 @@
             {
               "deprecated": true,
               "name": "--years",
+              "removed_in": "0.6.0",
               "replaced_by": "--value-years",
               "required": false,
               "type": "string"
