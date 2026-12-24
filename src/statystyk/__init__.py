@@ -25,7 +25,8 @@ The library of the tools that compute with Statystyk on their own arrays (Hydrol
 Meteorolog, Oceanolog) is public too, imported from ``statystyk`` itself: empirical
 frequencies and plotting positions, the fitted GEV and its quantiles with their
 confidence intervals, exceedance values of a duration curve, runs beyond a
-threshold, the direction rose, the mean vector and the joint frequency table, the
+threshold, the direction rose with its check of directions in tens, the mean vector
+and the joint frequency table, the
 frequency analysis of a series and the registry of Statystyk's notices. The modules
 they live in are not public: they may change without notice.
 
@@ -62,7 +63,12 @@ if TYPE_CHECKING:
         compute_plotting_positions,
     )
     from statystyk.catalog.notices import NOTICES
-    from statystyk.directions import mean_vector, rose, sector_indices
+    from statystyk.directions import (
+        mean_vector,
+        rose,
+        sector_indices,
+        tens_in_sectors,
+    )
     from statystyk.duration import exceedance_values
     from statystyk.events import threshold_runs
     from statystyk.frequency import (
@@ -109,6 +115,7 @@ _LIBRARY: dict[str, str] = {
     "rose": "statystyk.directions",
     "sector_indices": "statystyk.directions",
     "series_frequency": "statystyk.operations.series",
+    "tens_in_sectors": "statystyk.directions",
     "threshold_runs": "statystyk.events",
 }
 """The library names by the module that defines them, imported on first use."""
@@ -154,6 +161,7 @@ __all__ = [
     "run_command",
     "sector_indices",
     "series_frequency",
+    "tens_in_sectors",
     "threshold_runs",
     "validate_command",
 ]

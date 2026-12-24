@@ -2,7 +2,7 @@
   "commands": [
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Maximum, mean, median, minimum and count for each day of the hydrological year (1 = 1 Nov, up to 366) over all years. Days are counted: from 1 Mar a leap year's day is one higher, so a later day pools two dates and day 366 holds leap years only. Use for daily regime curves; for monthly values use `aggregate monthly`. Needs dates; NaN is skipped. Results are arrays of equal length.",
       "effects": {
         "destructive": false,
@@ -177,7 +177,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "For months 1–12: maximum, mean, median, minimum, standard deviation, variation coefficient, skewness and the confidence interval of the long-term mean from the yearly means of the month. The variation coefficient is null for a month with a value below 0 or all 0. Use for monthly regime tables; for daily values use `aggregate daily`.",
       "effects": {
         "destructive": false,
@@ -941,7 +941,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "The value equalled or exceeded on p % of the days (Weibull positions m/(n+1)) over the period or one month, and the days of each class (equal width or logarithmic) with the cumulative days including higher and lower, split by hydrological month, and the median annual curve with its `intervals`. For Rybczyński zones use `hydrometrics water-level-zones`.",
       "effects": {
         "destructive": false,
@@ -1308,7 +1308,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Fits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.",
       "effects": {
         "destructive": false,
@@ -1401,7 +1401,7 @@
           "rules": [
             "Podaj maksima roczne bez dat, szereg dobowy z datami albo `half_year_file`.",
             "Sprawdź `notices`: `incomplete_years`, próby krótsze niż 30 lat, `interval_not_computed`.",
-            "Porządkuj rozkłady wg `aic`; p-value KS jest orientacyjne; `ad_critical_values` tylko dla L-momentów."
+            "Porządkuj rozkłady wg `aic`; p-value KS jest orientacyjne; A² poniżej wartości krytycznej nie potwierdza rozkładu na poziomach `ad_inconclusive_levels`."
           ],
           "summary": "Oblicz kwantyle wezbrań dla okresów powtarzalności z maksimów rocznych"
         }
@@ -1739,8 +1739,8 @@
       },
       "rules": [
         "Pass annual maxima without dates, a daily series with dates or `half_year_file`.",
-        "Check `notices`: `incomplete_years`, samples under 30 years, `interval_not_computed`.",
-        "Rank by `aic`; KS p-value is indicative; `ad_critical_values` only for L-moments."
+        "Check `notices`: `incomplete_years`, under 30 years, `interval_not_computed`.",
+        "Rank by `aic`; KS p-value is indicative; a low A² proves nothing at `ad_inconclusive_levels`."
       ],
       "summary": "Compute flood quantiles for return periods from annual maxima",
       "typical_ranges": [
@@ -1765,7 +1765,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Least squares fit of the mean and 1–4 harmonics of period 365.25 d on the day of the hydrological year (1 = 1 Nov), over the period and each year of 300+ values: each harmonic's amplitude, day of its first maximum and share of the variance. Needs no gap of 365.25/(2·harmonics) days and values not all equal. For the annual cycle of water or air temperature or flow; daily means: `aggregate daily`.",
       "effects": {
         "destructive": false,
@@ -1985,7 +1985,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Compares the annual maxima before and after `split_year` (default: the halves) by the two-sided Mann-Whitney U and two-sample Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change point. Use before `series frequency`.",
       "effects": {
         "destructive": false,
@@ -2368,7 +2368,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Pairs in the classes of the first (rows) and the second magnitude (columns), their shares and the margins: the scatter table, e.g. of the wave height Hm0 and the peak period Tp (WMO-No. 702, 9.3.3). Classes [b_k, b_k+1), the last open.",
       "effects": {
         "destructive": false,
@@ -2625,7 +2625,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "The vectors' mean components, the direction and length of the resultant, the mean magnitude and the steadiness (persistence): 1 when the vectors point one way, 0 when they cancel (EPA 2000). Without `magnitudes` they are unit vectors. The resultant direction is in the directions' convention.",
       "effects": {
         "destructive": false,
@@ -2871,7 +2871,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Shares of pairs (wind, current, waves) in equal direction sectors (sector 0 on north) and magnitude classes [b_k, b_k+1), the last open. A magnitude below `calm` is a calm, counted apart whatever its direction. Shares are fractions of all pairs, calms included. The caller picks the period.",
       "effects": {
         "destructive": false,
@@ -3201,7 +3201,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Dates of the annual maximum (or minimum) of each complete hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.",
       "effects": {
         "destructive": false,
@@ -3509,7 +3509,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Runs of days with a value at or above `threshold` (or below it) with start, end, duration and peak, and the days beyond the threshold in each hydrological year (Nov–Oct). Use for warning and characteristic levels; for low-flow deficits use `hydrolog stats low-flow-sequences`. A day without a value ends an event unless `max_gap_days` bridges it.",
       "effects": {
         "destructive": false,
@@ -3797,7 +3797,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Non-parametric Mann–Kendall test (S, Z, two-sided p-value, exact below 10 values; trend direction) with Sen's slope, Conover's intercept and Gilbert's 1 − alpha slope interval (from 10 values). For trends of independent, e.g. annual, values and before `series frequency`. NaN is skipped. Var(S) is corrected for ties.",
       "effects": {
         "destructive": false,

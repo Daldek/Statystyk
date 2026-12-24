@@ -1,6 +1,6 @@
 {
   "command": "series trend",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -347,6 +347,32 @@
         ]
       },
       "sha256": "b92a19c74ac23d4a91b5826c55dea7e37a94cb5b6b4f5b7808d0900ec4be5ccc"
+    },
+    {
+      "name": "error-gap-code",
+      "options": {
+        "values": [
+          3.1,
+          2.9,
+          -999,
+          3.4
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "values",
+            "reason": "gap_code",
+            "value": -999.0,
+            "count": 1,
+            "first_row": 3,
+            "provider": "GRDC",
+            "source": "https://grdc.bafg.de/help/faq"
+          }
+        }
+      },
+      "sha256": "0bd08c1cb34b7fdb17d92141868196da4adfaa71e2beb094543e13d095f5be75"
     }
   ]
 }

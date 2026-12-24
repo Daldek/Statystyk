@@ -100,8 +100,9 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 
 ## 4. Commands
 
-Every command has `computation_version` 1, but `series trend`, `series homogeneity`,
-`series rose` and `series mean-vector` 2 ([ADR-003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md)), and a route
+Every command has `computation_version` 2, but `series trend`, `series homogeneity`,
+`series rose` and `series mean-vector` 3 ([ADR-003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md),
+[ADR-004](decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md)), refuses a provider's code of a gap (`gap_code`), and has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden`. Every analysis takes the
 providers' lines as `attribution` (a list of lines) besides those of its input. The
@@ -123,7 +124,8 @@ values, or a file with its columns, or IMGW-PIB's half-years.
   `fit_method`, `parameters`, `return_periods`, `quantiles`, `densities`,
   `exceedance_probabilities`, `ks_statistic`, `ks_p_value`, `ks_valid`,
   `ad_statistic`, `ad_critical_values` (L-moments fits only, by a parametric
-  bootstrap, ADR-0048), `aic`, `intervals[]` with `confidence_level`, `ci_method`,
+  bootstrap, ADR-0048), `ad_inconclusive_levels` (the levels at which an A² below the
+  critical value is no acceptance, [ADR-004](decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md)), `aic`, `intervals[]` with `confidence_level`, `ci_method`,
   `ci_lower`, `ci_upper`, `ci_samples`), `empirical` (`values_sorted`,
   `exceedance_prob`, `return_periods`).
 - **Rules:** the annual maxima of a daily series come from complete hydrological years;
@@ -132,7 +134,8 @@ values, or a file with its columns, or IMGW-PIB's half-years.
   bootstrap for L-moments and the delta method for maximum likelihood, none for
   moments and least squares (ADR-0074). Typical range: at least 30 years (KZGW 2017).
 - **Notices:** `short_record` (< 30 years), `small_sample` (< 10), `ks_test_approximate`,
-  `distribution_left_out`, `outside_support`, `interval_not_computed`,
+  `distribution_left_out`, `outside_support`, `ad_critical_values_inflated`,
+  `narrow_intervals`, `interval_not_computed`,
   `incomplete_years`, `missing_values_removed`.
 
 ### 4.2 `series trend` (Hydrolog's `stats mann-kendall`)

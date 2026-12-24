@@ -3031,7 +3031,7 @@
         "readOnlyHint": true,
         "title": "Compute flood quantiles for return periods from annual maxima"
       },
-      "description": "Compute flood quantiles for return periods from annual maxima\n\nFits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.\n\nPass annual maxima without dates, a daily series with dates or `half_year_file`. Check `notices`: `incomplete_years`, samples under 30 years, `interval_not_computed`. Rank by `aic`; KS p-value is indicative; `ad_critical_values` only for L-moments.",
+      "description": "Compute flood quantiles for return periods from annual maxima\n\nFits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.\n\nPass annual maxima without dates, a daily series with dates or `half_year_file`. Check `notices`: `incomplete_years`, under 30 years, `interval_not_computed`. Rank by `aic`; KS p-value is indicative; a low A² proves nothing at `ad_inconclusive_levels`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,

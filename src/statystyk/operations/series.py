@@ -537,7 +537,10 @@ def series_frequency(
         maximum likelihood whose likelihood has no maximum), left out when several
         are fitted (``distribution_left_out``), and annual maxima without density
         under a fitted distribution, whose AIC is then null (``outside_support``),
-        and intervals or bounds that are not computed (``interval_not_computed``:
+        critical values of A² that accept no fit (``ad_critical_values_inflated``),
+        maximum-likelihood intervals too narrow for a short sample
+        (``narrow_intervals``) and intervals or bounds that are not computed
+        (``interval_not_computed``:
         moments and least squares, a nonregular fit, failed refits, a bound of a
         discharge below 0).
 
@@ -1619,6 +1622,7 @@ def _direction_columns(
             "magnitudes": ("magnitude_column", magnitude_column),
         },
         optional=("magnitudes",) if magnitudes_optional else (),
+        codes_kept=("directions",),
     )
 
 
