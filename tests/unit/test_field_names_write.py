@@ -37,6 +37,7 @@ def test_the_duration_curve_writes_the_present_names_alone():
         ("series trend", {"years": [2001, 2002, 2003, 2004]}),
         ("series harmonics", {"first_year": 2001}),
         ("series duration-curve", {"exceedance_percents": [50]}),
+        ("series frequency", {"return_periods": [10]}),
     ],
 )
 def test_the_options_of_the_former_convention_are_gone(command, options):

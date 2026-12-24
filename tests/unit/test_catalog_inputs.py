@@ -931,13 +931,13 @@ class TestSeriesDocuments:
         ("change", "reason"),
         [
             ({"step": "month"}, "invalid_value"),
-            ({"dates": None}, "type"),
-            ({"values": [1.0, "2", 3.0]}, "type"),
-            ({"values": [1.0, True, 3.0]}, "type"),
+            ({"dates": None}, "wrong_type"),
+            ({"values": [1.0, "2", 3.0]}, "wrong_type"),
+            ({"values": [1.0, True, 3.0]}, "wrong_type"),
             ({"values": [1.0, 2.0]}, "length_mismatch"),
             ({"variable": "Q [m3/s]"}, "invalid_value"),
             ({"variable": "date"}, "duplicate_column"),
-            ({"name": ""}, "type"),
+            ({"name": ""}, "wrong_type"),
         ],
     )
     def test_a_series_that_breaks_its_schema_is_a_data_error(

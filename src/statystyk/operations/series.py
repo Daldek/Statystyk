@@ -261,15 +261,15 @@ class HomogeneityAnalysis(HomogeneityResult):
 # --- helpers --------------------------------------------------------------------------
 
 
-def _return_periods(return_periods: Sequence[float]) -> NDArray[np.float64]:
+def _return_periods(return_periods_years: Sequence[float]) -> NDArray[np.float64]:
     """Return periods as an array; each must be a finite number above 1 year."""
     problem = {
-        "option": "return_periods",
+        "option": "return_periods_years",
         "reason": "out_of_range",
-        "value": str(return_periods),
+        "value": str(return_periods_years),
     }
     try:
-        periods = np.asarray(return_periods, dtype=np.float64)
+        periods = np.asarray(return_periods_years, dtype=np.float64)
     except (TypeError, ValueError):
         periods = np.array([np.nan])
     if (
@@ -279,8 +279,8 @@ def _return_periods(return_periods: Sequence[float]) -> NDArray[np.float64]:
         or np.any(periods <= 1.0)
     ):
         raise InvalidParameterError(
-            "Option 'return_periods': must be a non-empty list of finite numbers "
-            "greater than 1 (years)",
+            "Option 'return_periods_years': must be a non-empty list of finite "
+            "numbers greater than 1",
             details=problem,
         )
     return periods
@@ -477,7 +477,7 @@ def series_frequency(
     half_years: Sequence[Mapping[str, Any]] | None = None,
     parameter: Literal["Q", "H"] = "Q",
     distribution: Distribution = "all",
-    return_periods: Sequence[float] = DEFAULT_RETURN_PERIODS,
+    return_periods_years: Sequence[float] = DEFAULT_RETURN_PERIODS,
     fit_method: FitMethod | Literal["all"] = "l_moments",
     years: str | None = None,
     min_year_days: int = MIN_YEAR_DAYS,
@@ -517,7 +517,7 @@ def series_frequency(
     distribution : {"all", "log_normal", "gev", "pearson3", "weibull"}, optional
         Distribution to fit; ``"all"`` fits the four, by default ``"all"``. The fits
         are sorted by AIC.
-    return_periods : sequence of float, optional
+    return_periods_years : sequence of float, optional
         Return periods [years], each greater than 1, by default
         ``DEFAULT_RETURN_PERIODS``.
     fit_method : {"mle", "moments", "l_moments", "least_squares", "all"}, optional
@@ -587,7 +587,7 @@ def series_frequency(
     check_choice("distribution", distribution, _DISTRIBUTIONS)
     check_choice("fit_method", fit_method, _FIT_METHOD_CHOICES)
     check_choice("parameter", parameter, _FREQUENCY_PARAMETERS)
-    periods = _return_periods(return_periods)
+    periods = _return_periods(return_periods_years)
     levels = confidence_levels(confidence_level)
     notices: list[Notice] = []
     hydrological_years: list[int] | None = None

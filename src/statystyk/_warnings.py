@@ -272,7 +272,7 @@ class IntervalNotComputed(SzkarpawaWarning):
     def message_pl_of(cls, details: Mapping[str, Any]) -> str:
         """Return the message in Polish, worded for its ``reason``."""
         text = cls._texts_pl.get(str(details["reason"]))
-        return render(cls.template_pl if text is None else text, details)
+        return render(cls.template_pl if text is None else text, details, "pl")
 
 
 class NarrowIntervals(SzkarpawaWarning):

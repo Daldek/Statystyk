@@ -169,7 +169,7 @@ class TestFrequency:
 
     def test_series_frequency_of_annual_maxima(self):
         output = series_frequency(
-            values=MAXIMA, distribution="gev", return_periods=[2.0, 100.0]
+            values=MAXIMA, distribution="gev", return_periods_years=[2.0, 100.0]
         )
 
         result = output.result

@@ -115,7 +115,7 @@ values, or a file with its columns, or IMGW-PIB's half-years.
   `half_years` with `parameter` (`Q`, `H`); `years` of the period.
 - **Options:** `distribution` (`all`, `log_normal`, `gev`, `pearson3`, `weibull`;
   default `all`), `fit_method` (`mle`, `moments`, `l_moments`, `least_squares`, `all`;
-  default `l_moments`), `return_periods` (each > 1; default 2, 5, 10, 20, 50, 100,
+  default `l_moments`), `return_periods_years` (each > 1; default 2, 5, 10, 20, 50, 100,
   500, 1000), `confidence_level` (one or a list in (0, 1); default 0.95),
   `min_year_days` (1 to 366; default 300: the days with a value of a year that counts,
   wider than the limits in use; 366 for a study that needs whole years).

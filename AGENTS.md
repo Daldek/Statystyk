@@ -99,7 +99,7 @@ CLI lines; in MCP call the tool `operation_id` with the same options as argument
 Obserwator's daily discharge CSV (`Q [m3/s]`, `date`) loads as it is.
 1. `obserwator series export --dataset pl.imgw.hydro_daily --station CODE --variables Q --format csv --output /data/statystyk/q_daily.csv` - Obserwator: export one station (`CODE` from `obserwator stations find`).
 2. `statystyk series homogeneity --input-file /data/statystyk/q_daily.csv --value-column Q --date-column date` - the annual maxima of the hydrological years (Nov-Oct) are a homogeneous sample when no test rejects it (each test's `homogeneous`: `mann_whitney`, `kolmogorov_smirnov`, `pettitt`).
-3. `statystyk series frequency --input-file /data/statystyk/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100` - the distributions fitted to them: `best_distribution`, `distributions[].quantiles` with their `intervals`; under 30 years adds a notice.
+3. `statystyk series frequency --input-file /data/statystyk/q_daily.csv --value-column Q --date-column date --return-periods-years 10,50,100` - the distributions fitted to them: `best_distribution`, `distributions[].quantiles` with their `intervals`; under 30 years adds a notice.
 ### 2. Seasonality and trend of IMGW-PIB's annual extremes
 Obserwator exports IMGW-PIB's half-year characteristics (`pl.imgw.hydro_semiannual`); their annual maxima carry dates.
 1. `obserwator series export --dataset pl.imgw.hydro_semiannual --station CODE --format csv --output /data/statystyk/q_half_years.csv` - Obserwator: export the half-years of one station.
