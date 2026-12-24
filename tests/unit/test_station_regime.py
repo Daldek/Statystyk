@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 import pytest
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from statystyk import operations
 from statystyk.harmonics import annual_cycle
@@ -128,18 +128,20 @@ class TestSeasonality:
         assert mean.mean_date == "01-01"
         assert mean.concentration > 0.99
 
-    def test_complete_years_of_a_daily_series_with_their_first_dates(self):
+    def test_the_years_of_a_daily_series_with_their_first_dates(self):
         dates = days("2019-11-01", 731)  # 2020 (366 days) and 2021
         values = [1.0] * 731
         values[100] = values[150] = 9.0  # 2020-02-09 and 2020-03-30: the first counts
         values[500] = 7.0  # 2021-03-15
         del dates[700], values[700]  # 2021-10-01 absent: 2021 is incomplete
-        result = envelope("series seasonality", values=values, dates=dates)
+        result = envelope(
+            "series seasonality", values=values, dates=dates, min_year_days=366
+        )
         document = result["result"]
         assert document["years"] == [{"year": 2020, "value": 9.0, "date": "2020-02-09"}]
         assert (document["winter_share"], document["summer_share"]) == (1.0, 0.0)
         assert [n["code"] for n in result["notices"]] == [
-            "incomplete_years",
+            "short_years_left_out",
             "short_reference_period",
         ]
 

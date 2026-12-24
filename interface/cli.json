@@ -612,6 +612,11 @@
               "type": "string"
             },
             {
+              "name": "--min-year-days",
+              "required": false,
+              "type": "string"
+            },
+            {
               "name": "--parameter",
               "required": false,
               "type": "string"
@@ -792,6 +797,11 @@
               "type": "string"
             },
             {
+              "name": "--min-year-days",
+              "required": false,
+              "type": "string"
+            },
+            {
               "name": "--parameter",
               "required": false,
               "type": "string"
@@ -923,6 +933,11 @@
           "options": [
             {
               "name": "--attribution",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--calm",
               "required": false,
               "type": "string"
             },
@@ -1125,6 +1140,11 @@
             },
             {
               "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--min-year-days",
               "required": false,
               "type": "string"
             },
@@ -1362,7 +1382,7 @@
               "type": "string"
             },
             {
-              "default": 8070,
+              "default": 8071,
               "name": "--port",
               "required": false,
               "type": "string"

@@ -48,8 +48,9 @@ GUIDE: Final = Guide(
         "present an error as a result.",
         "**Absolute paths in allowed directories:** MCP refuses (`forbidden`) files "
         "outside `--allow-dir`, and every path option without it.",
-        "**Read `notices`:** non-fatal warnings (a short series, skipped incomplete "
-        "years, an interval not computed); pass them on with the result.",
+        "**Read `notices`:** non-fatal warnings (a short series, years left out, a "
+        "flood in one of them, an interval not computed); pass them on with the "
+        "result.",
         "**Other sources:** series come from Obserwator (CSV) and Archiwista "
         "(`hydrolog-series/1`, also in a hand-off); Statystyk computes offline.",
     ),
@@ -94,7 +95,7 @@ GUIDE: Final = Guide(
                     ),
                 ),
                 Step(
-                    "the annual maxima of complete hydrological years (Nov-Oct) are "
+                    "the annual maxima of the hydrological years (Nov-Oct) are "
                     "a homogeneous sample when no test rejects it (each test's "
                     "`homogeneous`: `mann_whitney`, `kolmogorov_smirnov`, `pettitt`).",
                     "series homogeneity",

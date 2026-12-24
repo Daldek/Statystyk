@@ -1,31 +1,24 @@
-"""Tests of the complete-year rule for annual extremes.
-
-``annual_extremes`` takes the annual maximum or minimum of the *complete* hydrological
-years of a daily series (KZGW, 2017; WMO No. 1029, 2009). Regression: the extremes of
-every year present in the dates were used, including the stub years at both ends of a
-calendar-year series (see ``tests/unit/test_operations_analysis.py`` for the effect
-on the analyses).
-"""
+"""Tests of the hydrological years that have annual values and of their extremes."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
+from statystyk import InvalidParameterError
 from statystyk._hydrological_year import (
+    YearDays,
     annual_extremes,
     days_in_hydrological_year,
-    describe_incomplete_years,
-    incomplete_years_details,
+    describe_years_left_out,
+    record_cut_years,
+    usable_years,
 )
-from statystyk._warnings import IncompleteYears
 
 
 def _days(first: str, last: str) -> np.ndarray:
     """Every day from ``first`` to ``last`` inclusive (ISO dates)."""
-    return np.arange(
-        np.datetime64(first), np.datetime64(last) + 1, dtype="datetime64[D]"
-    )
+    return np.arange(np.datetime64(first), np.datetime64(last) + np.timedelta64(1, "D"))
 
 
 class TestDaysInHydrologicalYear:
@@ -49,67 +42,81 @@ class TestDaysInHydrologicalYear:
         ]
 
 
-class TestCompleteYears:
+class TestUsableYears:
+    """ADR-005: enough days with a value, and not cut by the ends of the record."""
+
     def test_a_calendar_year_series_loses_its_first_and_last_hydrological_year(self):
-        """1991-01-01 .. 2020-12-31: HY 1991 lacks Nov-Dec 1990, HY 2021 is Nov-Dec."""
+        """1991-01-01 .. 2020-12-31: HY 1991 has 304 days, more than the limit of 300,
+        but the record begins inside it; HY 2021 is November and December."""
         dates = _days("1991-01-01", "2020-12-31")
         result = annual_extremes(np.ones(len(dates)), dates, "max")
         assert result.years.tolist() == list(range(1992, 2021))
         assert result.incomplete_years == [1991, 2021]
-        first, last = result.incomplete
-        assert (first.days_with_data, first.days_in_year) == (304, 365)
-        assert (last.days_with_data, last.days_in_year) == (61, 365)
+        first, last = result.left_out
+        assert (first.days_with_data, first.days_in_year, first.cut) == (304, 365, True)
+        assert (last.days_with_data, last.days_in_year, last.cut) == (61, 365, True)
 
-    def test_whole_hydrological_years_are_all_complete_leap_year_included(self):
+    def test_whole_years_are_used_leap_year_included(self):
         dates = _days("2019-11-01", "2023-10-31")  # HY 2020 (366 days) .. HY 2023
-        result = annual_extremes(np.ones(len(dates)), dates, "min")
-        assert result.years.tolist() == [2020, 2021, 2022, 2023]
-        assert result.incomplete == ()
-        assert result.incomplete_years == []
+        for limit in (1, 300, 366):
+            result = annual_extremes(
+                np.ones(len(dates)), dates, "min", min_year_days=limit
+            )
+            assert result.years.tolist() == [2020, 2021, 2022, 2023]
+            assert (result.left_out, result.with_missing_days) == ((), ())
 
     @pytest.mark.parametrize("how", ["absent date", "nan value"])
-    def test_one_missing_day_makes_the_year_incomplete(self, how):
+    @pytest.mark.parametrize(("missing", "used"), [(65, True), (66, False)])
+    def test_a_year_needs_300_days(self, how, missing, used):
         dates = _days("2019-11-01", "2023-10-31")
         values = np.arange(len(dates), dtype=float)
         day = int(np.flatnonzero(dates == np.datetime64("2021-03-15"))[0])
+        gap = slice(day, day + missing)
         if how == "absent date":
-            values, dates = np.delete(values, day), np.delete(dates, day)
+            values, dates = np.delete(values, gap), np.delete(dates, gap)
         else:
-            values[day] = np.nan
+            values[gap] = np.nan
         result = annual_extremes(values, dates, "max")
-        assert result.years.tolist() == [2020, 2022, 2023]
-        assert [tuple(item) for item in result.incomplete] == [(2021, 364, 365)]
+        assert (2021 in result.years) is used
+        if used:
+            assert result.with_missing_days == (YearDays(2021, 300, 365),)
+            assert result.left_out == ()
+        else:
+            [left_out] = result.left_out
+            assert (left_out.year, left_out.days_with_data) == (2021, 299)
+            assert (left_out.cut, left_out.date) == (False, "2021-10-31")
 
-    def test_a_leap_year_needs_29_february(self):
-        dates = _days("2019-11-01", "2021-10-31")
+    def test_366_asks_for_every_day_of_a_common_and_a_leap_year(self):
+        dates = _days("2019-11-01", "2022-10-31")
         keep = dates != np.datetime64("2020-02-29")
-        result = annual_extremes(np.ones(keep.sum()), dates[keep], "max")
-        assert result.years.tolist() == [2021]
-        assert [tuple(item) for item in result.incomplete] == [(2020, 365, 366)]
+        years = usable_years(dates[keep], min_year_days=366)
+        assert years.years[years.used].tolist() == [2021, 2022]
+        assert years.days_with_data.tolist() == [365, 365, 365]
 
     def test_a_duplicated_date_counts_once(self):
-        """Without it a year with a gap and a repeated day would pass for complete."""
         dates = _days("2020-11-01", "2021-10-31")
-        gap, repeated = 10, 100
-        keep = np.arange(len(dates)) != gap
-        dates_with_gap = np.concatenate([dates[keep], dates[[repeated]]])
-        order = np.argsort(dates_with_gap, kind="stable")
-        result = annual_extremes(
-            np.ones(len(dates_with_gap)), dates_with_gap[order], "max"
-        )
-        assert len(dates_with_gap) == 365  # as many values as days, yet one is absent
-        assert result.years.tolist() == []
-        assert [tuple(item) for item in result.incomplete] == [(2021, 364, 365)]
+        twice = np.concatenate([np.delete(dates, 10), dates[[100]]])
+        assert len(twice) == 365  # as many values as days, yet one is absent
+        assert usable_years(twice).days_with_data.tolist() == [364]
+        assert not usable_years(twice, min_year_days=366).used.any()
 
-        complete = np.concatenate([dates, dates[[repeated]]])
-        again = annual_extremes(np.ones(len(complete)), np.sort(complete), "max")
-        assert again.years.tolist() == [2021]
+    def test_the_cut_years_of_a_longer_record_are_given(self):
+        """Years chosen from a longer record: a gap at their edge cuts nothing."""
+        dates = _days("2020-11-05", "2022-10-31")
+        assert record_cut_years(dates) == [2021]
+        assert usable_years(dates).used.tolist() == [False, True]
+        assert usable_years(dates, cut_years=[]).used.tolist() == [True, True]
 
-    def test_a_year_with_every_value_missing_is_incomplete_with_zero_days(self):
-        dates = _days("2020-11-01", "2021-10-31")
-        result = annual_extremes(np.full(len(dates), np.nan), dates, "min")
-        assert result.years.size == 0 and result.values.size == 0
-        assert [tuple(item) for item in result.incomplete] == [(2021, 0, 365)]
+    def test_holds_tells_the_days_of_the_years_used(self):
+        dates = _days("2020-06-01", "2021-10-31")
+        inside = usable_years(dates).holds(dates)
+        assert dates[inside][0] == np.datetime64("2020-11-01")
+
+    @pytest.mark.parametrize("limit", [0, 367, 300.0, True])
+    def test_a_limit_that_is_no_number_of_days_is_refused(self, limit):
+        with pytest.raises(InvalidParameterError) as caught:
+            usable_years(_days("2020-11-01", "2021-10-31"), min_year_days=limit)
+        assert caught.value.details["option"] == "min_year_days"
 
 
 class TestExtremes:
@@ -131,14 +138,20 @@ class TestExtremes:
             values[int(np.flatnonzero(dates == np.datetime64(day))[0])] = value
         return values, dates
 
-    def test_maxima_of_the_complete_years_only(self):
+    def test_maxima_of_the_whole_years_only(self):
         values, dates = self._series()
         result = annual_extremes(values, dates, "max")
         assert result.years.tolist() == [2021, 2022, 2023]
         assert result.values.tolist() == [12.0, 15.0, 11.0]
-        assert result.incomplete_years == [2024]
+        assert result.dates.astype(str).tolist() == [
+            "2021-03-10",
+            "2022-03-10",
+            "2023-03-10",
+        ]
+        [stub] = result.left_out
+        assert (stub.year, stub.value, stub.date) == (2024, 99.0, "2023-11-20")
 
-    def test_minima_of_the_complete_years_only(self):
+    def test_minima_of_the_whole_years_only(self):
         values, dates = self._series()
         result = annual_extremes(values, dates, "min")
         assert result.years.tolist() == [2021, 2022, 2023]
@@ -151,7 +164,7 @@ class TestExtremes:
         mixed = annual_extremes(values[shuffled], dates[shuffled], "max")
         assert mixed.years.tolist() == straight.years.tolist()
         assert mixed.values.tolist() == straight.values.tolist()
-        assert mixed.incomplete == straight.incomplete
+        assert mixed.left_out == straight.left_out
 
     def test_a_series_shorter_than_a_year_has_no_extremes(self):
         dates = _days("2021-01-01", "2021-04-10")
@@ -161,35 +174,14 @@ class TestExtremes:
 
 
 class TestMessages:
-    def test_the_skipped_years_are_listed_with_their_days(self):
-        dates = _days("1991-01-01", "2020-12-31")
-        result = annual_extremes(np.ones(len(dates)), dates, "max")
-        assert describe_incomplete_years(result) == (
-            "1991 (304 of 365 days), 2021 (61 of 365 days)"
-        )
-        assert incomplete_years_details(result) == {
-            "skipped": 2,
-            "total": 31,
-            "years": [1991, 2021],
-            "days_with_data": [304, 61],
-            "days_in_year": [365, 365],
-        }
-
     def test_a_long_list_is_cut_after_ten_years(self):
-        # one day in each of 15 calendar years: 15 incomplete hydrological years
+        # one day in each of 15 calendar years
         dates = np.array(
             [f"{year}-06-15" for year in range(2001, 2016)], dtype="datetime64[D]"
         )
         result = annual_extremes(np.ones(len(dates)), dates, "max")
-        listed = describe_incomplete_years(result)
+        listed = describe_years_left_out(result)
         assert listed.startswith("2001 (1 of 365 days), 2002 (1 of 365 days)")
         assert "2010 (1 of 365 days)" in listed
         assert "2011" not in listed
         assert listed.endswith(", and 5 more")
-        details = incomplete_years_details(result)
-        assert details["years"] == list(range(2001, 2016))  # the details keep all
-        message = str(IncompleteYears(**details))
-        assert message.startswith("Skipped 15 of 15 hydrological year(s)")
-        assert message.endswith(
-            ": 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, and 5 more"
-        )

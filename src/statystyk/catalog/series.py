@@ -25,6 +25,7 @@ from statystyk.catalog._series import (
     HALF_YEAR_ONE_OF,
     HALF_YEARS,
     INPUT_FILE,
+    MIN_YEAR_DAYS_OPTION,
     PERIOD_OPTIONS,
     SERIES_DOCUMENT,
     SERIES_DOCUMENT_PL,
@@ -122,19 +123,19 @@ _ANNUAL_ONE_OF = (("values",), ("input_file", "value_column"), *HALF_YEAR_ONE_OF
 # Series whose values are not dated: annual maxima or a series ordered in time.
 _UNDATED_ONE_OF = (("values",), ("input_file", "value_column"))
 
-# The series of annual maxima: the maxima themselves, or a daily series whose complete
+# The series of annual maxima: the maxima themselves, or a daily series whose
 # hydrological years give them.
 _ANNUAL_VALUES = replace(
     VALUES,
     description_pl=(
         "Szereg w kolejności czasowej: maksima roczne (bez `dates`) albo wartości "
-        "dobowe (z `dates`; maksima roczne są wtedy wybierane dla kompletnych lat "
-        "hydrologicznych XI–X). Długie szeregi podawaj w pliku (`input_file`)."
+        "dobowe (z `dates`; maksima roczne są wtedy wybierane z lat hydrologicznych "
+        "XI–X, zob. `min_year_days`). Długie szeregi podawaj w pliku (`input_file`)."
     ),
     description=(
         "Series in time order: annual maxima (without `dates`) or daily values (with "
-        "`dates`; the annual maxima are then taken for the complete hydrological years "
-        "Nov–Oct). Give long series in a file (`input_file`)."
+        "`dates`; the annual maxima are then taken of the hydrological years Nov–Oct, "
+        "see `min_year_days`). Give long series in a file (`input_file`)."
     ),
 )
 _ANNUAL_DATES = replace(
@@ -267,6 +268,7 @@ COMMANDS: tuple[Command, ...] = (
             "or all at once) and gives quantiles with `intervals` and goodness-of-fit "
             "(KS, A², AIC). Use for design discharges; low flows are Hydrolog's."
         ),
+        computation_version=4,
         result_schema="statystyk-series-frequency/1",
         cardinality="bounded",
         rules=(
@@ -275,12 +277,12 @@ COMMANDS: tuple[Command, ...] = (
                 "`half_year_file`."
             ),
             (
-                "Check `notices`: `incomplete_years`, samples under 30 years, "
+                "Check `notices`: `extreme_left_out`, under 30 years, "
                 "`interval_not_computed`."
             ),
             (
-                "Rank by `aic`; KS p-value is indicative; `ad_critical_values` only "
-                "for L-moments."
+                "Rank by `aic`; KS p-value is indicative; a low A² proves nothing at "
+                "`ad_inconclusive_levels`."
             ),
         ),
         rules_pl=(
@@ -289,12 +291,13 @@ COMMANDS: tuple[Command, ...] = (
                 "`half_year_file`."
             ),
             (
-                "Sprawdź `notices`: `incomplete_years`, próby krótsze niż 30 lat, "
+                "Sprawdź `notices`: `extreme_left_out`, próby krótsze niż 30 lat, "
                 "`interval_not_computed`."
             ),
             (
-                "Porządkuj rozkłady wg `aic`; p-value KS jest orientacyjne; "
-                "`ad_critical_values` tylko dla L-momentów."
+                "Porządkuj rozkłady wg `aic`; p-value KS jest orientacyjne; A² poniżej "
+                "wartości krytycznej nie potwierdza rozkładu na poziomach "
+                "`ad_inconclusive_levels`."
             ),
         ),
         errors=(
@@ -395,6 +398,7 @@ COMMANDS: tuple[Command, ...] = (
             ),
             _RETURN_PERIODS,
             *PERIOD_OPTIONS,
+            MIN_YEAR_DAYS_OPTION,
             _CONFIDENCE_LEVEL,
             ATTRIBUTION,
         ),
@@ -442,21 +446,22 @@ COMMANDS: tuple[Command, ...] = (
         description=(
             "Non-parametric Mann–Kendall test (S, Z, two-sided p-value, exact below "
             "10 values; trend direction) with Sen's slope, Conover's intercept and "
-            "Gilbert's 1 − alpha slope interval (from 10 values). Use for trends of "
-            "annual values and to check stationarity before `series frequency`. "
-            "NaN is skipped. Var(S) is corrected for ties (Kendall 1975)."
+            "Gilbert's 1 − alpha slope interval (from 10 values). For trends of "
+            "independent, e.g. annual, values and before `series frequency`. NaN is "
+            "skipped. Var(S) is corrected for ties."
         ),
+        computation_version=3,
         result_schema="statystyk-series-trend/1",
         rules=(
             "Pass 3 to 5,000 values in time order; `years` make the slope per year.",
             "A trend is detected when `p_value` is below `alpha`.",
-            "Check `notices` for skipped missing values.",
+            "Notice `serial_correlation`: too many trends are found.",
         ),
         rules_pl=(
             "Podaj od 3 do 5000 wartości w kolejności czasowej; z `years` nachylenie "
             "jest na rok.",
             "Trend jest wykryty, gdy `p_value` jest mniejsze niż `alpha`.",
-            "Sprawdź `notices` pod kątem pominiętych braków danych.",
+            "Uwaga `serial_correlation`: trend wykrywa się zbyt często.",
         ),
         errors=(
             "validation_error",
@@ -636,7 +641,7 @@ COMMANDS: tuple[Command, ...] = (
             "ciągu) dwustronnymi testami Manna-Whitneya U i Kołmogorowa-Smirnowa dla "
             "dwóch prób; test Pettitta wskazuje najbardziej prawdopodobny punkt "
             "zmiany. Do sprawdzenia ciągu przed `series frequency`. Lata z "
-            "brakami dni są pomijane."
+            "mniej niż `min_year_days` dniami są pomijane."
         ),
         description=(
             "Compares the annual maxima before and after `split_year` (default: the "
@@ -644,6 +649,7 @@ COMMANDS: tuple[Command, ...] = (
             "Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change "
             "point. Use before `series frequency`."
         ),
+        computation_version=5,
         result_schema="statystyk-series-homogeneity/1",
         rules=(
             (
@@ -655,8 +661,8 @@ COMMANDS: tuple[Command, ...] = (
                 "below `alpha`)."
             ),
             (
-                "`split_year` and Pettitt's `change_point_year` are the first year of "
-                "the second part."
+                "Set `split_year` by a known event, not by Pettitt's "
+                "`change_point_year`."
             ),
         ),
         rules_pl=(
@@ -669,8 +675,8 @@ COMMANDS: tuple[Command, ...] = (
                 "mniejsze niż `alpha`)."
             ),
             (
-                "`split_year` i `change_point_year` testu Pettitta to pierwszy rok "
-                "drugiej części."
+                "Ustal `split_year` według znanego zdarzenia, a nie "
+                "`change_point_year` testu Pettitta."
             ),
         ),
         errors=(
@@ -788,6 +794,7 @@ COMMANDS: tuple[Command, ...] = (
                 exclusive_maximum=1,
             ),
             *PERIOD_OPTIONS,
+            MIN_YEAR_DAYS_OPTION,
             ATTRIBUTION,
         ),
         one_of=_ANNUAL_ONE_OF,
@@ -837,6 +844,7 @@ COMMANDS: tuple[Command, ...] = (
             "values not all equal. For the annual cycle of water or air temperature "
             "or flow; daily means: `aggregate daily`."
         ),
+        computation_version=2,
         result_schema="statystyk-series-harmonics/1",
         cardinality="bounded",
         rules=(
@@ -909,29 +917,30 @@ COMMANDS: tuple[Command, ...] = (
             "Compute the mean date and concentration of the annual maxima or minima"
         ),
         description_pl=(
-            "Daty maksimum (albo minimum) rocznego każdego pełnego roku "
+            "Daty maksimum (albo minimum) rocznego każdego roku "
             "hydrologicznego (XI–X) albo z pliku półroczy IMGW-PIB jako kąty na roku: "
             "średni termin, koncentracja r (0 rozproszone, 1 jeden dzień; Bayliss i "
             "Jones 1993, Burn 1997) i udziały półrocza zimowego (XI–IV) i letniego "
             "(V–X). Same wartości: `hydrolog stats characteristic`."
         ),
         description=(
-            "Dates of the annual maximum (or minimum) of each complete hydrological "
+            "Dates of the annual maximum (or minimum) of each hydrological "
             "year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: "
             "their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones "
             "1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer "
             "(May–Oct) half-years. For the values use `hydrolog stats characteristic`."
         ),
+        computation_version=4,
         result_schema="statystyk-series-seasonality/1",
         cardinality="bounded",
         rules=(
             "Give a daily series with dates or `half_year_file`.",
-            "A daily series skips years with a missing day.",
+            "A daily series skips years with under `min_year_days` days.",
             "`mean_day` counts from 1 January.",
         ),
         rules_pl=(
             "Podaj szereg dobowy z datami albo `half_year_file`.",
-            "Szereg dobowy pomija lata z brakującym dniem.",
+            "Szereg dobowy pomija lata z mniej niż `min_year_days` dniami.",
             "`mean_day` liczy się od 1 stycznia.",
         ),
         errors=_STATION_ERRORS,
@@ -939,12 +948,12 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "source": "daily",
                 "statistic": "max",
-                "period_years": 3,
+                "period_years": 5,
                 "years": [{"year": 2019, "value": 66.83, "date": "2019-05-22"}],
-                "mean_day": 188.385,
-                "mean_date": "07-07",
-                "concentration": 0.679086,
-                "winter_share": 0.0,
+                "mean_day": 172.683,
+                "mean_date": "06-22",
+                "concentration": 0.608904,
+                "winter_share": 0.2,
             },
             {
                 "source": "half_years",
@@ -1001,6 +1010,7 @@ COMMANDS: tuple[Command, ...] = (
                 default="max",
             ),
             *PERIOD_OPTIONS,
+            MIN_YEAR_DAYS_OPTION,
             ATTRIBUTION,
         ),
         one_of=(*DATED_ONE_OF, *HALF_YEAR_ONE_OF),
@@ -1039,6 +1049,7 @@ COMMANDS: tuple[Command, ...] = (
             "for low-flow deficits use `hydrolog stats low-flow-sequences`. A day "
             "without a value ends an event unless `max_gap_days` bridges it."
         ),
+        computation_version=2,
         result_schema="statystyk-series-threshold-events/1",
         cardinality="bounded",
         rules=(
@@ -1180,6 +1191,7 @@ COMMANDS: tuple[Command, ...] = (
             "lower, split by hydrological month, and the median annual curve with its "
             "`intervals`. For Rybczyński zones use `hydrometrics water-level-zones`."
         ),
+        computation_version=2,
         result_schema="statystyk-series-duration-curve/1",
         cardinality="bounded",
         rules=(
@@ -1362,16 +1374,19 @@ COMMANDS: tuple[Command, ...] = (
             "Shares are fractions of all pairs, calms included. The caller picks the "
             "period."
         ),
+        computation_version=3,
         result_schema="statystyk-series-rose/1",
         cardinality="bounded",
         rules=(
             "Give `bounds` from the calm threshold (or 0) up.",
             "`convention`: `from` for wind and waves, `to` for currents.",
+            "Directions in tens of degrees: 12, 18 or 36 `sectors`.",
             "Check `notices` for pairs left out.",
         ),
         rules_pl=(
             "Podaj `bounds` od progu ciszy (albo 0) w górę.",
             "`convention`: `from` dla wiatru i fal, `to` dla prądów.",
+            "Kierunki co 10 stopni: 12, 18 albo 36 `sectors`.",
             "Sprawdź `notices`: pominięte pary.",
         ),
         errors=_STATION_ERRORS,
@@ -1496,24 +1511,29 @@ COMMANDS: tuple[Command, ...] = (
             "are unit vectors. The resultant direction is in the directions' "
             "convention."
         ),
+        computation_version=3,
         result_schema="statystyk-series-mean-vector/1",
         rules=(
             "Read `resultant_direction` with `steadiness`: near 0 it says little.",
+            "`calm` as in `series rose`: a calm without a direction is a zero vector.",
             "Check `notices` for pairs left out.",
         ),
         rules_pl=(
             "Czytaj `resultant_direction` ze `steadiness`: blisko 0 mówi niewiele.",
+            "`calm` jak w `series rose`: cisza bez kierunku to wektor zerowy.",
             "Sprawdź `notices`: pominięte pary.",
         ),
         errors=_STATION_ERRORS,
         example_results=(
             {
                 "resultant_direction": 243.580477,
-                "resultant_magnitude": 4.82972,
-                "mean_magnitude": 5.93587,
+                "resultant_magnitude": 4.72696,
+                "mean_magnitude": 5.80957,
                 "steadiness": 0.813651,
-                "count": 92,
-                "missing": 4,
+                "count": 94,
+                "calm_count": 3,
+                "calms_without_direction": 2,
+                "missing": 2,
             },
             {
                 "unit_vectors": True,
@@ -1529,13 +1549,34 @@ COMMANDS: tuple[Command, ...] = (
             },
         ),
         function="statystyk.operations.series_mean_vector",
-        options=(*_DIRECTION_OPTIONS, _CONVENTION, ATTRIBUTION),
+        options=(
+            *_DIRECTION_OPTIONS,
+            Option(
+                name="calm",
+                type="number",
+                description_pl=(
+                    "Próg ciszy, jak w `series rose`: wielkość poniżej niego to cisza. "
+                    "Cisza bez kierunku (pusta komórka albo kod) wchodzi jako wektor "
+                    "zerowy; domyślnie ciszą jest tylko wielkość 0. Nie bez wielkości."
+                ),
+                description=(
+                    "Calm threshold, as in `series rose`: a magnitude below it is a "
+                    "calm. A calm without a direction (an empty cell or a code) counts "
+                    "as a zero vector; by default only a magnitude of 0 is a calm. Not "
+                    "without magnitudes."
+                ),
+                minimum=0,
+            ),
+            _CONVENTION,
+            ATTRIBUTION,
+        ),
         one_of=(("directions",), ("input_file", "direction_column")),
         examples=(
             {
                 "input_file": _WIND_HOURLY,
                 "direction_column": "wind_direction",
                 "magnitude_column": "wind_speed",
+                "calm": 0.5,
             },
             {"input_file": _WIND_HOURLY, "direction_column": "wind_direction"},
             {
@@ -1562,6 +1603,7 @@ COMMANDS: tuple[Command, ...] = (
             "wave height Hm0 and the peak period Tp (WMO-No. 702, 9.3.3). Classes "
             "[b_k, b_k+1), the last open."
         ),
+        computation_version=2,
         result_schema="statystyk-series-joint-frequency/1",
         cardinality="bounded",
         rules=(

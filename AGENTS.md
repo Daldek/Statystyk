@@ -10,18 +10,18 @@ Use it on numbers or local CSV/JSON files; it computes offline, with no network 
 
 - measurement series of IMGW-PIB and ČHMÚ: Obserwator exports them (`obserwator series export`), Archiwista hands them off (`hydrolog-series/1`);
 - hydrological quantities (characteristic flows WQ to NNQ, low flows, baseflow, the flow regime, runoff volumes, hydrographs, routing): use Hydrolog;
-- meteorological statistics (precipitation, SPI, spells, air temperature, snow cover): use Hydrolog's `meteo` group.
+- meteorological statistics (precipitation, SPI, spells, air temperature, snow cover): use Meteorolog (`meteorolog climate`).
 
 ## Install
 
-Python >= 3.12: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.2.1"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
+Python >= 3.12: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.3.0"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
 
 ## Interfaces
 
 - Python: `statystyk.run_command("series trend", values=[312.0, 287.5, 401.2, 355.9, 298.4, 420.7, 389.1, 450.3, 433.8, 470.2])` (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema`, `format_command` and `parse_command` of `statystyk`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `statystyk.SzkarpawaError` subclasses (`code`, `hint`, `details`).
 - CLI: `statystyk <group> <verb> --option value --json`, e.g. `statystyk series trend --values 312,287.5,401.2,355.9,298.4,420.7,389.1,450.3,433.8,470.2 --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--return-periods 10,50,100`), objects JSON text. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
 - MCP: `statystyk mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]`. `--allow-dir` can be repeated; `--tools` selects families (a command group or `core`). A tool is named like the `operation_id`, its arguments are the options.
-- REST: `statystyk server [--host HOST] [--port PORT]` (127.0.0.1:8070): `POST /api/v1/<group>/<verb>` with the options as a JSON object, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`. The server takes no file path: give `values` and `dates` (or `half_years`) in the request.
+- REST: `statystyk server [--host HOST] [--port PORT]` (127.0.0.1:8071): `POST /api/v1/<group>/<verb>` with the options as a JSON object, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`. The server takes no file path: give `values` and `dates` (or `half_years`) in the request.
 - Settings: `statystyk config show` prints each setting with its source.
 
 ## Workflow rules
@@ -35,7 +35,7 @@ Rules:
 3. **Years:** a dated series is read by hydrological years (1 November to 31 October, named after the year they end in); `first_year` and `last_year` choose them.
 4. **Errors by code:** decide by `code`, `details.option` and `details.reason` (or the exit code), fix the argument as `hint` says and call again; never present an error as a result.
 5. **Absolute paths in allowed directories:** MCP refuses (`forbidden`) files outside `--allow-dir`, and every path option without it.
-6. **Read `notices`:** non-fatal warnings (a short series, skipped incomplete years, an interval not computed); pass them on with the result.
+6. **Read `notices`:** non-fatal warnings (a short series, years left out, a flood in one of them, an interval not computed); pass them on with the result.
 7. **Other sources:** series come from Obserwator (CSV) and Archiwista (`hydrolog-series/1`, also in a hand-off); Statystyk computes offline.
 
 ## Result envelope
@@ -98,7 +98,7 @@ CLI lines; in MCP call the tool `operation_id` with the same options as argument
 ### 1. Frequency of annual maxima from an Obserwator CSV export
 Obserwator's daily discharge CSV (`Q [m3/s]`, `date`) loads as it is.
 1. `obserwator series export --dataset pl.imgw.hydro_daily --station CODE --variables Q --format csv --output /data/statystyk/q_daily.csv` - Obserwator: export one station (`CODE` from `obserwator stations find`).
-2. `statystyk series homogeneity --input-file /data/statystyk/q_daily.csv --value-column Q --date-column date` - the annual maxima of complete hydrological years (Nov-Oct) are a homogeneous sample when no test rejects it (each test's `homogeneous`: `mann_whitney`, `kolmogorov_smirnov`, `pettitt`).
+2. `statystyk series homogeneity --input-file /data/statystyk/q_daily.csv --value-column Q --date-column date` - the annual maxima of the hydrological years (Nov-Oct) are a homogeneous sample when no test rejects it (each test's `homogeneous`: `mann_whitney`, `kolmogorov_smirnov`, `pettitt`).
 3. `statystyk series frequency --input-file /data/statystyk/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100` - the distributions fitted to them: `best_distribution`, `distributions[].quantiles` with their `intervals`; under 30 years adds a notice.
 ### 2. Seasonality and trend of IMGW-PIB's annual extremes
 Obserwator exports IMGW-PIB's half-year characteristics (`pl.imgw.hydro_semiannual`); their annual maxima carry dates.

@@ -37,8 +37,7 @@ from typing import Any, Final
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError, JsonResultMixin
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
 
 __all__ = [

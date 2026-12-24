@@ -51,7 +51,7 @@ uv run pytest tests/unit -q          # a part of the tests
 uv run pytest -m nightly             # the simulated coverage of the intervals (CMP-6.11), never in the gate
 uv run statystyk --help              # the CLI
 uv run statystyk mcp --allow-dir .   # the MCP server (stdio, extra [mcp])
-STATYSTYK_API_KEY=k uv run statystyk server --port 18072   # the REST server /api/v1 (extra [server])
+uv run statystyk server              # the REST server /api/v1 on 127.0.0.1:8071 (extra [server])
 # regenerate after changing the formulas, the catalog or the results:
 uv run scripts/generate_formulas.py          # docs/FORMULAS.md, formulas/*.toml (--check: stale?)
 uv run scripts/generate_result_schemas.py    # src/statystyk/schemas/*.json
@@ -88,7 +88,7 @@ src/statystyk/
 ├── frequency.py     # estimators, quantile functions, goodness of fit (specs)
 ├── extremes.py      # FrequencyAnalysis (Hydrolog's FloodFrequencyAnalysis)
 ├── intervals.py     # quantile intervals: bootstrap, delta method
-├── stationarity.py, homogeneity.py, harmonics.py, seasonality.py, events.py, duration.py
+├── stationarity.py, homogeneity.py, autocorrelation.py, harmonics.py, seasonality.py, events.py, duration.py
 ├── directions.py, joint.py   # the direction rose and the mean vector; the joint table (ADR-002)
 ├── aggregates.py    # daily and monthly statistics, four estimators
 ├── half_years.py    # IMGW-PIB's half-years and their annual extremes

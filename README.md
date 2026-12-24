@@ -14,7 +14,7 @@ its Python library or its MCP and REST servers.
 Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```sh
-uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.2.1"
+uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.3.0"
 statystyk --version
 ```
 
@@ -37,6 +37,7 @@ statystyk --version
 ## More
 
 - [Usage guide](https://github.com/Daldek/Statystyk/blob/main/docs/USAGE.md)
+- [Handbook of applied hydrology](https://github.com/Daldek/Hydrolog/blob/main/docs/podrecznik/README.md) (Polish), with Statystyk's formulas explained
 - [Changelog](https://github.com/Daldek/Statystyk/blob/main/CHANGELOG.md)
 - [Licence](https://github.com/Daldek/Statystyk/blob/main/LICENSE)
 

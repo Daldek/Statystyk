@@ -1,11 +1,12 @@
 # Statystyk — specification
 
 **Date:** 2026-12-13
-**Status:** living specification of version `0.2.1` (tag `v0.2.1`, 2026-12-08): the
+**Status:** living specification of version `0.3.0` (tag `v0.3.0`, 2026-12-23) and of
+the unreleased changes of the [CHANGELOG](../CHANGELOG.md): the
 general statistics cut from Hydrolog `0.12.0`;
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependency:** Szkarpawa `v0.4.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependency:** Szkarpawa `v0.6.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `statystyk-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
 `szkarpawa.testing` (corpus, formulas). NumPy and SciPy for the computations.
@@ -44,7 +45,7 @@ Statystyk is not:
   sequences, baseflow, the regime, signatures, runoff volumes, rating curves and
   everything about watersheds stay in Hydrolog ([ADR-001](decisions/001-the-cut-from-hydrolog.md));
 - a meteorological one: precipitation, SPI, spells, temperature and snow statistics
-  are Hydrolog's `meteo` group, then Meteorolog's;
+  are Meteorolog's;
 - a store: it writes no file but the one named by `--output` of `commands guide` and
   `commands batch`, and keeps no cache;
 - a GUI: people use Hydrolog's or Obserwator's.
@@ -59,7 +60,7 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`statystyk mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
 | Obserwator (planned) | its registry runs `statystyk series ...` and stores the envelopes |
-| Hydrolog | its aliases `hydrolog stats <old>` dispatch to Statystyk through `0.14.x`; its GUI uses the library |
+| Hydrolog | its statistics use the library; its GUI serves the REST API |
 | Meteorolog, Oceanolog | the library (`statystyk.<module>`) |
 | A web client, Latarnik | REST (`statystyk server`) |
 
@@ -68,8 +69,8 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 | Term | Meaning |
 |---|---|
 | Hydrological year | 1 November to 31 October, named after the year in which it ends |
-| Complete year | a hydrological year with a value on every day |
-| Annual maxima (minima) | the largest (smallest) value of each complete year, or of each year of IMGW-PIB's half-years |
+| Year that counts | a hydrological year with a value on at least `min_year_days` days (300) that the record neither begins nor ends inside ([ADR-005](decisions/005-how-complete-a-year-must-be-to-count.md)) |
+| Annual maxima (minima) | the largest (smallest) value of each year that counts, or of each year of IMGW-PIB's half-years |
 | Half-years | IMGW-PIB's characteristics of the winter (XI–IV) and summer (V–X) half-year of each year: minimum, mean, maximum, with dates (`pl.imgw.hydro_semiannual`) |
 | Envelope | the document `statystyk-result/1` a command returns |
 | Result schema | the id of a command's document, `statystyk-<group>-<verb>/1` |
@@ -99,7 +100,9 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 
 ## 4. Commands
 
-Every command has `computation_version` 1 in this release, a route
+Every command has `computation_version` 2, but `series frequency`, `series seasonality`,
+`series trend`, `series rose` and `series mean-vector` 3 and `series homogeneity` 4 ([ADR-003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md),
+[ADR-004](decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md), [ADR-005](decisions/005-how-complete-a-year-must-be-to-count.md)), refuses a provider's code of a gap (`gap_code`), and has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden`. Every analysis takes the
 providers' lines as `attribution` (a list of lines) besides those of its input. The
@@ -114,24 +117,30 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 - **Options:** `distribution` (`all`, `log_normal`, `gev`, `pearson3`, `weibull`;
   default `all`), `fit_method` (`mle`, `moments`, `l_moments`, `least_squares`, `all`;
   default `l_moments`), `return_periods` (each > 1; default 2, 5, 10, 20, 50, 100,
-  500, 1000), `confidence_level` (one or a list in (0, 1); default 0.95).
+  500, 1000), `confidence_level` (one or a list in (0, 1); default 0.95),
+  `min_year_days` (1 to 366; default 300: the days with a value of a year that counts,
+  wider than the limits in use; 366 for a study that needs whole years).
 - **Result `statystyk-series-frequency/1`:** `n_years`, `annual_maxima`,
-  `hydrological_years`, `incomplete_years`, `source`, `fit_method`,
+  `hydrological_years`, `incomplete_years` (left out), `years_with_missing_days` (used,
+  with their days), `source`, `fit_method`,
   `best_distribution` (lowest AIC), `distributions[]` (`distribution_name`,
   `fit_method`, `parameters`, `return_periods`, `quantiles`, `densities`,
   `exceedance_probabilities`, `ks_statistic`, `ks_p_value`, `ks_valid`,
   `ad_statistic`, `ad_critical_values` (L-moments fits only, by a parametric
-  bootstrap, ADR-0048), `aic`, `intervals[]` with `confidence_level`, `ci_method`,
+  bootstrap, ADR-0048), `ad_inconclusive_levels` (the levels at which an A² below the
+  critical value is no acceptance, [ADR-004](decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md)), `aic`, `intervals[]` with `confidence_level`, `ci_method`,
   `ci_lower`, `ci_upper`, `ci_samples`), `empirical` (`values_sorted`,
   `exceedance_prob`, `return_periods`).
-- **Rules:** the annual maxima of a daily series come from complete hydrological years;
+- **Rules:** the annual maxima of a daily series come from the hydrological years that count (`min_year_days`);
   the estimators refuse a sample by the preconditions of their specs and a distribution
   that cannot be fitted is left out with a notice (ADR-0021, ADR-0055); intervals by a
   bootstrap for L-moments and the delta method for maximum likelihood, none for
   moments and least squares (ADR-0074). Typical range: at least 30 years (KZGW 2017).
 - **Notices:** `short_record` (< 30 years), `small_sample` (< 10), `ks_test_approximate`,
-  `distribution_left_out`, `outside_support`, `interval_not_computed`,
-  `incomplete_years`, `missing_values_removed`.
+  `distribution_left_out`, `outside_support`, `ad_critical_values_inflated`,
+  `narrow_intervals`, `interval_not_computed`, `missing_values_removed` and those of the
+  years: `record_cuts_years`, `short_years_left_out`, `years_with_missing_days`, for the
+  half-years `years_with_one_half_left_out`, and `extreme_left_out`.
 
 ### 4.2 `series trend` (Hydrolog's `stats mann-kendall`)
 
@@ -145,21 +154,28 @@ values, or a file with its columns, or IMGW-PIB's half-years.
   `trend_direction`, `significance_level`, `sen_slope`, `sen_intercept`,
   `sen_slope_lower`, `sen_slope_upper` (the interval of 1 − `alpha`; `null` below 10
   values).
-- **Notices:** `missing_values_removed`.
+- **Notices:** `missing_values_removed`, `serial_correlation` (the lag-1 correlation of
+  the values less Sen's line is above the limit of independent values, formula
+  `lag_one_correlation`).
 
 ### 4.3 `series homogeneity` (Hydrolog's `stats homogeneity`)
 
 - **Input:** as `series frequency`, and `years` or `year_column` for annual values.
 - **Options:** `split_year` (the first year of the second part; default: the first
-  `n // 2` values form the first part), `alpha` (default 0.05).
+  `n // 2` values form the first part), `alpha` (default 0.05), `min_year_days` (4.1).
 - **Result `statystyk-series-homogeneity/1`:** `n_years`, `split_index`, `split_year`,
   `before` and `after` (`first_year`, `last_year`, `n`, `mean`, `median`; ADR-0079),
   `mann_whitney` and `kolmogorov_smirnov` (`statistic`, `p_value`, `homogeneous`),
   `pettitt` (also `change_point_index`, `change_point_year`), `significance_level`,
-  `source`, `hydrological_years`.
+  `source`, `hydrological_years`, `incomplete_years`, `years_with_missing_days`.
 - **Rules:** a test is homogeneous when its p-value is at least `alpha`; the K-S p is
-  exact, also with ties (ADR-0022, ADR-0049).
-- **Notices:** `homogeneity_rejected`, `incomplete_years`, `missing_values_removed`.
+  exact, but with ties only while the product of the parts' sizes is below 10,000; the
+  Mann-Whitney p is exact when a part has at most 8 values and there are no ties, else
+  normal (ADR-0022, ADR-0049).
+- **Notices:** `homogeneity_rejected`, `pettitt_cannot_reject` (too few values for
+  Pettitt's test at `alpha`), `serial_correlation` (as in `series trend`, of the values
+  less the mean of each part around Pettitt's change point),
+  `missing_values_removed` and those of the years as in 4.1.
 
 ### 4.4 `series harmonics` (Hydrolog's `stats harmonics`)
 
@@ -176,15 +192,16 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 
 - **Input:** a daily series, or `half_year_file` / `half_years`; `parameter` (`Q`,
   `H`, `T`), `first_year`, `last_year`.
-- **Options:** `statistic` (`max`, `min`; default `max`).
+- **Options:** `statistic` (`max`, `min`; default `max`), `min_year_days` (4.1).
 - **Result `statystyk-series-seasonality/1`:** `statistic`, `parameter`, `source`
   (`daily`, `half_years`), `first_year`, `last_year`, `period_years`, `years[]`
   (`year`, `value`, `date`), `mean_day` (from 1 January), `mean_date`,
-  `concentration` (0 to 1), `winter_share`, `summer_share`.
-- **Rules:** a daily series counts only complete years; the extreme of the half-years
+  `concentration` (0 to 1), `winter_share`, `summer_share`, `incomplete_years`,
+  `years_with_missing_days`.
+- **Rules:** a daily series gives the years that count (`min_year_days`); the extreme of the half-years
   is the larger maximum (the winter one on a tie) or the smaller minimum, dated by its
   half-year (`statystyk.half_years.annual_extremes_from_half_years`).
-- **Notices:** `incomplete_years`, `undated_extremes`, `short_reference_period`.
+- **Notices:** `undated_extremes`, `short_reference_period` and those of the years as in 4.1.
 
 ### 4.6 `series threshold-events` (Hydrolog's `stats threshold-events`)
 
@@ -249,18 +266,22 @@ values, or a file with its columns, or IMGW-PIB's half-years.
   north; a direction outside [0, 360] of a pair that is not a calm is refused; class
   `[b_k, b_k+1)`, the last open, a non-calm magnitude below `b_0` refused; a magnitude
   below `calm` is a calm whatever its direction; shares of all pairs counted, calms
-  included. **Notices:** `missing_values_removed`.
+  included. **Notices:** `missing_values_removed`, `directions_in_tens` (every
+  direction in a sector is a multiple of 10 degrees, the sectors' width is not).
 
 ### 4.11 `series mean-vector` (new in `0.2.0`, ADR-002)
 
 - **Input:** `directions` (with optional `magnitudes`) inline, or `input_file` with
   `direction_column` (and optional `magnitude_column`).
-- **Options:** `convention` (`from`, `to`; default `from`).
-- **Result `statystyk-series-mean-vector/1`:** `convention`, `unit_vectors`,
+- **Options:** `calm` (as in `series rose`; default none, not without magnitudes),
+  `convention` (`from`, `to`; default `from`).
+- **Result `statystyk-series-mean-vector/1`:** `convention`, `unit_vectors`, `calm`,
   `mean_east`, `mean_north`, `resultant_direction` (`null` when every magnitude is
   0), `resultant_magnitude`, `mean_magnitude`, `steadiness` (`null` likewise), `count`,
-  `missing`. Formula `resultant_vector` (Tier A). **Notices:**
-  `missing_values_removed`.
+  `calm_count`, `calms_without_direction`, `missing`. **Rules:** a magnitude below
+  `calm`, or of 0, is a calm; one whose direction is missing or a code is a vector of
+  length 0; any other pair with a missing value is left out. Formula
+  `resultant_vector` (Tier A). **Notices:** `missing_values_removed`.
 
 ### 4.12 `series joint-frequency` (new in `0.2.0`, ADR-002)
 
@@ -300,6 +321,7 @@ statystyk/
 ├── operations/     # one function per command (series.py, aggregate.py, _analysis.py, _common.py)
 ├── frequency.py, extremes.py, intervals.py         # fits, FrequencyAnalysis, quantile intervals
 ├── stationarity.py, homogeneity.py                 # Mann-Kendall, Sen; the homogeneity tests
+├── autocorrelation.py                              # the lag-1 correlation of a tested series
 ├── harmonics.py, seasonality.py, events.py, duration.py, aggregates.py, half_years.py
 ├── directions.py, joint.py                         # the rose and the mean vector; the joint table
 ├── _types.py, _hydrological_year.py                # plotting positions; the hydrological year
@@ -327,8 +349,8 @@ Every published name carries the prefix `statystyk` (`statystyk-result/1`,
   property tests on each spec (CMP-6.5, CMP-6.9); frozen oracles (R's `lmomco`,
   `extRemes`, the trend and regime data sets) are in `tests/oracles/`; the simulated
   coverage of the intervals runs nightly, never in the gate (CMP-6.11).
-- **Computation versions.** `computation_version` per command (C1), 1 for each in this
-  release (a moved command keeps its version). It is raised whenever the result or
+- **Computation versions.** `computation_version` per command (C1); a moved command
+  keeps its version. It is raised whenever the result or
   error for the same input and options can change: a formula, a default, input
   handling, a dependency's numerics; a new option whose default keeps the result
   needs none, a new output field does.
@@ -345,12 +367,15 @@ Every published name carries the prefix `statystyk` (`statystyk-result/1`,
 ## 8. Settings
 
 From the command-line option, `STATYSTYK_<KEY>`, `NOGAT_<KEY>`, `nogat.toml`
-(`[statystyk]`, then `[nogat]`, at `NOGAT_CONFIG` or in the user config directory),
-then the default (DEV-18.1): `lang` (`pl`), `log_level` (`warning`), `data_dir`,
-`state_dir` (the REST server's logs in `<state_dir>/statystyk/logs`), `request_limit`
-(300), `request_window` (60). Credentials from the environment only: the REST server's
-key `STATYSTYK_API_KEY` or the file in `STATYSTYK_API_KEY_FILE`. `config show` lists
-each with its source; `.env.example` describes them.
+(`[statystyk]`, then `[nogat]`, at `NOGAT_CONFIG` or in the user config directory), then
+the default (DEV-18.1): `lang` (`pl`), `log_level` (`warning`), `data_dir`, `state_dir`
+(the REST server's logs in `<state_dir>/statystyk/logs`), and those of the REST server:
+`port` (8071; only `STATYSTYK_PORT` or `[statystyk]`), `hosts` (none), `request_limit`
+(300), `request_window` (60), `job_limit` (2). Credentials from key files only
+(DEV-13.1): the server's run key, `keys/statystyk-api.key` or the file
+`STATYSTYK_API_KEY_FILE` names, and the keys of its clients, `keys/statystyk-front.key`
+or the file `STATYSTYK_FRONT_KEY_FILE` names. `config show` lists each with its source;
+`.env.example` describes them.
 
 ## 9. Non-functional requirements
 
@@ -369,7 +394,8 @@ each with its source; `.env.example` describes them.
 
 `0.1.0` is the first release, tagged on 2026-12-07; `0.2.0` (2026-12-07) adds the
 rose, the mean vector and the joint table ([ADR-002](decisions/002-direction-rose-mean-vector-joint-frequency.md)); `0.2.1` (2026-12-08) only re-pins
-Szkarpawa `v0.4.0`. Semantic versioning (REL-1.1):
+Szkarpawa `v0.4.0`; `0.2.2` (2026-12-18) re-pins `v0.5.0`; `0.3.0` (2026-12-23) makes
+the library that other tools import public. Semantic versioning (REL-1.1):
 in 0.y a minor release may break the interface. A new command, option or optional
 result field is additive within a result schema's `/1` (AGI-4.1); a removed or renamed
 one is a new schema version and a minor release of 0.y.

@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 from hypothesis import given
 from scipy import stats as scipy_stats
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 from szkarpawa.nogat_formulas import (
     Case,
     assert_limits,
@@ -27,12 +27,14 @@ from szkarpawa.nogat_formulas import (
 )
 from szkarpawa.testing.formulas import ERRORS
 
+from statystyk import run_command
 from statystyk.directions import (
     RESULTANT_VECTOR,
     mean_vector,
     resultant_vector,
     rose,
     sector_indices,
+    tens_in_sectors,
 )
 from statystyk.joint import joint_frequency
 
@@ -171,6 +173,52 @@ def test_unit_vectors_without_magnitudes():
     )
 
 
+def test_a_calm_without_a_direction_is_a_zero_vector():
+    """Eight hours of 5 m/s from the west and two of a calm: a mean speed of 4 m/s."""
+    speeds = [5.0] * 8 + [0.0, 0.0]
+    without = mean_vector([270.0] * 8 + [math.nan, 999.0], speeds)
+    north = mean_vector([270.0] * 8 + [0.0, 0.0], speeds)
+
+    assert (without.count, without.missing) == (10, 0)
+    assert (without.calm_count, without.calms_without_direction) == (2, 2)
+    assert (north.calm_count, north.calms_without_direction) == (2, 0)
+    for found in (without, north):
+        assert_within(
+            [found.mean_magnitude, found.resultant_magnitude, found.steadiness],
+            [4.0, 4.0, 1.0],
+            abs=1e-14,
+            reason="40 m/s over ten hours, all from one direction",
+        )
+    assert without.resultant_direction == north.resultant_direction
+
+
+def test_the_mean_vector_and_the_rose_count_the_same_pairs():
+    """One calm threshold, one definition: the same pairs, calms and missing ones."""
+    rng = np.random.default_rng(20261223)
+    d = np.where(rng.random(500) < 0.2, np.nan, rng.uniform(0.0, 360.0, 500))
+    m = np.where(rng.random(500) < 0.1, np.nan, np.round(rng.weibull(1.5, 500), 1))
+
+    vector = mean_vector(d, m, calm=0.5)
+    table = rose(d, m, bounds=[0.5], calm=0.5)
+
+    assert (vector.count, vector.calm_count, vector.missing) == (
+        table.total,
+        table.calm_count,
+        table.missing,
+    )
+    assert vector.calms_without_direction == int(np.sum((m < 0.5) & np.isnan(d)))
+    # Above the threshold a missing direction stays missing.
+    assert mean_vector([math.nan, 90.0], [0.5, 1.0], calm=0.5).missing == 1
+
+
+def test_unit_vectors_have_no_calms():
+    assert mean_vector([0.0, 90.0]).calm_count == 0
+    with pytest.raises(InvalidParameterError) as error:
+        mean_vector([0.0, 90.0], calm=0.5)
+
+    assert error.value.details == {"option": "calm", "reason": "not_applicable"}
+
+
 def test_zero_magnitudes_have_no_direction():
     out = mean_vector([10.0, 200.0], [0.0, 0.0])
 
@@ -306,6 +354,41 @@ def test_a_calm_direction_is_not_read():
     assert (found.calm_count, found.sector_counts[0]) == (1, 1)
     with pytest.raises(InvalidParameterError):
         rose([999.0, 10.0], [1.0, 1.0], bounds=[0.5], calm=0.5)
+
+
+def test_directions_in_tens_fill_sixteen_sectors_unevenly():
+    """A wind as often from each ten degrees: north, east, south and west get 3 of 36
+    directions, the others 2."""
+    tens = [10.0 * k for k in range(1, 37)]
+    found = rose(tens, [1.0] * 36, bounds=[0.0])
+
+    assert (max(found.sector_counts), min(found.sector_counts)) == (3, 2)
+    assert tens_in_sectors(np.array(tens), 16) == (3, 2)
+    for even in (4, 12, 18, 36):
+        assert tens_in_sectors(np.array(tens), even) is None
+    assert tens_in_sectors(np.array([10.0, 11.0]), 16) is None
+    assert tens_in_sectors(np.array([math.nan]), 16) is None
+
+
+def test_the_rose_tells_of_directions_in_tens():
+    """The direction of a calm is not read, so its code does not hide the tens."""
+    options = {
+        "directions": [10.0, 20.0, 350.0, 7.0],
+        "magnitudes": [2.0, 2.0, 2.0, 0.1],
+        "bounds": [0.5],
+        "calm": 0.5,
+    }
+    codes = {
+        sectors: [
+            notice["code"]
+            for notice in run_command(
+                "series rose", sectors=sectors, **options
+            ).to_dict()["notices"]
+        ]
+        for sectors in (16, 36)
+    }
+
+    assert codes == {16: ["directions_in_tens"], 36: []}
 
 
 # --- the joint table ------------------------------------------------------------------

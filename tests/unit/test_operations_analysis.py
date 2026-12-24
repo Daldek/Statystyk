@@ -15,8 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from szkarpawa import Command
-from szkarpawa.exceptions import CalculationError, InputDataError, InvalidParameterError
+from szkarpawa import CalculationError, Command, InputDataError, InvalidParameterError
 
 from statystyk.aggregates import (
     calculate_daily_statistics,
@@ -31,6 +30,7 @@ from statystyk.operations import (
     series_duration_curve,
     series_frequency,
     series_homogeneity,
+    series_seasonality,
     series_trend,
 )
 from statystyk.operations.series import _fit
@@ -197,7 +197,7 @@ class TestObserwatorExport:
         assert result.notices[0].code == "missing_values_removed"
 
     def test_a_partial_year_is_no_annual_maximum_for_frequency(self):
-        """14 days of HY 2024 (2 of them missing): not a complete year, so no sample."""
+        """14 days of HY 2024 (2 of them missing): not a year that counts."""
         with pytest.raises(CalculationError) as caught:
             run(
                 "series frequency",
@@ -208,6 +208,7 @@ class TestObserwatorExport:
         assert caught.value.details == {
             "count": 0,
             "minimum": 3,
+            "min_year_days": 300,
             "incomplete_years": [2024],
         }
         assert "2024 (12 of 366 days)" in str(caught.value)
@@ -484,7 +485,11 @@ class TestFrequency:
         few = run(
             "series frequency", values=[100, 120, 90, 150, 130], distribution="gev"
         )
-        assert {n.code for n in few.notices} == {"small_sample", "ks_test_approximate"}
+        assert {n.code for n in few.notices} == {
+            "small_sample",
+            "ks_test_approximate",
+            "ad_critical_values_inflated",  # refits of five values exclude some
+        }
         small = next(n for n in few.notices if n.code == "small_sample")
         assert small.level == "warning"
         assert small.details == {"years": 5, "minimum": 10}
@@ -678,15 +683,13 @@ class TestFrequency:
         assert sample.annual_maxima == [10.0 + year % 7 for year in years]
         assert sample.n_years == 29
         assert sample.incomplete_years == [1991, 2021]
-        notice = next(n for n in result.notices if n.code == "incomplete_years")
+        assert sample.years_with_missing_days == []
+        notice = next(n for n in result.notices if n.code == "record_cuts_years")
         assert notice.level == "warning"
-        assert notice.message.endswith("every day of the year): 1991, 2021")
         assert notice.details == {
-            "skipped": 2,
-            "total": 31,
             "years": [1991, 2021],
-            "days_with_data": [304, 61],
-            "days_in_year": [365, 365],
+            "first_date": "1991-01-01",
+            "last_date": "2020-12-31",
         }
         direct = FrequencyAnalysis(np.array(sample.annual_maxima)).fit_gev(
             fit_method="mle"
@@ -694,30 +697,132 @@ class TestFrequency:
         assert sample.distributions[0].to_dict() == direct.to_dict()
 
     @pytest.mark.parametrize("how", ["absent date", "nan value"])
-    def test_one_missing_day_costs_its_hydrological_year(self, how):
+    def test_a_year_with_a_missing_day_is_used_and_named_with_its_days(self, how):
         values, dates = _calendar_year_series()
         day = dates.index("2005-04-02")
         if how == "absent date":
             del values[day], dates[day]
         else:
             values[day] = float("nan")
-        result = series_frequency(values=values, dates=dates, distribution="gev")
-        assert 2005 not in result.result.hydrological_years
-        assert result.result.n_years == 28
-        assert result.result.incomplete_years == [1991, 2005, 2021]
-        notices = {n.code: n for n in result.notices}
-        details = notices["incomplete_years"].details
-        assert details["years"] == [1991, 2005, 2021]
-        assert details["days_with_data"][1] == 364  # 2005 lacks one day
+        options = {"values": values, "dates": dates, "distribution": "gev"}
+        output = series_frequency(**options)
+        assert 2005 in output.result.hydrological_years
+        assert output.result.incomplete_years == [1991, 2021]
+        document = output.result.to_dict()["years_with_missing_days"]
+        assert document == [{"year": 2005, "days_with_data": 364, "days_in_year": 365}]
+        notices = {n.code: n.details for n in output.notices}
+        assert notices["years_with_missing_days"] == {
+            "count": 1,
+            "total": 29,
+            "years": [2005],
+            "days_with_data": [364],
+            "fewest_days": 364,
+        }
         assert ("missing_values_removed" in notices) == (how == "nan value")
 
-    def test_without_a_complete_year_the_error_names_the_incomplete_ones(self):
+        strict = series_frequency(**options, min_year_days=366)
+        assert strict.result.n_years == 28
+        assert strict.result.incomplete_years == [1991, 2005, 2021]
+        [short] = [n for n in strict.notices if n.code == "short_years_left_out"]
+        assert (short.details["minimum"], short.details["years"]) == (366, [2005])
+
+    def test_a_flood_of_a_year_left_out_is_named(self):
+        """Neither a cut year's nor a short year's highest flood goes in silence."""
+        values, dates = _calendar_year_series()
+        values[dates.index("1991-06-01")] = 500.0  # the record begins in January 1991
+        at = dates.index("2005-01-01")
+        values[at + 100] = 400.0
+        for gap in range(at, at + 80):
+            values[gap] = float("nan")
+        values[dates.index("2010-01-05")] = float("nan")
+        output = series_frequency(values=values, dates=dates, distribution="gev")
+        assert max(output.result.annual_maxima) < 20.0
+        [told] = [n for n in output.notices if n.code == "extreme_left_out"]
+        assert told.details == {
+            "statistic": "max",
+            "years": [1991, 2005],
+            "values": [500.0, 400.0],
+            "dates": ["1991-06-01", "2005-04-11"],
+            "days_with_data": [304, 285],
+        }
+        assert "maximum" in told.message
+
+        # used, the flood of 2005 is in the sample; the cut year never is
+        lower = series_frequency(
+            values=values, dates=dates, distribution="gev", min_year_days=280
+        )
+        assert max(lower.result.annual_maxima) == 400.0
+        [told] = [n for n in lower.notices if n.code == "extreme_left_out"]
+        assert told.details["years"] == [1991]
+
+    @staticmethod
+    def _half_years(**winter_of_2019):
+        """Five years; 2019 has no winter maximum and no summer minimum."""
+        rows = [
+            {
+                "year": year,
+                "period": part,
+                "Q_min": 1.0 + 0.1 * (year % 4),
+                "Q_min_start": f"{year}-{month}-10",
+                "Q_mean": 5.0,
+                "Q_max": 20.0 + 3.0 * (year % 3) + 2.0 * (part == "summer"),
+                "Q_max_start": f"{year}-{month}-20",
+            }
+            for year in range(2016, 2021)
+            for part, month in (("winter", "03"), ("summer", "07"))
+        ]
+        winter, summer = rows[6], rows[7]
+        winter.update(Q_max=None, Q_max_start=None, **winter_of_2019)
+        summer.update(Q_max=90.0, Q_min=None, Q_min_start=None)
+        return rows
+
+    @pytest.mark.parametrize(
+        "command", [series_frequency, series_homogeneity, series_seasonality]
+    )
+    def test_a_year_left_out_for_a_missing_half_is_named_with_its_flood(self, command):
+        output = command(half_years=self._half_years())
+        told = {n.code: n.details for n in output.notices}
+        assert told["years_with_one_half_left_out"] == {
+            "count": 1,
+            "statistic": "max",
+            "years": [2019],
+        }
+        assert told["extreme_left_out"] == {
+            "statistic": "max",
+            "years": [2019],
+            "values": [90.0],
+            "dates": ["2019-07-20"],
+            "days_with_data": None,
+        }
+
+    def test_the_minimum_of_a_known_half_is_dated_by_the_file_or_by_its_half(self):
+        def told(rows):
+            output = series_seasonality(half_years=rows, statistic="min")
+            return {n.code: n for n in output.notices}
+
+        assert "extreme_left_out" not in told(self._half_years(Q_min=1.05))
+        dated = told(self._half_years(Q_min=0.2))["extreme_left_out"]
+        assert (dated.details["values"], dated.details["dates"]) == (
+            [0.2],
+            ["2019-03-10"],
+        )
+        undated = told(self._half_years(Q_min=0.2, Q_min_start=None))
+        assert undated["extreme_left_out"].details["dates"] == ["2018-11-01/2019-04-30"]
+        assert "0.2 on 2018-11-01/2019-04-30" in undated["extreme_left_out"].message
+
+    def test_a_milder_extreme_of_a_year_left_out_is_not_named(self):
+        values, dates = _calendar_year_series()
+        output = series_frequency(values=values, dates=dates)
+        assert "extreme_left_out" not in {n.code for n in output.notices}
+
+    def test_without_enough_years_the_error_names_those_left_out(self):
         values, dates = _calendar_year_series(2000, 2001)  # HY 2000 and 2002 are stubs
         with pytest.raises(CalculationError) as caught:
             series_frequency(values=values, dates=dates)
         assert caught.value.details == {
             "count": 1,
             "minimum": 3,
+            "min_year_days": 300,
             "incomplete_years": [2000, 2002],
         }
         assert "2002 (61 of 365 days)" in str(caught.value)
@@ -948,7 +1053,7 @@ class TestHomogeneity:
         )
         assert output.notices == ()
 
-    def test_a_daily_series_is_tested_by_the_maxima_of_its_complete_years(self):
+    def test_a_daily_series_is_tested_by_its_annual_maxima(self):
         values, dates = _calendar_year_series(1991, 2020)
         output = run("series homogeneity", values=values, dates=dates, split_year=2001)
         years = np.arange(1992, 2021)
@@ -956,17 +1061,16 @@ class TestHomogeneity:
             10.0 + years % 7, years, split_year=2001
         )
         assert (output.result.split_index, output.result.split_year) == (9, 2001)
-        assert [item.code for item in output.notices] == ["incomplete_years"]
+        assert [item.code for item in output.notices] == ["record_cuts_years"]
+        assert output.result.incomplete_years == [1991, 2021]
 
     def test_the_tests_that_reject_are_named_in_a_notice(self):
         strict = run("series homogeneity", values=self.STEP, alpha=0.05).notices
         loose = run("series homogeneity", values=self.STEP, alpha=0.1).notices
-        assert [(item.code, item.details) for item in strict] == [
-            (
-                "homogeneity_rejected",
-                {"tests": ["mann_whitney", "kolmogorov_smirnov"], "alpha": 0.05},
-            )
-        ]
+        assert (strict[0].code, strict[0].details) == (
+            "homogeneity_rejected",
+            {"tests": ["mann_whitney", "kolmogorov_smirnov"], "alpha": 0.05},
+        )
         assert loose[0].details["tests"] == [
             "mann_whitney",
             "kolmogorov_smirnov",

@@ -23,6 +23,7 @@ FORMULA_MODULES: Final[tuple[str, ...]] = (
     "statystyk._types",
     "statystyk.stationarity",
     "statystyk.homogeneity",
+    "statystyk.autocorrelation",
     "statystyk.duration",
     "statystyk.events",
     "statystyk.seasonality",

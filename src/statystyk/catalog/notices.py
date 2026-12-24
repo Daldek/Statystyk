@@ -61,6 +61,34 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("tests", "alpha"),
     ),
     NoticeSpec(
+        "pettitt_cannot_reject",
+        "warning",
+        "Pettitt's test cannot reject homogeneity of {values} values at alpha = "
+        "{alpha:g}, whatever they are: its smallest p-value for so short a series is "
+        "{smallest_p_value:.3g}",
+        ("values", "smallest_p_value", "alpha"),
+    ),
+    NoticeSpec(
+        "serial_correlation",
+        "warning",
+        "Neighbouring values are correlated beyond the change the test looks for "
+        "(lag-1 correlation {lag_one_correlation:.2f}, limit for independent values "
+        "{upper_limit:.2f}), or the series holds a change of another shape. The test "
+        "takes the values as independent; correlated ones are rejected too often: at "
+        "alpha = 0.05, in simulated series of 30 to 60 values without any change, "
+        "about 10 % at a correlation of 0.2, 20 % at 0.4 and 30 to 40 % at 0.6",
+        ("lag_one_correlation", "upper_limit", "values"),
+    ),
+    NoticeSpec(
+        "directions_in_tens",
+        "warning",
+        "Every direction is a multiple of 10 degrees, and the {sectors} sectors hold "
+        "{fewest} to {most} of these directions each: the sectors with more of them, "
+        "and the prevailing direction, are favoured. Sectors whose width is a multiple "
+        "of 10 degrees (12, 18 or 36 of them) have no such bias",
+        ("sectors", "most", "fewest"),
+    ),
+    NoticeSpec(
         "short_reference_period",
         "info",
         "The reference period {first_year}-{last_year} has {years} year(s) with "
@@ -73,6 +101,39 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "{count} hydrological year(s) of the period have fewer than {minimum} days "
         "with a value to use and no values of their own: {years}",
         ("count", "minimum", "years"),
+    ),
+    NoticeSpec(
+        "record_cuts_years",
+        "warning",
+        "The record has values from {first_date} to {last_date}, only a part of the "
+        "hydrological year(s) {years} (1 November - 31 October), which have no annual "
+        "values: the means, medians and fits over the years leave them out",
+        ("years", "first_date", "last_date"),
+    ),
+    NoticeSpec(
+        "years_with_one_half_left_out",
+        "info",
+        "{count} hydrological year(s) of the period have the {statistic}imum of one "
+        "half-year only (winter, November to April, or summer, May to October) and no "
+        "annual value: {years}",
+        ("count", "statistic", "years"),
+    ),
+    NoticeSpec(
+        "years_with_missing_days",
+        "warning",
+        "{count} of the {total} hydrological years used have days without a value "
+        "(the fewest days with one: {fewest_days}); their annual values are included "
+        "and may be milder than the true ones: {years}",
+        ("count", "total", "years", "days_with_data", "fewest_days"),
+    ),
+    NoticeSpec(
+        "extreme_left_out",
+        "warning",
+        "Hydrological year(s) left out have a more extreme {statistic}imum than every "
+        "year used: {years}, {values} on {dates}. The annual values and what is fitted "
+        "to them do not know it; a lower `min_year_days` takes in a year of a daily "
+        "series with too few days",
+        ("statistic", "years", "values", "dates", "days_with_data"),
     ),
     NoticeSpec(
         "years_without_fit",

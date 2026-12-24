@@ -9,7 +9,7 @@
         "readOnlyHint": true,
         "title": "Compute day-of-year statistics over all years of a daily series"
       },
-      "description": "Compute day-of-year statistics over all years of a daily series\n\nMaximum, mean, median, minimum and count for each day of the hydrological year (1 = 1 Nov, up to 366) over all years. Days are counted: from 1 Mar a leap year's day is one higher, so a later day pools two dates and day 366 holds leap years only. Use for daily regime curves; for monthly values use `aggregate monthly`. Needs dates; NaN is skipped. The result is arrays of equal length.\n\nGive dates with the values, or a file with a date column. Check `notices` for skipped missing values. Days without observations are not in the arrays.",
+      "description": "Compute day-of-year statistics over all years of a daily series\n\nMaximum, mean, median, minimum and count for each day of the hydrological year (1 = 1 Nov, up to 366) over all years. Days are counted: from 1 Mar a leap year's day is one higher, so a later day pools two dates and day 366 holds leap years only. Use for daily regime curves; for monthly values use `aggregate monthly`. Needs dates; NaN is skipped. Results are arrays of equal length.\n\nGive dates with the values, or a file with a date column. Check `notices` for skipped missing values. Days without observations are not in the arrays.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -1898,7 +1898,7 @@
           },
           "limit": {
             "default": 5,
-            "description": "Number of commands on one page.",
+            "description": "Most commands on one page; a page also ends before 20,000 characters.",
             "maximum": 50,
             "minimum": 1,
             "type": "integer"
@@ -2225,7 +2225,7 @@
         "readOnlyHint": true,
         "title": "Show the effective settings of the tool and the source of each."
       },
-      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows `present`, never its value.",
+      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -3031,7 +3031,7 @@
         "readOnlyHint": true,
         "title": "Compute flood quantiles for return periods from annual maxima"
       },
-      "description": "Compute flood quantiles for return periods from annual maxima\n\nFits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.\n\nPass annual maxima without dates, a daily series with dates or `half_year_file`. Check `notices`: `incomplete_years`, samples under 30 years, `interval_not_computed`. Rank by `aic`; KS p-value is indicative; `ad_critical_values` only for L-moments.",
+      "description": "Compute flood quantiles for return periods from annual maxima\n\nFits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.\n\nPass annual maxima without dates, a daily series with dates or `half_year_file`. Check `notices`: `extreme_left_out`, under 30 years, `interval_not_computed`. Rank by `aic`; KS p-value is indicative; a low A² proves nothing at `ad_inconclusive_levels`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -3163,6 +3163,13 @@
             "minimum": 1,
             "type": "integer"
           },
+          "min_year_days": {
+            "default": 300,
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+            "maximum": 366,
+            "minimum": 1,
+            "type": "integer"
+          },
           "parameter": {
             "default": "Q",
             "description": "The variable of the half-years (`half_year_file` or `half_years`): it picks their columns; it does not change a daily series or values.",
@@ -3197,7 +3204,7 @@
             "type": "string"
           },
           "values": {
-            "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken for the complete hydrological years Nov–Oct). Give long series in a file (`input_file`). Give exactly one of these alternatives: `values` or `input_file` + `value_column` or `half_year_file` or `half_years`.",
+            "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken of the hydrological years Nov–Oct, see `min_year_days`). Give long series in a file (`input_file`). Give exactly one of these alternatives: `values` or `input_file` + `value_column` or `half_year_file` or `half_years`.",
             "items": {
               "type": "number"
             },
@@ -3920,7 +3927,7 @@
         "readOnlyHint": true,
         "title": "Test annual maxima for homogeneity (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt)"
       },
-      "description": "Test annual maxima for homogeneity (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt)\n\nCompares the annual maxima before and after `split_year` (default: the halves) by the two-sided Mann-Whitney U and two-sample Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change point. Use before `series frequency`.\n\nPass annual maxima (`years`/`year_column` for `split_year`), a daily series with dates or `half_year_file`. A test rejects homogeneity when `homogeneous` is false (`p_value` below `alpha`). `split_year` and Pettitt's `change_point_year` are the first year of the second part.",
+      "description": "Test annual maxima for homogeneity (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt)\n\nCompares the annual maxima before and after `split_year` (default: the halves) by the two-sided Mann-Whitney U and two-sample Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change point. Use before `series frequency`.\n\nPass annual maxima (`years`/`year_column` for `split_year`), a daily series with dates or `half_year_file`. A test rejects homogeneity when `homogeneous` is false (`p_value` below `alpha`). Set `split_year` by a known event, not by Pettitt's `change_point_year`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -4016,6 +4023,13 @@
             "minimum": 1,
             "type": "integer"
           },
+          "min_year_days": {
+            "default": 300,
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+            "maximum": 366,
+            "minimum": 1,
+            "type": "integer"
+          },
           "parameter": {
             "default": "Q",
             "description": "The variable of the half-years (`half_year_file` or `half_years`): it picks their columns; it does not change a daily series or values.",
@@ -4035,7 +4049,7 @@
             "type": "string"
           },
           "values": {
-            "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken for the complete hydrological years Nov–Oct). Give long series in a file (`input_file`). Give exactly one of these alternatives: `values` or `input_file` + `value_column` or `half_year_file` or `half_years`.",
+            "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken of the hydrological years Nov–Oct, see `min_year_days`). Give long series in a file (`input_file`). Give exactly one of these alternatives: `values` or `input_file` + `value_column` or `half_year_file` or `half_years`.",
             "items": {
               "type": "number"
             },
@@ -4809,12 +4823,13 @@
         "readOnlyHint": true,
         "title": "Compute the mean vector of directions and its steadiness"
       },
-      "description": "Compute the mean vector of directions and its steadiness\n\nThe vectors' mean components, the direction and length of the resultant, the mean magnitude and the steadiness (persistence): 1 when the vectors point one way, 0 when they cancel (EPA 2000). Without `magnitudes` they are unit vectors. The resultant direction is in the directions' convention.\n\nRead `resultant_direction` with `steadiness`: near 0 it says little. Check `notices` for pairs left out.",
+      "description": "Compute the mean vector of directions and its steadiness\n\nThe vectors' mean components, the direction and length of the resultant, the mean magnitude and the steadiness (persistence): 1 when the vectors point one way, 0 when they cancel (EPA 2000). Without `magnitudes` they are unit vectors. The resultant direction is in the directions' convention.\n\nRead `resultant_direction` with `steadiness`: near 0 it says little. `calm` as in `series rose`: a calm without a direction is a zero vector. Check `notices` for pairs left out.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
         "examples": [
           {
+            "calm": 0.5,
             "direction_column": "wind_direction",
             "input_file": "tests/fixtures/wind_hourly.csv",
             "magnitude_column": "wind_speed"
@@ -4856,6 +4871,11 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "calm": {
+            "description": "Calm threshold, as in `series rose`: a magnitude below it is a calm. A calm without a direction (an empty cell or a code) counts as a zero vector; by default only a magnitude of 0 is a calm. Not without magnitudes.",
+            "minimum": 0,
+            "type": "number"
           },
           "convention": {
             "default": "from",
@@ -5220,7 +5240,7 @@
         "readOnlyHint": true,
         "title": "Count a direction rose: pairs of direction and magnitude by sector"
       },
-      "description": "Count a direction rose: pairs of direction and magnitude by sector\n\nShares of pairs (wind, current, waves) in equal direction sectors (sector 0 on north) and magnitude classes [b_k, b_k+1), the last open. A magnitude below `calm` is a calm, counted apart whatever its direction. Shares are fractions of all pairs, calms included. The caller picks the period.\n\nGive `bounds` from the calm threshold (or 0) up. `convention`: `from` for wind and waves, `to` for currents. Check `notices` for pairs left out.",
+      "description": "Count a direction rose: pairs of direction and magnitude by sector\n\nShares of pairs (wind, current, waves) in equal direction sectors (sector 0 on north) and magnitude classes [b_k, b_k+1), the last open. A magnitude below `calm` is a calm, counted apart whatever its direction. Shares are fractions of all pairs, calms included. The caller picks the period.\n\nGive `bounds` from the calm threshold (or 0) up. `convention`: `from` for wind and waves, `to` for currents. Directions in tens of degrees: 12, 18 or 36 `sectors`. Check `notices` for pairs left out.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -5679,7 +5699,7 @@
         "readOnlyHint": true,
         "title": "Compute the mean date and concentration of the annual maxima or minima"
       },
-      "description": "Compute the mean date and concentration of the annual maxima or minima\n\nDates of the annual maximum (or minimum) of each complete hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.\n\nGive a daily series with dates or `half_year_file`. A daily series skips years with a missing day. `mean_day` counts from 1 January.",
+      "description": "Compute the mean date and concentration of the annual maxima or minima\n\nDates of the annual maximum (or minimum) of each hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.\n\nGive a daily series with dates or `half_year_file`. A daily series skips years with under `min_year_days` days. `mean_day` counts from 1 January.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -5746,6 +5766,13 @@
           },
           "last_year": {
             "description": "Last hydrological year of the period; by default the last year with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "min_year_days": {
+            "default": 300,
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+            "maximum": 366,
             "minimum": 1,
             "type": "integer"
           },
@@ -6527,7 +6554,7 @@
         "readOnlyHint": true,
         "title": "Test a series for a monotonic trend (Mann–Kendall) and estimate Sen's slope"
       },
-      "description": "Test a series for a monotonic trend (Mann–Kendall) and estimate Sen's slope\n\nNon-parametric Mann–Kendall test (S, Z, two-sided p-value, exact below 10 values; trend direction) with Sen's slope, Conover's intercept and Gilbert's 1 − alpha slope interval (from 10 values). Use for trends of annual values and to check stationarity before `series frequency`. NaN is skipped. Var(S) is corrected for ties (Kendall 1975).\n\nPass 3 to 5,000 values in time order; `years` make the slope per year. A trend is detected when `p_value` is below `alpha`. Check `notices` for skipped missing values.",
+      "description": "Test a series for a monotonic trend (Mann–Kendall) and estimate Sen's slope\n\nNon-parametric Mann–Kendall test (S, Z, two-sided p-value, exact below 10 values; trend direction) with Sen's slope, Conover's intercept and Gilbert's 1 − alpha slope interval (from 10 values). For trends of independent, e.g. annual, values and before `series frequency`. NaN is skipped. Var(S) is corrected for ties.\n\nPass 3 to 5,000 values in time order; `years` make the slope per year. A trend is detected when `p_value` is below `alpha`. Notice `serial_correlation`: too many trends are found.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,

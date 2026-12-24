@@ -14,8 +14,7 @@ import os
 from collections.abc import Sequence
 
 import numpy as np
-from szkarpawa import OperationOutput, capture_warnings, cite
-from szkarpawa.exceptions import CalculationError
+from szkarpawa import CalculationError, OperationOutput, capture_warnings, cite
 
 from statystyk.aggregates import (
     DailyStatistics,

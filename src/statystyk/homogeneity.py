@@ -11,7 +11,7 @@ by their specs (Nogat's computation standard, ADR-0050, ADR-0063): :data:`PETTIT
 (``pettitt``, :func:`pettitt`) and :data:`KS_EXACT` (``ks_exact``,
 :func:`ks_exact`); ``docs/FORMULAS.md`` shows their equations, ranges and sources.
 Mann-Whitney's U and the Kolmogorov-Smirnov test without ties are SciPy's, listed
-as delegated computations (``szkarpawa._formulas.DELEGATED``).
+as delegated computations (``statystyk._formulas.DELEGATED``).
 
 References
 ----------
@@ -26,6 +26,9 @@ Schröer, G., Trenkler, D. (1995). Exact and randomization distributions of
     Analysis, 20(2), 185–202 (the exact distribution with tied values).
 Pettitt, A.N. (1979). A non-parametric approach to the change-point problem.
     Applied Statistics, 28, 126–135.
+Helsel, D.R., Hirsch, R.M., Ryberg, K.R., Archfield, S.A., Gilroy, E.J. (2020).
+    Statistical Methods in Water Resources. U.S. Geological Survey Techniques and
+    Methods 4-A3, section 12.6.3 (the split taken from the values themselves).
 
 Examples
 --------
@@ -62,8 +65,13 @@ from typing import Final, NamedTuple
 import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import ks_2samp, mannwhitneyu, rankdata
-from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import (
+    CalculationError,
+    InvalidParameterError,
+    JsonResultMixin,
+    checked_inputs,
+    checked_outputs,
+)
 from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
@@ -97,6 +105,7 @@ __all__ = [
     "homogeneity_tests",
     "ks_exact",
     "pettitt",
+    "smallest_pettitt_p_value",
 ]
 
 _MIN_VALUES = 3
@@ -228,9 +237,35 @@ def _pettitt(data: NDArray[np.float64]) -> Pettitt:
     t = np.arange(1, n)
     u = 2.0 * np.cumsum(rankdata(data))[:-1] - t * (n + 1.0)
     best = int(np.argmax(np.abs(u)))
-    k = float(abs(u[best]))
-    p_value = min(1.0, 2.0 * math.exp(-6.0 * k * k / (float(n) ** 3 + float(n) ** 2)))
-    return Pettitt(int(k), p_value, best + 1)
+    k = int(abs(u[best]))
+    return Pettitt(k, _pettitt_p_value(k, n), best + 1)
+
+
+def _pettitt_p_value(k: int, n: int) -> float:
+    """Return Pettitt's approximate p-value of K among n values."""
+    return min(
+        1.0, 2.0 * math.exp(-6.0 * float(k) ** 2 / (float(n) ** 3 + float(n) ** 2))
+    )
+
+
+def smallest_pettitt_p_value(n: int) -> float:
+    """Return the smallest p-value Pettitt's test can give n values.
+
+    The largest statistic is that of two halves of which every value of one lies above
+    every value of the other (Tier B ``pettitt_smallest_p_value``); a level at or below
+    this p-value cannot be reached, whatever the values.
+
+    Parameters
+    ----------
+    n : int
+        The number of values, at least two.
+
+    Returns
+    -------
+    float
+        The p-value of the largest possible statistic.
+    """
+    return _pettitt_p_value(n * n // 4, n)
 
 
 def _pairwise_pettitt(values: Sequence[float]) -> tuple[int, int]:
@@ -793,6 +828,16 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         ),
     ),
     TierBSpec(
+        name="pettitt_smallest_p_value",
+        function="statystyk.homogeneity.smallest_pettitt_p_value",
+        definition="the p-value of spec pettitt at the largest K of n values, the "
+        "whole part of n^2 / 4: the first half of the values all below the second",
+        convention="Pettitt's test rejects at alpha only if this p-value is below "
+        "alpha: from 11 values at 0.05 and from 16 at 0.01; ties make the largest K "
+        "smaller, which is not counted",
+        source=_TREND_PETTITT,
+    ),
+    TierBSpec(
         name="homogeneity_decision",
         function="statystyk.homogeneity.homogeneity_tests",
         definition="a test is homogeneous when its p-value is at least alpha; "
@@ -986,9 +1031,12 @@ def homogeneity_tests(
     as R's ``ks.test`` (scipy's assumes no ties and is then too large), when
     m·n < 10 000; beyond, with ties, scipy's conservative value. Pettitt's test is
     the spec ``pettitt`` (:func:`pettitt`). The change point is given like the
-    split, by the first value after the change, so
-    ``split_year=result.pettitt.change_point_year`` makes the two-sample tests
-    compare the parts Pettitt's test found. A test is ``homogeneous`` when
+    split, by the first value after the change, but it is no ``split_year`` for the
+    same series: the two-sample tests would compare the parts that differ most, and
+    their p-values would be too small (Helsel et al., 2020, section 12.6.3; in series
+    without any change they then reject at 0.05 in about 30 of 100). The split comes
+    from a known event, set before looking at the values; Pettitt's own p-value counts
+    the search for the change point. A test is ``homogeneous`` when
     ``p_value >= alpha`` (Tier B ``homogeneity_decision``); the module's examples
     test a series with a step.
     """

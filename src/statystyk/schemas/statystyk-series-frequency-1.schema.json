@@ -52,6 +52,12 @@
     },
     "source": {
       "type": "string"
+    },
+    "years_with_missing_days": {
+      "type": [
+        "null",
+        "array"
+      ]
     }
   }
 }

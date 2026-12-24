@@ -7,12 +7,12 @@ Statystyk's commands in it: their lines, the paths of their files and the path p
 from __future__ import annotations
 
 import json
+import shlex
 import shutil
 from pathlib import Path
 
 import pytest
-from szkarpawa.catalog.lines import option_arguments
-from szkarpawa.exceptions import CalculationError, InvalidParameterError
+from szkarpawa import CalculationError, InvalidParameterError
 
 from statystyk import run_command as run
 from statystyk.catalog.inputs import read_table
@@ -84,11 +84,8 @@ class TestBatch:
 
         for line, (text, item) in enumerate(zip(output, calls, strict=True), start=1):
             command = TOOL.get_command(str(item["command"]))
-            argv = [
-                *command.name.split(),
-                *option_arguments(command, item["options"]),
-                "--json",
-            ]
+            argv = shlex.split(TOOL.format_command(command, item["options"]))[1:]
+            argv.append("--json")
             code = main(argv)
             out, err = capsys.readouterr()
             alone = out if code == 0 else err.splitlines()[-1] + "\n"
@@ -211,13 +208,20 @@ class TestHalfYearsInTheFrequencyCommands:
         ).to_dict()["result"]
         assert half["hydrological_years"] == [2020, 2021, 2022]
 
-        # The daily series' complete years are 2019, 2020 and 2023 (days are missing in
-        # 2021 and 2022): from 2020 on two are left.
-        options = {"input_file": str(station / DAILY), "value_column": "Q"}
-        daily = run("series homogeneity", **options, date_column="date").to_dict()
+        # Days are missing in 2021 and 2022, so every day asked for leaves 2019, 2020
+        # and 2023: from 2020 on two.
+        options = {
+            "input_file": str(station / DAILY),
+            "value_column": "Q",
+            "date_column": "date",
+        }
+        every = run("series homogeneity", **options).to_dict()
+        assert every["result"]["hydrological_years"] == [2019, 2020, 2021, 2022, 2023]
+        options["min_year_days"] = 366
+        daily = run("series homogeneity", **options).to_dict()
         assert daily["result"]["hydrological_years"] == [2019, 2020, 2023]
         with pytest.raises(CalculationError) as short:
-            run("series homogeneity", **options, date_column="date", first_year=2020)
+            run("series homogeneity", **options, first_year=2020)
         assert short.value.details["count"] == 2
 
     def test_a_period_needs_years_and_the_sources_exclude_each_other(self, station):
