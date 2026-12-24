@@ -10,7 +10,7 @@ Use it on numbers or local CSV/JSON files; it computes offline, with no network 
 
 - measurement series of IMGW-PIB and ČHMÚ: Obserwator exports them (`obserwator series export`), Archiwista hands them off (`hydrolog-series/1`);
 - hydrological quantities (characteristic flows WQ to NNQ, low flows, baseflow, the flow regime, runoff volumes, hydrographs, routing): use Hydrolog;
-- meteorological statistics (precipitation, SPI, spells, air temperature, snow cover): use Hydrolog's `meteo` group.
+- meteorological statistics (precipitation, SPI, spells, air temperature, snow cover): use Meteorolog (`meteorolog climate`).
 
 ## Install
 

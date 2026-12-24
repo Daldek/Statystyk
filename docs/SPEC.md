@@ -45,7 +45,7 @@ Statystyk is not:
   sequences, baseflow, the regime, signatures, runoff volumes, rating curves and
   everything about watersheds stay in Hydrolog ([ADR-001](decisions/001-the-cut-from-hydrolog.md));
 - a meteorological one: precipitation, SPI, spells, temperature and snow statistics
-  are Hydrolog's `meteo` group, then Meteorolog's;
+  are Meteorolog's;
 - a store: it writes no file but the one named by `--output` of `commands guide` and
   `commands batch`, and keeps no cache;
 - a GUI: people use Hydrolog's or Obserwator's.
@@ -60,7 +60,7 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`statystyk mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
 | Obserwator (planned) | its registry runs `statystyk series ...` and stores the envelopes |
-| Hydrolog | its aliases `hydrolog stats <old>` dispatch to Statystyk through `0.14.x`; its GUI uses the library |
+| Hydrolog | its statistics use the library; its GUI serves the REST API |
 | Meteorolog, Oceanolog | the library (`statystyk.<module>`) |
 | A web client, Latarnik | REST (`statystyk server`) |
 
