@@ -161,7 +161,7 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 ### 4.3 `series homogeneity` (Hydrolog's `stats homogeneity`)
 
 - **Input:** as `series frequency`, and `value_years` or `year_column` for annual
-  values; its period is `first_year`, `last_year`.
+  values; its period is `years`.
 - **Options:** `split_year` (the first year of the second part; default: the first
   `n // 2` values form the first part), `alpha` (default 0.05), `min_year_days` (4.1).
 - **Result `statystyk-series-homogeneity/1`:** `n_years`, `split_index`, `split_year`,
@@ -226,7 +226,7 @@ values, or a file with its columns, or IMGW-PIB's half-years.
   `bin_count` (default 40), `confidence_level` (default 0.95).
 - **Result `statystyk-series-duration-curve/1`:** `first_year`, `last_year`,
   `period_years`, `month`, `n_values`, `min`, `max`, `mean`, `median`,
-  `exceedance_percents`, `values`, `curve_exceedance_percents`, `curve_values`,
+  `exceedances_percent`, `values`, `curve_exceedances_percent`, `curve_values`,
   `bin_method`, `bin_width`, `bin_count`, `classes[]` (`lower`, `upper`, `days`,
   `share_percent`, `days_with_higher`, `days_with_lower`, `months`), `modal_class`,
   `annual_median_values`, `intervals[]` (of the median annual curve: order statistics

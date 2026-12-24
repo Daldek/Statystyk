@@ -24,9 +24,9 @@ from statystyk.catalog._series import (
     HALF_YEAR_FILE,
     HALF_YEAR_ONE_OF,
     HALF_YEARS,
+    HOMOGENEITY_YEARS,
     INPUT_FILE,
     MIN_YEAR_DAYS_OPTION,
-    PERIOD_BOUNDS,
     SERIES_DOCUMENT,
     SERIES_DOCUMENT_PL,
     VALUE_COLUMN,
@@ -168,7 +168,6 @@ _DIRECTION_OPTIONS: tuple[Option, ...] = (
         name="directions_deg",
         type="number_list",
         unit="deg",
-        deprecated_names=("directions",),
         description_pl=(
             "Kierunki w stopniach od północy zgodnie z ruchem wskazówek zegara, od 0 "
             "do 360 (360 to północ). Szereg z brakami (pusta komórka) i długie szeregi "
@@ -519,7 +518,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="value_years",
                 type="number_list",
-                deprecated_names=("years",),
                 description_pl=(
                     "Lata wartości z `values`: liczby całkowite, ściśle rosnące (mogą "
                     "mieć luki), tyle samo co `values`. Nachylenie Sena jest wtedy na "
@@ -726,7 +724,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="value_years",
                 type="number_list",
-                deprecated_names=("years",),
                 description_pl=(
                     "Lata maksimów rocznych z `values`: liczby całkowite, ściśle "
                     "rosnące (mogą mieć luki), tyle samo co `values`; potrzebne do "
@@ -799,7 +796,7 @@ COMMANDS: tuple[Command, ...] = (
                 exclusive_minimum=0,
                 exclusive_maximum=1,
             ),
-            *PERIOD_BOUNDS,
+            HOMOGENEITY_YEARS,
             MIN_YEAR_DAYS_OPTION,
             ATTRIBUTION,
         ),
@@ -1196,7 +1193,7 @@ COMMANDS: tuple[Command, ...] = (
             "lower, split by hydrological month, and the median annual curve with its "
             "`intervals`. For Rybczyński zones use `hydrometrics water-level-zones`."
         ),
-        computation_version=2,
+        computation_version=3,
         result_schema="statystyk-series-duration-curve/1",
         cardinality="bounded",
         rules=(
@@ -1213,7 +1210,7 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "n_values": 1811,
                 "median": 75.0,
-                "exceedance_percents": [1.0, 5.0, 10.0],
+                "exceedances_percent": [1.0, 5.0, 10.0],
                 "values": [189.88, 115.4, 90.0],
                 "modal_class": {"lower": 80.0, "upper": 90.0, "days": 529},
                 "classes": [
@@ -1262,7 +1259,6 @@ COMMANDS: tuple[Command, ...] = (
             ),
             Option(
                 name="exceedances_percent",
-                deprecated_names=("exceedance_percents",),
                 type="number_list",
                 description_pl=(
                     "Procenty przekroczenia tabeli, każdy z przedziału (0, 100); "

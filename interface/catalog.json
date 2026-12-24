@@ -939,7 +939,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "The value equalled or exceeded on p % of the days (Weibull positions m/(n+1)) over the period or one month, and the days of each class (equal width or logarithmic) with the cumulative days including higher and lower, split by hydrological month, and the median annual curve with its `intervals`. For Rybczyński zones use `hydrometrics water-level-zones`.",
       "effects": {
         "destructive": false,
@@ -968,7 +968,7 @@
                 "upper": 330.0
               }
             ],
-            "exceedance_percents": [
+            "exceedances_percent": [
               1.0,
               5.0,
               10.0
@@ -2290,28 +2290,16 @@
           "type": "number"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "default": 300,

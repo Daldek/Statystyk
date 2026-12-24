@@ -12,11 +12,11 @@ their own warnings (short series, ...) become the notices of the returned
 :class:`~szkarpawa.OperationOutput`. The functions are re-exported by
 :mod:`statystyk.operations`.
 
-Years are hydrological years (1 November - 31 October, named after the calendar year
-in which they end, :mod:`statystyk._hydrological_year`). ``years`` (``first_year`` and
-``last_year`` of ``series homogeneity``) choose the years of a daily series (by default
-the whole record); a result that describes the period as a whole carries the notice
-``short_reference_period`` when it has fewer than 30 years with values.
+Years are hydrological years (1 November - 31 October, named after the calendar year in
+which they end, :mod:`statystyk._hydrological_year`). ``years`` choose the years of a
+daily series (by default the whole record); a result that describes the period as a
+whole carries the notice ``short_reference_period`` when it has fewer than 30 years with
+values.
 
 The annual maxima that ``series frequency`` and ``series homogeneity`` take from a daily
 series, and the extremes of ``series seasonality``, are those of the hydrological years
@@ -110,7 +110,6 @@ from statystyk.joint import JointFrequency, joint_frequency
 from statystyk.operations._analysis import (
     check_choice,
     check_open_unit_interval,
-    check_years,
     dates_of,
     drop_missing,
     extremes_of_years,
@@ -889,7 +888,7 @@ def series_duration_curve(
         ``result`` is a :class:`~statystyk.duration.DurationCurve` with the median
         annual curve ``annual_median_values`` and its ``intervals``, one per level in
         the order asked (order statistics), both aligned with
-        ``curve_exceedance_percents``; the notices report removed missing values, a
+        ``curve_exceedances_percent``; the notices report removed missing values, a
         period shorter than 30 years (``short_reference_period``) and intervals that
         are not computed (``interval_not_computed``).
 
@@ -967,7 +966,7 @@ def series_duration_curve(
             series.values,
             dates_array,
             month=month,
-            exceedance_percents=exceedances_percent,
+            exceedances_percent=exceedances_percent,
             bin_method=bin_method,
             bin_width=bin_width,
             bin_count=bin_count,
@@ -1442,8 +1441,7 @@ def series_homogeneity(
     parameter: Literal["Q", "H"] = "Q",
     split_year: int | None = None,
     alpha: float = 0.05,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     min_year_days: int = MIN_YEAR_DAYS,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
@@ -1490,9 +1488,10 @@ def series_homogeneity(
         the values, ``n // 2``, is the first part.
     alpha : float, optional
         Significance level of the tests, in (0, 1), by default 0.05.
-    first_year, last_year : int, optional
-        First and last hydrological year of a daily series or of ``half_year_file``,
-        by default those of the record; not for annual maxima without dates.
+    years : str, optional
+        The hydrological years of a daily series or of ``half_year_file``
+        (``1991-2020``, ``1991-``, ``-2020``, ``2024``), by default those of the
+        record; not for annual maxima without dates.
     min_year_days : int, optional
         The least number of days with a value of a hydrological year of a daily series
         that has an annual value, 1 to 366, by default 300, which is wider than the
@@ -1522,8 +1521,7 @@ def series_homogeneity(
         If the series options are inconsistent, ``alpha`` is outside (0, 1),
         ``parameter`` is not allowed, the years are not whole numbers or not strictly
         increasing, ``split_year`` is given without years or leaves a part empty,
-        ``first_year`` is after ``last_year`` or a period is given for values without
-        dates.
+        ``years`` are no period or are given for values without dates.
     NotFoundError, InputDataError
         If a file does not exist or cannot be read.
     CalculationError
@@ -1533,7 +1531,7 @@ def series_homogeneity(
     cite(attribution)
     level = check_open_unit_interval("alpha", alpha)
     check_choice("parameter", parameter, _FREQUENCY_PARAMETERS)
-    check_years(first_year, last_year)
+    first_year, last_year = year_bounds(years)
     notices: list[Notice] = []
     labels: NDArray[np.integer] | None
     hydrological_years: list[int] | None = None
@@ -1575,7 +1573,7 @@ def series_homogeneity(
             year_column=year_column,
         )
         if series.dates is None:
-            _refuse_period_of_values(first_year=first_year, last_year=last_year)
+            _refuse_period_of_values(years=years)
             maxima, labels = series.values, series.years
             require_count(
                 len(maxima),

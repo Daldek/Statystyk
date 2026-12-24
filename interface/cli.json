@@ -545,25 +545,10 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--exceedance-percents",
-              "replaced_by": "--exceedances-percent",
-              "required": false,
-              "type": "string",
-              "unit": "%"
-            },
-            {
               "name": "--exceedances-percent",
               "required": false,
               "type": "string",
               "unit": "%"
-            },
-            {
-              "deprecated": true,
-              "name": "--first-year",
-              "replaced_by": "--years",
-              "required": false,
-              "type": "string"
             },
             {
               "name": "--input-file",
@@ -578,13 +563,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -666,13 +644,6 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--first-year",
-              "replaced_by": "--years",
-              "required": false,
-              "type": "string"
-            },
-            {
               "name": "--fit-method",
               "required": false,
               "type": "string"
@@ -700,13 +671,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -788,13 +752,6 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--first-year",
-              "replaced_by": "--years",
-              "required": false,
-              "type": "string"
-            },
-            {
               "name": "--harmonics",
               "required": false,
               "type": "string"
@@ -812,13 +769,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -890,7 +840,9 @@
               "type": "string"
             },
             {
+              "deprecated": true,
               "name": "--first-year",
+              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -921,7 +873,9 @@
               "type": "string"
             },
             {
+              "deprecated": true,
               "name": "--last-year",
+              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -988,9 +942,7 @@
               "type": "string"
             },
             {
-              "deprecated": true,
               "name": "--years",
-              "replaced_by": "--value-years",
               "required": false,
               "type": "string"
             }
@@ -1103,14 +1055,6 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--directions",
-              "replaced_by": "--directions-deg",
-              "required": false,
-              "type": "string",
-              "unit": "deg"
-            },
-            {
               "name": "--directions-deg",
               "required": false,
               "type": "string",
@@ -1200,14 +1144,6 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--directions",
-              "replaced_by": "--directions-deg",
-              "required": false,
-              "type": "string",
-              "unit": "deg"
-            },
-            {
               "name": "--directions-deg",
               "required": false,
               "type": "string",
@@ -1292,13 +1228,6 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--first-year",
-              "replaced_by": "--years",
-              "required": false,
-              "type": "string"
-            },
-            {
               "name": "--half-year-file",
               "required": false,
               "type": "string"
@@ -1321,13 +1250,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -1414,13 +1336,6 @@
               "type": "string"
             },
             {
-              "deprecated": true,
-              "name": "--first-year",
-              "replaced_by": "--years",
-              "required": false,
-              "type": "string"
-            },
-            {
               "name": "--input-file",
               "required": false,
               "type": "string"
@@ -1433,13 +1348,6 @@
             },
             {
               "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--last-year",
-              "replaced_by": "--years",
               "required": false,
               "type": "string"
             },
@@ -1582,13 +1490,6 @@
             },
             {
               "name": "--year-column",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "deprecated": true,
-              "name": "--years",
-              "replaced_by": "--value-years",
               "required": false,
               "type": "string"
             }

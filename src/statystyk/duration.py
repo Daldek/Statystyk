@@ -1207,14 +1207,14 @@ class DurationCurve(JsonResultMixin):
         Days with a value used.
     min, max, mean, median : float
         Statistics of those values.
-    exceedance_percents : list of float
+    exceedances_percent : list of float
         Exceedance percentages of the table [%].
     values : list of float
-        The value equalled or exceeded on each percentage of ``exceedance_percents``.
-    curve_exceedance_percents : list of float
+        The value equalled or exceeded on each percentage of ``exceedances_percent``.
+    curve_exceedances_percent : list of float
         Exceedance percentages of the drawn curve (:data:`CURVE_PERCENTS`) [%].
     curve_values : list of float
-        The curve at ``curve_exceedance_percents``.
+        The curve at ``curve_exceedances_percent``.
     bin_method : {"width", "log"}
         Classes of equal width or logarithmic classes.
     bin_width : float or None
@@ -1227,7 +1227,7 @@ class DurationCurve(JsonResultMixin):
     modal_class : ModalClass or None
         The most frequent class; ``None`` without classes.
     annual_median_values : list of float or None
-        The median annual curve at ``curve_exceedance_percents``: per percentage the
+        The median annual curve at ``curve_exceedances_percent``: per percentage the
         median of the curves of the complete hydrological years (Vogel and
         Fennessey, 1994; spec ``duration_curve_annual_median_interval``); ``None``
         when no year is complete.
@@ -1247,9 +1247,9 @@ class DurationCurve(JsonResultMixin):
     max: float
     mean: float
     median: float
-    exceedance_percents: list[float]
+    exceedances_percent: list[float]
     values: list[float]
-    curve_exceedance_percents: list[float]
+    curve_exceedances_percent: list[float]
     curve_values: list[float]
     bin_method: str
     bin_width: float | None
@@ -1423,7 +1423,7 @@ def duration_curve(
     dates: NDArray[np.datetime64],
     *,
     month: int | None = None,
-    exceedance_percents: Sequence[float] = DEFAULT_PERCENTS,
+    exceedances_percent: Sequence[float] = DEFAULT_PERCENTS,
     bin_method: BinMethod = "width",
     bin_width: float = 10.0,
     bin_count: int = 40,
@@ -1439,7 +1439,7 @@ def duration_curve(
         Their dates, strictly increasing (days may be absent).
     month : int, optional
         Use only the days of this calendar month (1-12).
-    exceedance_percents : sequence of float, optional
+    exceedances_percent : sequence of float, optional
         Exceedance percentages of the table [%], each in (0, 100), by default
         :data:`DEFAULT_PERCENTS`.
     bin_method : {"width", "log"}, optional
@@ -1478,14 +1478,14 @@ def duration_curve(
         raise InvalidParameterError("values and dates must have the same length")
     if np.any(dates[1:] <= dates[:-1]):
         raise InvalidParameterError("the dates must increase strictly")
-    table_percents = np.asarray(exceedance_percents, dtype=np.float64)
+    table_percents = np.asarray(exceedances_percent, dtype=np.float64)
     if (
         table_percents.ndim != 1
         or table_percents.size == 0
         or not np.all((table_percents > 0) & (table_percents < 100))
     ):
         raise InvalidParameterError(
-            "exceedance_percents must lie in the open interval (0, 100)"
+            "exceedances_percent must lie in the open interval (0, 100)"
         )
     if bin_method not in ("width", "log"):
         raise InvalidParameterError(f"unknown bin_method {bin_method!r}")
@@ -1521,9 +1521,9 @@ def duration_curve(
         max=float(used.max()),
         mean=float(used.mean()),
         median=float(np.median(used)),
-        exceedance_percents=[float(item) for item in table_percents],
+        exceedances_percent=[float(item) for item in table_percents],
         values=[float(item) for item in table],
-        curve_exceedance_percents=list(CURVE_PERCENTS),
+        curve_exceedances_percent=list(CURVE_PERCENTS),
         curve_values=[float(item) for item in curve],
         bin_method=bin_method,
         bin_width=float(bin_width) if bin_method == "width" else None,
@@ -1542,7 +1542,7 @@ TIER_B: Final = (
         definition="the days the curve and the classes take: every day with a value, "
         "or only those of one calendar month (month); their count n_values, minimum, "
         "maximum, mean and median, the curve at CURVE_PERCENTS and the table at "
-        "exceedance_percents (spec exceedance_values), and the hydrological years "
+        "exceedances_percent (spec exceedance_values), and the hydrological years "
         "(1 November - 31 October, named after the year of their end) of those days: "
         "first_year, last_year and period_years",
         convention="the total-period curve of all the days of the record (Searcy "

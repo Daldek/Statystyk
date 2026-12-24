@@ -6,6 +6,18 @@ All notable changes to Statystyk. The format follows
 
 ## [Unreleased]
 
+### The data model: the new names are written (Nogat DAT, AGI-4.1)
+
+| Before | Now | To do |
+|---|---|---|
+| `series duration-curve`: `exceedance_percents`, `curve_exceedance_percents` | `exceedances_percent`, `curve_exceedances_percent` | read the new fields; `computation_version` is 3 |
+| the options replaced by the convention of the command line | gone; `--years` of `series trend` and `homogeneity` no longer takes the years of the values | use the names of the table below |
+| `first_year`, `last_year` of `series homogeneity` | `years` | the old ones work until 0.7.0 |
+
+- The envelope has `provenance.inputs`: the SHA-256 of the input file, its variable and
+  unit, and the provider, station, dataset and version a hand-off names (DAT-7.1).
+- No number of a result changed.
+
 ### The data model: both names are read (Nogat DAT)
 
 - `hydrological_year`, `hydrological_year_start` and `days_in_hydrological_year` are
