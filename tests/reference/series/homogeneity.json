@@ -1,6 +1,6 @@
 {
   "command": "series homogeneity",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -50,11 +50,13 @@
           },
           "significance_level": 0.05,
           "source": "values",
-          "hydrological_years": null
+          "hydrological_years": null,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": []
       },
-      "sha256": "3414a40f06a652f0d5f77f0cf9fb18c8105436406dd1d000fc7c19c03b2ae0fd"
+      "sha256": "57b74727751a6e196e178714c047bbafd3e12f600135ba3a54ebba9671d8c287"
     },
     {
       "name": "example-2",
@@ -107,7 +109,9 @@
             2022,
             2023,
             2024
-          ]
+          ],
+          "incomplete_years": [],
+          "years_with_missing_days": []
         },
         "notices": [
           {
@@ -121,7 +125,7 @@
           }
         ]
       },
-      "sha256": "1ee2496f2197e090e501e0db25b13b26fce2a4f3010bb0331b8ae5cfda28e676"
+      "sha256": "9d1ab72d32516025513dd7b55e718f67119f390f0ea6678ec71e0ee4e41fdba8"
     },
     {
       "name": "example-3",
@@ -179,7 +183,9 @@
           },
           "significance_level": 0.05,
           "source": "values",
-          "hydrological_years": null
+          "hydrological_years": null,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -204,7 +210,7 @@
           }
         ]
       },
-      "sha256": "ac886aa07a4853546a776e8f615e5d7c81207de5899ebc65bc59bd0adb3e9684"
+      "sha256": "f6442f35082f5f5726306b496a419dd20cb15b1b2efab37f10ccdffd5d87186b"
     },
     {
       "name": "example-4",
@@ -258,7 +264,9 @@
             2021,
             2022,
             2023
-          ]
+          ],
+          "incomplete_years": [],
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -272,7 +280,7 @@
           }
         ]
       },
-      "sha256": "35eec2b3b7f668db7728030cf991ca3dfef74f0092067c321c2966abe68f7693"
+      "sha256": "c839d509ded6790ab310eba83a55fa71c3f6a3ce60cf690ffff774bb0afb2069"
     },
     {
       "name": "branch-1",
@@ -337,11 +345,13 @@
             2021,
             2022,
             2023
-          ]
+          ],
+          "incomplete_years": [],
+          "years_with_missing_days": null
         },
         "notices": []
       },
-      "sha256": "17d5a4f7f3f392f51ef6529585eb1d1eb64571c867aabd080130ffcccf708eef"
+      "sha256": "5299173f0d0af428f7030c3cb03383c52f9bb73ac40bb8694f0bf770c62d7433"
     },
     {
       "name": "branch-2",
@@ -407,11 +417,13 @@
             2021,
             2022,
             2023
-          ]
+          ],
+          "incomplete_years": [],
+          "years_with_missing_days": []
         },
         "notices": []
       },
-      "sha256": "2ed7b41e1cb11c4a88fcfefff54e046441f9a8b7c2235edbdefdbb88834b3a22"
+      "sha256": "4858fec3036a06d44d50e2970f9ccdae54e714d1647f17d0b03a794af7dc38da"
     },
     {
       "name": "branch-3",
@@ -482,7 +494,9 @@
           },
           "significance_level": 0.05,
           "source": "values",
-          "hydrological_years": null
+          "hydrological_years": null,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -507,7 +521,7 @@
           }
         ]
       },
-      "sha256": "2b572fe2b475eac1ca3209e39696c4b5d0cdea91d1f32a5c04bdbec765a68199"
+      "sha256": "cae5e446d5459df8e3dc413f8fd09c215a39ac5f199ca182bef70fe1d07a0d94"
     },
     {
       "name": "alpha-split-year",
@@ -558,11 +572,13 @@
           },
           "significance_level": 0.1,
           "source": "values",
-          "hydrological_years": null
+          "hydrological_years": null,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": []
       },
-      "sha256": "a571c25e37f787891c9fc95b51bb0a03581762b848e3c69083d73d9ea711f425"
+      "sha256": "7fcad362ac5ee8cb96e5e5a033d9bede4e4febb45bd249279d991805eb8229e7"
     },
     {
       "name": "half-years-inline",
@@ -687,7 +703,9 @@
             2020,
             2021,
             2022
-          ]
+          ],
+          "incomplete_years": [],
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -701,7 +719,7 @@
           }
         ]
       },
-      "sha256": "dd47b29fcc0a24b980f864cf4ebcb2c624d634188f913ee6f4f485aa49d3c181"
+      "sha256": "ad680ba59f85e37d028693b4c15c7950e9a6c382ae764dac3b3daf3ae9d0f7bc"
     },
     {
       "name": "values-years",
@@ -772,7 +790,9 @@
           },
           "significance_level": 0.05,
           "source": "values",
-          "hydrological_years": null
+          "hydrological_years": null,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -797,7 +817,7 @@
           }
         ]
       },
-      "sha256": "231bb19a86280d43df90d426d391aae9dc293c12454ddc483f3e8260e608b623"
+      "sha256": "3c124d33dc1cc425132bf4ddf5e7df639bea8b145388b278bc779636a35ebc15"
     },
     {
       "name": "error-too-few-maxima",
@@ -884,7 +904,9 @@
           },
           "significance_level": 0.05,
           "source": "values",
-          "hydrological_years": null
+          "hydrological_years": null,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -898,7 +920,157 @@
           }
         ]
       },
-      "sha256": "9ed930e7addf78e6fba9d688894713d2cfc0b0d832cc3d8104b7623f919be6aa"
+      "sha256": "faa7a0638f10df31e3bfb1c4a52d374355b683bcc3bb0dbb0f385a452b34ed3a"
+    },
+    {
+      "name": "years-with-gaps",
+      "options": {
+        "input_file": "gaps.csv",
+        "value_column": "Q",
+        "date_column": "date"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-homogeneity/1",
+          "n_years": 3,
+          "split_index": 1,
+          "split_year": 2022,
+          "before": {
+            "first_year": 2021,
+            "last_year": 2021,
+            "n": 1,
+            "mean": 94.97,
+            "median": 94.97
+          },
+          "after": {
+            "first_year": 2022,
+            "last_year": 2023,
+            "n": 2,
+            "mean": 54.51,
+            "median": 54.51
+          },
+          "mann_whitney": {
+            "statistic": 2.0,
+            "p_value": 0.6666666666666666,
+            "homogeneous": true
+          },
+          "kolmogorov_smirnov": {
+            "statistic": 1.0,
+            "p_value": 0.6666666666666666,
+            "homogeneous": true
+          },
+          "pettitt": {
+            "statistic": 2.0,
+            "p_value": 1.0,
+            "homogeneous": true,
+            "change_point_index": 1,
+            "change_point_year": 2022
+          },
+          "significance_level": 0.05,
+          "source": "daily",
+          "hydrological_years": [
+            2021,
+            2022,
+            2023
+          ],
+          "incomplete_years": [
+            2019,
+            2020
+          ],
+          "years_with_missing_days": [
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 10,
+              "total": 1673,
+              "first_date": "2021-03-10"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "record_cuts_years",
+            "details": {
+              "years": [
+                2019
+              ],
+              "first_date": "2019-01-01",
+              "last_date": "2023-10-31"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_years_left_out",
+            "details": {
+              "count": 1,
+              "minimum": 300,
+              "years": [
+                2020
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "years_with_missing_days",
+            "details": {
+              "count": 2,
+              "total": 3,
+              "years": [
+                2021,
+                2022
+              ],
+              "days_with_data": [
+                355,
+                360
+              ],
+              "fewest_days": 355
+            }
+          },
+          {
+            "level": "warning",
+            "code": "extreme_left_out",
+            "details": {
+              "statistic": "max",
+              "years": [
+                2020
+              ],
+              "values": [
+                122.34
+              ],
+              "dates": [
+                "2020-06-24"
+              ],
+              "days_with_data": [
+                279
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "pettitt_cannot_reject",
+            "details": {
+              "values": 3,
+              "smallest_p_value": 1.0,
+              "alpha": 0.05
+            }
+          }
+        ]
+      },
+      "sha256": "d89c102e746aac4b28c2d42f105a1a03fc7a7038297a3ff6bcad928fabe14ecc"
     }
   ]
 }

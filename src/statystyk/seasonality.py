@@ -9,8 +9,9 @@ year of 365.25 days, and its length r = √(x̄² + ȳ²) is the concentration o
 Jones, 1992; Burn, 1997; FEH, 1999). :func:`circular_mean` computes the direction and
 length of times on the circles of their years (spec :data:`CIRCULAR_MEAN`),
 :func:`circular_mean_date` reads dates into it and its mean back into a day
-(:data:`TIER_B`). The annual extremes are those of the complete hydrological years of
-a daily series (:func:`daily_extremes`) or IMGW-PIB's published ones
+(:data:`TIER_B`). The annual extremes are those of the hydrological years of a daily
+series that count (:func:`~statystyk._hydrological_year.annual_extremes`) or IMGW-PIB's
+published ones
 (:func:`half_year_extremes`, the larger of the half-year maxima, the smaller of the
 minima, :func:`~statystyk.half_years.annual_extremes_from_half_years`).
 ``docs/FORMULAS.md`` shows the spec (Hydrolog's ADR-0063).
@@ -79,8 +80,7 @@ from szkarpawa.nogat_formulas import (
 
 from statystyk._hydrological_year import (
     AnnualExtremes,
-    annual_extremes,
-    hydrological_year,
+    YearDays,
 )
 from statystyk.half_years import (
     HalfYearValues,
@@ -98,7 +98,7 @@ __all__ = [
     "ExtremeSeasonality",
     "circular_mean",
     "circular_mean_date",
-    "daily_extremes",
+    "dated_extremes",
     "extreme_seasonality",
     "half_year_extremes",
 ]
@@ -155,7 +155,7 @@ class ExtremeSeasonality(JsonResultMixin):
     parameter : str
         The variable: ``"Q"``, ``"H"`` or ``"T"``.
     source : {"daily", "half_years"}
-        The complete years of a daily series, or IMGW-PIB's half-year file.
+        The years of a daily series, or IMGW-PIB's half-year file.
     first_year, last_year : int
         First and last hydrological year of ``years``.
     period_years : int
@@ -171,6 +171,12 @@ class ExtremeSeasonality(JsonResultMixin):
     winter_share, summer_share : float
         Shares of the extremes dated in the winter (November to April) and the
         summer (May to October) half-year.
+    incomplete_years : list of int or None
+        Hydrological years of a daily series left out (cut by the record or with fewer
+        than ``min_year_days`` days with a value); ``None`` for half-years.
+    years_with_missing_days : list of YearDays or None
+        The years of ``years`` of a daily series with days without a value, with their
+        days; ``None`` for half-years.
     """
 
     statistic: str
@@ -185,6 +191,8 @@ class ExtremeSeasonality(JsonResultMixin):
     concentration: float
     winter_share: float
     summer_share: float
+    incomplete_years: list[int] | None = None
+    years_with_missing_days: list[YearDays] | None = None
 
 
 def _calendar(days: NDArray[np.datetime64]) -> tuple[NDArray[np.int64], ...]:
@@ -592,16 +600,6 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         constants=(_MEAN_YEAR,),
     ),
     TierBSpec(
-        name="extremes_of_complete_years",
-        function="statystyk.seasonality.daily_extremes",
-        definition="The maximum or minimum of each complete hydrological year of a "
-        "daily series, dated by the first day it occurs",
-        convention="a year counts only with a value for every day, as IMGW-PIB gives "
-        "no characteristic for a period with a break; the extremes are of daily "
-        "values, not of all observations",
-        source=_IMGW_HALF_YEARS,
-    ),
-    TierBSpec(
         name="extremes_of_half_years",
         function="statystyk.seasonality.half_year_extremes",
         definition="IMGW-PIB's annual maximum, the larger of the half-year maxima (the "
@@ -697,45 +695,26 @@ def circular_mean_date(
     return CircularMean(mean_day, str(moment)[5:], mean.concentration)
 
 
-def daily_extremes(
-    values: NDArray[np.float64],
-    dates: NDArray[np.datetime64],
-    statistic: Statistic,
-) -> tuple[list[DatedExtreme], AnnualExtremes]:
-    """Return the dated extremes of the complete hydrological years of a daily series.
-
-    A hydrological year is complete when every one of its days has a value
-    (:func:`~statystyk._hydrological_year.annual_extremes`); the date of its
-    extreme is the first day with that value.
+def dated_extremes(extremes: AnnualExtremes) -> list[DatedExtreme]:
+    """Return the annual extremes of a daily series, each with its date.
 
     Parameters
     ----------
-    values : NDArray[np.float64]
-        Daily values; ``NaN`` marks a day without a value.
-    dates : NDArray[np.datetime64]
-        Their dates, strictly increasing (days may be absent).
-    statistic : {"max", "min"}
-        The annual maximum or minimum.
+    extremes : AnnualExtremes
+        The extremes of the hydrological years that count
+        (:func:`~statystyk._hydrological_year.annual_extremes`).
 
     Returns
     -------
     list of DatedExtreme
-        The extreme of each complete year, in order.
-    AnnualExtremes
-        The complete years and those skipped as incomplete.
+        The extreme of each year used, dated by its first day, in order.
     """
-    flows = np.asarray(values, dtype=np.float64)
-    days = np.asarray(dates).astype("datetime64[D]")
-    extremes = annual_extremes(flows, days, statistic)
-    year_of_day = hydrological_year(days)
-    known = np.isfinite(flows)
-    out: list[DatedExtreme] = []
-    for year in extremes.years.tolist():
-        mine = np.flatnonzero((year_of_day == year) & known)
-        pick = np.argmax if statistic == "max" else np.argmin
-        at = int(mine[pick(flows[mine])])
-        out.append(DatedExtreme(int(year), float(flows[at]), str(days[at])))
-    return out, extremes
+    return [
+        DatedExtreme(int(year), float(value), str(day))
+        for year, value, day in zip(
+            extremes.years, extremes.values, extremes.dates, strict=True
+        )
+    ]
 
 
 def half_year_extremes(

@@ -103,6 +103,31 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("count", "minimum", "years"),
     ),
     NoticeSpec(
+        "record_cuts_years",
+        "warning",
+        "The record has values from {first_date} to {last_date}, only a part of the "
+        "hydrological year(s) {years} (1 November - 31 October), which have no annual "
+        "values: the means, medians and fits over the years leave them out",
+        ("years", "first_date", "last_date"),
+    ),
+    NoticeSpec(
+        "years_with_missing_days",
+        "warning",
+        "{count} of the {total} hydrological years used have days without a value "
+        "(the fewest days with one: {fewest_days}); their annual values are included "
+        "and may be milder than the true ones: {years}",
+        ("count", "total", "years", "days_with_data", "fewest_days"),
+    ),
+    NoticeSpec(
+        "extreme_left_out",
+        "warning",
+        "Hydrological year(s) left out have a more extreme {statistic}imum than every "
+        "year used: {years}, {values} on {dates}, from {days_with_data} days with a "
+        "value. The annual values and what is fitted to them do not know it; a lower "
+        "`min_year_days` takes in a year with too few days",
+        ("statistic", "years", "values", "dates", "days_with_data"),
+    ),
+    NoticeSpec(
         "years_without_fit",
         "info",
         "{count} hydrological year(s) of the period have the days with a value a fit "

@@ -69,8 +69,8 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 | Term | Meaning |
 |---|---|
 | Hydrological year | 1 November to 31 October, named after the year in which it ends |
-| Complete year | a hydrological year with a value on every day |
-| Annual maxima (minima) | the largest (smallest) value of each complete year, or of each year of IMGW-PIB's half-years |
+| Year that counts | a hydrological year with a value on at least `min_year_days` days (300) that the record neither begins nor ends inside ([ADR-005](decisions/005-how-complete-a-year-must-be-to-count.md)) |
+| Annual maxima (minima) | the largest (smallest) value of each year that counts, or of each year of IMGW-PIB's half-years |
 | Half-years | IMGW-PIB's characteristics of the winter (XI–IV) and summer (V–X) half-year of each year: minimum, mean, maximum, with dates (`pl.imgw.hydro_semiannual`) |
 | Envelope | the document `statystyk-result/1` a command returns |
 | Result schema | the id of a command's document, `statystyk-<group>-<verb>/1` |
@@ -100,9 +100,9 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 
 ## 4. Commands
 
-Every command has `computation_version` 2, but `series trend`, `series homogeneity`,
-`series rose` and `series mean-vector` 3 ([ADR-003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md),
-[ADR-004](decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md)), refuses a provider's code of a gap (`gap_code`), and has a route
+Every command has `computation_version` 2, but `series frequency`, `series seasonality`,
+`series trend`, `series rose` and `series mean-vector` 3 and `series homogeneity` 4 ([ADR-003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md),
+[ADR-004](decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md), [ADR-005](decisions/005-how-complete-a-year-must-be-to-count.md)), refuses a provider's code of a gap (`gap_code`), and has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden`. Every analysis takes the
 providers' lines as `attribution` (a list of lines) besides those of its input. The
@@ -117,9 +117,12 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 - **Options:** `distribution` (`all`, `log_normal`, `gev`, `pearson3`, `weibull`;
   default `all`), `fit_method` (`mle`, `moments`, `l_moments`, `least_squares`, `all`;
   default `l_moments`), `return_periods` (each > 1; default 2, 5, 10, 20, 50, 100,
-  500, 1000), `confidence_level` (one or a list in (0, 1); default 0.95).
+  500, 1000), `confidence_level` (one or a list in (0, 1); default 0.95),
+  `min_year_days` (1 to 366; default 300: the days with a value of a year that counts,
+  wider than the limits in use; 366 for a study that needs whole years).
 - **Result `statystyk-series-frequency/1`:** `n_years`, `annual_maxima`,
-  `hydrological_years`, `incomplete_years`, `source`, `fit_method`,
+  `hydrological_years`, `incomplete_years` (left out), `years_with_missing_days` (used,
+  with their days), `source`, `fit_method`,
   `best_distribution` (lowest AIC), `distributions[]` (`distribution_name`,
   `fit_method`, `parameters`, `return_periods`, `quantiles`, `densities`,
   `exceedance_probabilities`, `ks_statistic`, `ks_p_value`, `ks_valid`,
@@ -128,15 +131,15 @@ values, or a file with its columns, or IMGW-PIB's half-years.
   critical value is no acceptance, [ADR-004](decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md)), `aic`, `intervals[]` with `confidence_level`, `ci_method`,
   `ci_lower`, `ci_upper`, `ci_samples`), `empirical` (`values_sorted`,
   `exceedance_prob`, `return_periods`).
-- **Rules:** the annual maxima of a daily series come from complete hydrological years;
+- **Rules:** the annual maxima of a daily series come from the hydrological years that count (`min_year_days`);
   the estimators refuse a sample by the preconditions of their specs and a distribution
   that cannot be fitted is left out with a notice (ADR-0021, ADR-0055); intervals by a
   bootstrap for L-moments and the delta method for maximum likelihood, none for
   moments and least squares (ADR-0074). Typical range: at least 30 years (KZGW 2017).
 - **Notices:** `short_record` (< 30 years), `small_sample` (< 10), `ks_test_approximate`,
   `distribution_left_out`, `outside_support`, `ad_critical_values_inflated`,
-  `narrow_intervals`, `interval_not_computed`,
-  `incomplete_years`, `missing_values_removed`.
+  `narrow_intervals`, `interval_not_computed`, `missing_values_removed` and those of the
+  years: `record_cuts_years`, `short_years_left_out`, `years_with_missing_days`, `extreme_left_out`.
 
 ### 4.2 `series trend` (Hydrolog's `stats mann-kendall`)
 
@@ -158,20 +161,20 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 
 - **Input:** as `series frequency`, and `years` or `year_column` for annual values.
 - **Options:** `split_year` (the first year of the second part; default: the first
-  `n // 2` values form the first part), `alpha` (default 0.05).
+  `n // 2` values form the first part), `alpha` (default 0.05), `min_year_days` (4.1).
 - **Result `statystyk-series-homogeneity/1`:** `n_years`, `split_index`, `split_year`,
   `before` and `after` (`first_year`, `last_year`, `n`, `mean`, `median`; ADR-0079),
   `mann_whitney` and `kolmogorov_smirnov` (`statistic`, `p_value`, `homogeneous`),
   `pettitt` (also `change_point_index`, `change_point_year`), `significance_level`,
-  `source`, `hydrological_years`.
+  `source`, `hydrological_years`, `incomplete_years`, `years_with_missing_days`.
 - **Rules:** a test is homogeneous when its p-value is at least `alpha`; the K-S p is
   exact, but with ties only while the product of the parts' sizes is below 10,000; the
   Mann-Whitney p is exact when a part has at most 8 values and there are no ties, else
   normal (ADR-0022, ADR-0049).
 - **Notices:** `homogeneity_rejected`, `pettitt_cannot_reject` (too few values for
   Pettitt's test at `alpha`), `serial_correlation` (as in `series trend`, of the values
-  less the mean of each part around Pettitt's change point), `incomplete_years`,
-  `missing_values_removed`.
+  less the mean of each part around Pettitt's change point),
+  `missing_values_removed` and those of the years as in 4.1.
 
 ### 4.4 `series harmonics` (Hydrolog's `stats harmonics`)
 
@@ -188,15 +191,16 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 
 - **Input:** a daily series, or `half_year_file` / `half_years`; `parameter` (`Q`,
   `H`, `T`), `first_year`, `last_year`.
-- **Options:** `statistic` (`max`, `min`; default `max`).
+- **Options:** `statistic` (`max`, `min`; default `max`), `min_year_days` (4.1).
 - **Result `statystyk-series-seasonality/1`:** `statistic`, `parameter`, `source`
   (`daily`, `half_years`), `first_year`, `last_year`, `period_years`, `years[]`
   (`year`, `value`, `date`), `mean_day` (from 1 January), `mean_date`,
-  `concentration` (0 to 1), `winter_share`, `summer_share`.
-- **Rules:** a daily series counts only complete years; the extreme of the half-years
+  `concentration` (0 to 1), `winter_share`, `summer_share`, `incomplete_years`,
+  `years_with_missing_days`.
+- **Rules:** a daily series gives the years that count (`min_year_days`); the extreme of the half-years
   is the larger maximum (the winter one on a tie) or the smaller minimum, dated by its
   half-year (`statystyk.half_years.annual_extremes_from_half_years`).
-- **Notices:** `incomplete_years`, `undated_extremes`, `short_reference_period`.
+- **Notices:** `undated_extremes`, `short_reference_period` and those of the years as in 4.1.
 
 ### 4.6 `series threshold-events` (Hydrolog's `stats threshold-events`)
 

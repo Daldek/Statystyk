@@ -15,6 +15,7 @@ read in Hydrolog's repository, not copied.
 | [002](decisions/002-direction-rose-mean-vector-joint-frequency.md) | The direction rose, the mean vector and the joint frequency table: sectors from north closed anticlockwise, classes `[b_k, b_k+1)`, calms by magnitude alone, `from`/`to`, the Tier A resultant vector, `series rose`, `series mean-vector`, `series joint-frequency` | accepted | 2026-12-07 |
 | [003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md) | Calms without a direction are zero vectors of the mean vector, by the rose's definition of a calm; the notices `serial_correlation`, `pettitt_cannot_reject` and `directions_in_tens` | accepted | 2026-12-23 |
 | [004](decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md) | Codes of a gap, and what a fit of a distribution may claim: the providers' codes (`GAP_CODES`) are refused by name, `ad_inconclusive_levels` and `ad_critical_values_inflated` where a low A² accepts no fit, `narrow_intervals` for maximum likelihood below 60 values, `tens_in_sectors` public | accepted | 2026-12-24 |
+| [005](decisions/005-how-complete-a-year-must-be-to-count.md) | How complete a year must be to count: annual values from 300 days with a value (`min_year_days`), none in a year the record cuts, the days of the years used and a higher flood of a year left out are told, `usable_years`, `record_cut_years` and `annual_extremes` public | accepted | 2026-12-24 |
 
 ## Inherited records of Hydrolog
 

@@ -1,6 +1,6 @@
 {
   "command": "series frequency",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -423,7 +423,8 @@
           },
           "incomplete_years": null,
           "fit_method": "l_moments",
-          "source": "values"
+          "source": "values",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -473,7 +474,7 @@
           }
         ]
       },
-      "sha256": "74a12abbe7437d46e66b76dc2dc8ac5d96df78087952e0346ccd84de799335a7"
+      "sha256": "4e0fd064293ec981de643d4eeeff5acfbb4b85516d76c547afebbd0d119717ab"
     },
     {
       "name": "example-2",
@@ -609,7 +610,8 @@
           },
           "incomplete_years": [],
           "fit_method": "l_moments",
-          "source": "daily"
+          "source": "daily",
+          "years_with_missing_days": []
         },
         "notices": [
           {
@@ -626,7 +628,7 @@
           }
         ]
       },
-      "sha256": "d70a598febad930157e782504201a850c3d06c738ff399519e7a801aba30c898"
+      "sha256": "b1cde96589170974f51c22aae97d336aa8c382f26b110e9ce2f8abf4b6c3a1b5"
     },
     {
       "name": "example-3",
@@ -950,7 +952,8 @@
           },
           "incomplete_years": [],
           "fit_method": "l_moments",
-          "source": "half_years"
+          "source": "half_years",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -1020,7 +1023,7 @@
           }
         ]
       },
-      "sha256": "c7c7938e2e6d0eee805a1397af45d88183cb56f4853fedccae2ff424d5edf28e"
+      "sha256": "d767f41c097c32d3b5460501ae212cb604fad75a9ba6ef60ef9626cef3c250ba"
     },
     {
       "name": "branch-1",
@@ -2348,7 +2351,8 @@
           },
           "incomplete_years": [],
           "fit_method": "all",
-          "source": "daily"
+          "source": "daily",
+          "years_with_missing_days": []
         },
         "notices": [
           {
@@ -2630,7 +2634,7 @@
           }
         ]
       },
-      "sha256": "b705d743ae9f9aa778c1461df7ef856b9ac774b6ca7ae24f53343f59fb0ebf6a",
+      "sha256": "18b636c75219a47a9472a1b34e5010c6633f615562e98e3c70e2e1d711277ffa",
       "iterative": "scipy.optimize.minimize (Nelder-Mead) of the maximum likelihood and scipy.optimize.minimize (Nelder-Mead) of the least squares; scipy.optimize.brentq of the GEV shape of the L-moments, also in the parametric bootstrap of the A² critical values"
     },
     {
@@ -3132,7 +3136,8 @@
           },
           "incomplete_years": [],
           "fit_method": "l_moments",
-          "source": "half_years"
+          "source": "half_years",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -3203,7 +3208,7 @@
           }
         ]
       },
-      "sha256": "63507521afb7a14c8d506c161cc089a257001e73e442490465f9b37be747a64f"
+      "sha256": "5a487e611eb332bcf9a31d0276b1074f8b946ae0ba0a7a6e035556d779c36648"
     },
     {
       "name": "branch-4",
@@ -3332,7 +3337,8 @@
           },
           "incomplete_years": [],
           "fit_method": "l_moments",
-          "source": "half_years"
+          "source": "half_years",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -3375,7 +3381,7 @@
           }
         ]
       },
-      "sha256": "63a165361dbf2d1cddd8309f14787458e4041766bb01a7ccb91d6663fc94fab9"
+      "sha256": "c4fe9295532309d1f92dc6ce69a651b927a69c2b665626316c9fdd9ee4488bbe"
     },
     {
       "name": "branch-5",
@@ -3779,7 +3785,8 @@
           },
           "incomplete_years": null,
           "fit_method": "l_moments",
-          "source": "values"
+          "source": "values",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -3852,7 +3859,7 @@
           }
         ]
       },
-      "sha256": "e5b397aee248d76d9aa2175c2d55bf451e8519b034e3112ed97d804a66aa4068"
+      "sha256": "66a3c2d0c72e5804ebc131e781466ed2e2e4e155a3bb134d5c5a043cba98ba94"
     },
     {
       "name": "branch-6",
@@ -4176,7 +4183,8 @@
           },
           "incomplete_years": null,
           "fit_method": "l_moments",
-          "source": "values"
+          "source": "values",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -4185,7 +4193,7 @@
           }
         ]
       },
-      "sha256": "b261b20ab4163932838a8f7e3633b00e1e1e37fc9db4d37f6796e75554733593"
+      "sha256": "eccb8d79503dd5c857314c7e909d9acda96111e6bae8b3724c8c02579a49ba2a"
     },
     {
       "name": "distribution-pearson3",
@@ -4418,7 +4426,8 @@
           },
           "incomplete_years": null,
           "fit_method": "l_moments",
-          "source": "values"
+          "source": "values",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -4442,7 +4451,7 @@
           }
         ]
       },
-      "sha256": "feb23108871510c5424df9013ab857a10721db017a565914ffae29526d3c6cbf"
+      "sha256": "bda29aafb96759bd29ee28a020a4879e6ab21a636ef18514b2c1d17ccb85942f"
     },
     {
       "name": "distribution-weibull",
@@ -4675,7 +4684,8 @@
           },
           "incomplete_years": null,
           "fit_method": "l_moments",
-          "source": "values"
+          "source": "values",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -4710,7 +4720,7 @@
           }
         ]
       },
-      "sha256": "9d9ebe1038260b7b57f892a642ef80383cbfce8fa210b05ebfc4b13f709d5f4e"
+      "sha256": "0ebef5417cf0167b6a3a13c48f919badb92a621517dde60421ec5f4cbe459b99"
     },
     {
       "name": "fit-method-mle",
@@ -5072,7 +5082,8 @@
           },
           "incomplete_years": null,
           "fit_method": "mle",
-          "source": "values"
+          "source": "values",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -5108,7 +5119,7 @@
           }
         ]
       },
-      "sha256": "3df63b96b27a476cf5d789e8c6fe98a4ae5c1cdf28671dc375d47197cf1966c6",
+      "sha256": "b55728a8e0756680f8f66a5eb9e4de7b7cd4f83742899b360129d336800c549e",
       "iterative": "scipy.optimize.minimize (Nelder-Mead) of the maximum likelihood"
     },
     {
@@ -5447,7 +5458,8 @@
           },
           "incomplete_years": null,
           "fit_method": "moments",
-          "source": "values"
+          "source": "values",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -5541,7 +5553,7 @@
           }
         ]
       },
-      "sha256": "4d18cc47e26eefc0d63cf407b512c565521533b9b938f13012f4119a804144af",
+      "sha256": "8521afe4f809eae65a4ef06fc3eaf81a91532bc9090bcaf2a9d7db9d4f6dd3b2",
       "iterative": "scipy.optimize.brentq of the GEV shape of the moments (the GEV and the Weibull fitted as a reversed GEV)"
     },
     {
@@ -5880,7 +5892,8 @@
           },
           "incomplete_years": null,
           "fit_method": "least_squares",
-          "source": "values"
+          "source": "values",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -5974,7 +5987,7 @@
           }
         ]
       },
-      "sha256": "968d2d726a134feef23abbe14d46560c3de1fe652e29ede7706555ae812bedc6",
+      "sha256": "569b7f8deda2d4a4d6ba523f192d7989a73f5021219a57c47bd701bdd9b0af1c",
       "iterative": "scipy.optimize.minimize (Nelder-Mead) of the least squares"
     },
     {
@@ -6889,7 +6902,8 @@
           },
           "incomplete_years": null,
           "fit_method": "all",
-          "source": "values"
+          "source": "values",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -7136,7 +7150,7 @@
           }
         ]
       },
-      "sha256": "03258bd78b46a26514b715d8d5db7660fe329b4cb7d5937e5d7d3d27e36e68c2",
+      "sha256": "49d8871d3222c0738914556161c1b77559cdc23b48c1b7b637c42e332dd5a52e",
       "iterative": "scipy.optimize.minimize (Nelder-Mead) of the maximum likelihood and scipy.optimize.minimize (Nelder-Mead) of the least squares; scipy.optimize.brentq of the GEV shape of the L-moments, also in the parametric bootstrap of the A² critical values"
     },
     {
@@ -7467,7 +7481,8 @@
           },
           "incomplete_years": null,
           "fit_method": "l_moments",
-          "source": "values"
+          "source": "values",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -7534,7 +7549,7 @@
           }
         ]
       },
-      "sha256": "882676b547e32b25c7177a310a19f1791cc35074f1dcbcc6b6e6988b9d80a80d",
+      "sha256": "0c9fe5056da34f6d413fd174af8d057843ab32d61fbaf72d62e4236d3b4fc240",
       "iterative": "scipy.optimize.brentq of the GEV shape of the L-moments, also in the parametric bootstrap of the A² critical values"
     },
     {
@@ -7651,7 +7666,8 @@
           },
           "incomplete_years": [],
           "fit_method": "l_moments",
-          "source": "half_years"
+          "source": "half_years",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -7680,7 +7696,7 @@
           }
         ]
       },
-      "sha256": "cb688a8459a8ff2e8ff03895225385601e9cd4c0675f9d51f3c458b3f26231a0"
+      "sha256": "1727fbc704d901ae695403e26e471aa8e51c1f3c0542717292e7b54ee1275e99"
     },
     {
       "name": "half-years-inline",
@@ -7860,7 +7876,8 @@
           },
           "incomplete_years": [],
           "fit_method": "l_moments",
-          "source": "half_years"
+          "source": "half_years",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -7877,7 +7894,7 @@
           }
         ]
       },
-      "sha256": "b1574a4f85795f527660b0de9377464a1715ac0842773f1e88442a988cf70e42"
+      "sha256": "6df3a60143cbadd7b0583eeeef5fe78ed1500af0a51ac877427c5224577c4155"
     },
     {
       "name": "half-years-period",
@@ -7989,7 +8006,8 @@
           },
           "incomplete_years": [],
           "fit_method": "l_moments",
-          "source": "half_years"
+          "source": "half_years",
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -8018,7 +8036,7 @@
           }
         ]
       },
-      "sha256": "4d2a1935074bfa572a47ff8a20c2e75d7cec2e8901e27261364fe0b435dbd7f4"
+      "sha256": "b3bf8b54fcae9d16ed48d0b3dac1fa1edf689d470b5d0413df7cbca5b064a09c"
     },
     {
       "name": "error-return-period-not-above-1",
@@ -8134,6 +8152,473 @@
         }
       },
       "sha256": "ae97e16c51dc9be73a49e76aa0a868c24d239e5bda980dd160f94d3ac9c5b5c6"
+    },
+    {
+      "name": "years-with-gaps",
+      "options": {
+        "input_file": "gaps.csv",
+        "value_column": "Q",
+        "date_column": "date",
+        "distribution": "gev"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-frequency/1",
+          "n_years": 3,
+          "annual_maxima": [
+            94.97,
+            38.14,
+            70.88
+          ],
+          "hydrological_years": [
+            2021,
+            2022,
+            2023
+          ],
+          "best_distribution": "gev",
+          "distributions": [
+            {
+              "distribution_name": "gev",
+              "fit_method": "l_moments",
+              "parameters": {
+                "shape": 0.5783001800548988,
+                "loc": 60.99792560937644,
+                "scale": 37.21925437125968
+              },
+              "return_periods": [
+                2.0,
+                5.0,
+                10.0,
+                20.0,
+                50.0,
+                100.0,
+                500.0,
+                1000.0
+              ],
+              "quantiles": [
+                73.29054007575385,
+                98.32428213582875,
+                107.84192250729039,
+                113.80607429546441,
+                118.61810134944093,
+                120.85702691353842,
+                123.58735821746671,
+                124.17234408115077
+              ],
+              "densities": [
+                0.011510083160867898,
+                0.011418799628030924,
+                0.009361345672504495,
+                0.007294385662098662,
+                0.005079838776491845,
+                0.0038228515548804796,
+                0.0019516008682204443,
+                0.0014581089276137387
+              ],
+              "exceedance_probabilities": [
+                0.5,
+                0.2,
+                0.1,
+                0.05,
+                0.02,
+                0.01,
+                0.002,
+                0.001
+              ],
+              "ks_statistic": 0.23903163839853203,
+              "ks_p_value": 0.9818102626656328,
+              "ks_valid": false,
+              "ad_statistic": 0.22487116264775686,
+              "ad_critical_values": {
+                "15%": 0.8237852741665507,
+                "10%": 1.0256813907460045,
+                "5%": 1.4204960203495396,
+                "2.5%": 1.7697380544113481,
+                "1%": 2.103956795216222
+              },
+              "aic": 34.02350466853629,
+              "intervals": [
+                {
+                  "confidence_level": 0.95,
+                  "ci_method": "parametric_bootstrap",
+                  "ci_lower": [
+                    15.029187359207016,
+                    39.20549151591223,
+                    48.99938029757762,
+                    56.49693545871401,
+                    60.070095527130704,
+                    61.18035720679542,
+                    62.500366322197834,
+                    63.380857532340706
+                  ],
+                  "ci_upper": [
+                    110.75497064326525,
+                    123.53967640790927,
+                    137.5116511393327,
+                    168.66099780940664,
+                    246.6005085245846,
+                    354.4200444090243,
+                    912.7058854979978,
+                    1517.3621125244215
+                  ],
+                  "ci_samples": 999
+                }
+              ],
+              "ad_inconclusive_levels": []
+            }
+          ],
+          "empirical": {
+            "values_sorted": [
+              94.97,
+              70.88,
+              38.14
+            ],
+            "exceedance_prob": [
+              0.25,
+              0.5,
+              0.75
+            ],
+            "return_periods": [
+              4.0,
+              2.0,
+              1.3333333333333333
+            ]
+          },
+          "incomplete_years": [
+            2019,
+            2020
+          ],
+          "fit_method": "l_moments",
+          "source": "daily",
+          "years_with_missing_days": [
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 10,
+              "total": 1673,
+              "first_date": "2021-03-10"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "record_cuts_years",
+            "details": {
+              "years": [
+                2019
+              ],
+              "first_date": "2019-01-01",
+              "last_date": "2023-10-31"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_years_left_out",
+            "details": {
+              "count": 1,
+              "minimum": 300,
+              "years": [
+                2020
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "years_with_missing_days",
+            "details": {
+              "count": 2,
+              "total": 3,
+              "years": [
+                2021,
+                2022
+              ],
+              "days_with_data": [
+                355,
+                360
+              ],
+              "fewest_days": 355
+            }
+          },
+          {
+            "level": "warning",
+            "code": "extreme_left_out",
+            "details": {
+              "statistic": "max",
+              "years": [
+                2020
+              ],
+              "values": [
+                122.34
+              ],
+              "dates": [
+                "2020-06-24"
+              ],
+              "days_with_data": [
+                279
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "small_sample",
+            "details": {
+              "years": 3,
+              "minimum": 10
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ks_test_approximate"
+          }
+        ]
+      },
+      "sha256": "344dd433c76212e579cfb8075ad6f00d88118920e6321ad2808124545c8db31c"
+    },
+    {
+      "name": "lower-limit",
+      "options": {
+        "input_file": "gaps.csv",
+        "value_column": "Q",
+        "date_column": "date",
+        "distribution": "gev",
+        "min_year_days": 200
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-frequency/1",
+          "n_years": 4,
+          "annual_maxima": [
+            122.34,
+            94.97,
+            38.14,
+            70.88
+          ],
+          "hydrological_years": [
+            2020,
+            2021,
+            2022,
+            2023
+          ],
+          "best_distribution": "gev",
+          "distributions": [
+            {
+              "distribution_name": "gev",
+              "fit_method": "l_moments",
+              "parameters": {
+                "shape": 0.39124511963238096,
+                "loc": 69.3115137745372,
+                "scale": 42.78009255520228
+              },
+              "return_periods": [
+                2.0,
+                5.0,
+                10.0,
+                20.0,
+                50.0,
+                100.0,
+                500.0,
+                1000.0
+              ],
+              "quantiles": [
+                83.9186441627742,
+                117.8513259008963,
+                133.32135983884913,
+                144.44833737824175,
+                154.89791509918575,
+                160.57674648894326,
+                169.03875590838658,
+                171.32431837574438
+              ],
+              "densities": [
+                0.009350396063468318,
+                0.007504051489607834,
+                0.005346273643716784,
+                0.003641036026906633,
+                0.0021300714070232574,
+                0.0014067312965533529,
+                0.0005310583708252314,
+                0.0003484908436790947
+              ],
+              "exceedance_probabilities": [
+                0.5,
+                0.2,
+                0.1,
+                0.05,
+                0.02,
+                0.01,
+                0.002,
+                0.001
+              ],
+              "ks_statistic": 0.1675850719747144,
+              "ks_p_value": 0.9987371238346037,
+              "ks_valid": false,
+              "ad_statistic": 0.17451848850422813,
+              "ad_critical_values": {
+                "15%": 0.4015518922246677,
+                "10%": 0.4462548459811397,
+                "5%": 0.5980541105081731,
+                "2.5%": 5.458872203338983,
+                "1%": 5.584140725562411
+              },
+              "aic": 45.311137117432054,
+              "intervals": [
+                {
+                  "confidence_level": 0.95,
+                  "ci_method": "parametric_bootstrap",
+                  "ci_lower": [
+                    31.468137331763266,
+                    58.42916073990136,
+                    71.58174070254593,
+                    77.87031024584195,
+                    81.3998681655611,
+                    83.93551004987462,
+                    85.87552825172959,
+                    86.008758932086
+                  ],
+                  "ci_upper": [
+                    132.2922808773551,
+                    155.77247561148872,
+                    175.32760208303284,
+                    208.47792691673624,
+                    286.60492807629896,
+                    386.3986255867191,
+                    888.9461496788665,
+                    1392.9926786485576
+                  ],
+                  "ci_samples": 999
+                }
+              ],
+              "ad_inconclusive_levels": [
+                "2.5%",
+                "1%"
+              ]
+            }
+          ],
+          "empirical": {
+            "values_sorted": [
+              122.34,
+              94.97,
+              70.88,
+              38.14
+            ],
+            "exceedance_prob": [
+              0.2,
+              0.4,
+              0.6,
+              0.8
+            ],
+            "return_periods": [
+              5.0,
+              2.5,
+              1.6666666666666667,
+              1.25
+            ]
+          },
+          "incomplete_years": [
+            2019
+          ],
+          "fit_method": "l_moments",
+          "source": "daily",
+          "years_with_missing_days": [
+            {
+              "year": 2020,
+              "days_with_data": 279,
+              "days_in_year": 366
+            },
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 10,
+              "total": 1673,
+              "first_date": "2021-03-10"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "record_cuts_years",
+            "details": {
+              "years": [
+                2019
+              ],
+              "first_date": "2019-01-01",
+              "last_date": "2023-10-31"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "years_with_missing_days",
+            "details": {
+              "count": 3,
+              "total": 4,
+              "years": [
+                2020,
+                2021,
+                2022
+              ],
+              "days_with_data": [
+                279,
+                355,
+                360
+              ],
+              "fewest_days": 279
+            }
+          },
+          {
+            "level": "warning",
+            "code": "small_sample",
+            "details": {
+              "years": 4,
+              "minimum": 10
+            }
+          },
+          {
+            "level": "warning",
+            "code": "ks_test_approximate"
+          },
+          {
+            "level": "warning",
+            "code": "ad_critical_values_inflated",
+            "details": {
+              "distribution": "gev",
+              "share": 0.03403403403403404,
+              "levels": [
+                "2.5%",
+                "1%"
+              ]
+            }
+          }
+        ]
+      },
+      "sha256": "9534e4b2601d7daae3c6a08370fbb712ea3d9454fe3c1a399d4a6a742166f89f"
     }
   ]
 }

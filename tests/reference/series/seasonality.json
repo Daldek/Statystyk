@@ -1,6 +1,6 @@
 {
   "command": "series seasonality",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -18,7 +18,7 @@
           "source": "daily",
           "first_year": 2019,
           "last_year": 2023,
-          "period_years": 3,
+          "period_years": 5,
           "years": [
             {
               "year": 2019,
@@ -31,16 +31,39 @@
               "date": "2020-06-24"
             },
             {
+              "year": 2021,
+              "value": 94.97,
+              "date": "2021-07-18"
+            },
+            {
+              "year": 2022,
+              "value": 38.14,
+              "date": "2022-04-02"
+            },
+            {
               "year": 2023,
               "value": 70.88,
               "date": "2023-09-15"
             }
           ],
-          "mean_day": 188.38535556286845,
-          "mean_date": "07-07",
-          "concentration": 0.6790864544532353,
-          "winter_share": 0.0,
-          "summer_share": 1.0
+          "mean_day": 172.68325543358975,
+          "mean_date": "06-22",
+          "concentration": 0.6089039226247849,
+          "winter_share": 0.2,
+          "summer_share": 0.8,
+          "incomplete_years": [],
+          "years_with_missing_days": [
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
+          ]
         },
         "notices": [
           {
@@ -54,9 +77,9 @@
           },
           {
             "level": "warning",
-            "code": "incomplete_years",
+            "code": "years_with_missing_days",
             "details": {
-              "skipped": 2,
+              "count": 2,
               "total": 5,
               "years": [
                 2021,
@@ -66,17 +89,14 @@
                 355,
                 360
               ],
-              "days_in_year": [
-                365,
-                365
-              ]
+              "fewest_days": 355
             }
           },
           {
             "level": "info",
             "code": "short_reference_period",
             "details": {
-              "years": 3,
+              "years": 5,
               "first_year": 2019,
               "last_year": 2023,
               "minimum": 30
@@ -84,7 +104,7 @@
           }
         ]
       },
-      "sha256": "6643b4e015c1c0fc03cb4fda55ee5a2d00a83be1bfd13decef27b9bc0bea0372"
+      "sha256": "6a20ca94010af8b1b427247d3a971faa9eb460764b07535f3e85e2beabbe05c4"
     },
     {
       "name": "example-2",
@@ -134,7 +154,9 @@
           "mean_date": "09-21",
           "concentration": 0.9595272256503247,
           "winter_share": 0.0,
-          "summer_share": 1.0
+          "summer_share": 1.0,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -149,7 +171,7 @@
           }
         ]
       },
-      "sha256": "4470500704ab86413a75de50fd31a13626f98e91a302d5a46ad4ce1b9d6f2812"
+      "sha256": "45665f54fa665fbae46925358f737aeb5e8e0c706eb5afb3d79d065e4284d3bd"
     },
     {
       "name": "branch-1",
@@ -199,7 +221,9 @@
           "mean_date": "06-22",
           "concentration": 0.6089039226247849,
           "winter_share": 0.2,
-          "summer_share": 0.8
+          "summer_share": 0.8,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -214,7 +238,7 @@
           }
         ]
       },
-      "sha256": "ee5efd0e2fa70a5c737691fcea085171723bba469f31a4a4d87f49058fccdce3"
+      "sha256": "9026ed30d9bba4685969a5dc568a7383309ea3ed89811b5f57927300af326d9f"
     },
     {
       "name": "branch-2",
@@ -264,7 +288,9 @@
           "mean_date": "09-24",
           "concentration": 0.9520795120610084,
           "winter_share": 0.0,
-          "summer_share": 1.0
+          "summer_share": 1.0,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -279,7 +305,7 @@
           }
         ]
       },
-      "sha256": "76c97719abcd13c0fd2c21dbd44a630293a9ffc99ae30c8782d0362e8e382206"
+      "sha256": "025df225a4e5e21723428e3f5f064b2b84c1968e84d48a3be3d477571a7312e3"
     },
     {
       "name": "branch-3",
@@ -329,7 +355,9 @@
           "mean_date": "07-24",
           "concentration": 0.9851035725821853,
           "winter_share": 0.0,
-          "summer_share": 1.0
+          "summer_share": 1.0,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -344,7 +372,7 @@
           }
         ]
       },
-      "sha256": "47e2a5eefb6f1e488432d53695c850eda5d835922543520274efb67a28390bdb"
+      "sha256": "6ddf93a6174b94be2f7c22cb3bce5844fdde11554a2a64dc958ccb2f1a3ca049"
     },
     {
       "name": "branch-4",
@@ -444,7 +472,9 @@
           "mean_date": "02-16",
           "concentration": 0.5923996981891789,
           "winter_share": 0.8666666666666667,
-          "summer_share": 0.13333333333333333
+          "summer_share": 0.13333333333333333,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -459,7 +489,7 @@
           }
         ]
       },
-      "sha256": "460bf93680f9cb5544b9c2927f5e1d43a016b814646d3e67bb051e8c731ea32f"
+      "sha256": "d5087ff0f11e26cbca9ecbfa8c4b7a9641e1268683c4cc2a212b65a0e09d19f2"
     },
     {
       "name": "branch-5",
@@ -531,7 +561,9 @@
           "mean_date": "09-27",
           "concentration": 0.9972395210439235,
           "winter_share": 0.0,
-          "summer_share": 1.0
+          "summer_share": 1.0,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -546,7 +578,7 @@
           }
         ]
       },
-      "sha256": "c4006d3450bd25a90abf8959601a3999be4326ed84c34d3100d9efae64e8971f"
+      "sha256": "e8ec6920917bace4138c52b2f1bea31495d170f51874b0f9be89a1389987939f"
     },
     {
       "name": "branch-6",
@@ -637,7 +669,9 @@
           "mean_date": "02-03",
           "concentration": 1.0,
           "winter_share": 1.0,
-          "summer_share": 0.0
+          "summer_share": 0.0,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -662,7 +696,7 @@
           }
         ]
       },
-      "sha256": "d3d1200021a58e94486828656431c873fa39e002eb5b8720cbea8a9092d2a72f"
+      "sha256": "23eb3b83092da06f4cf55196034f15d9a61b91b4ed3aaa65fed887b369310e93"
     },
     {
       "name": "branch-7",
@@ -758,7 +792,9 @@
           "mean_date": "10-13",
           "concentration": 0.9322892131745133,
           "winter_share": 0.5,
-          "summer_share": 0.5
+          "summer_share": 0.5,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -773,7 +809,7 @@
           }
         ]
       },
-      "sha256": "1150be86faf3f9c08a7862392c0e9657089dd34f036d55b06633f0b36ef2ea21"
+      "sha256": "90b0decd14ce75f80f5a6621fa62505a19816eb6a1ac8f54b6e12357722e72ca"
     },
     {
       "name": "branch-8",
@@ -986,7 +1022,9 @@
           "mean_date": "09-28",
           "concentration": 0.9963445969320296,
           "winter_share": 0.0,
-          "summer_share": 1.0
+          "summer_share": 1.0,
+          "incomplete_years": [],
+          "years_with_missing_days": []
         },
         "notices": [
           {
@@ -1001,7 +1039,7 @@
           }
         ]
       },
-      "sha256": "68bccc68d5a9cceeb8e6aa3cade247ec4cd65d9702ede3263c5387cd8eec4ef0"
+      "sha256": "d3df08a89a8b55d73b1a99493898acbf1363f520c787d3b72a51a9e6dff9bd0f"
     },
     {
       "name": "half-years-parameter-h",
@@ -1050,7 +1088,9 @@
           "mean_date": "06-22",
           "concentration": 0.6089039226247849,
           "winter_share": 0.2,
-          "summer_share": 0.8
+          "summer_share": 0.8,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -1065,7 +1105,7 @@
           }
         ]
       },
-      "sha256": "70ef6ed74de57955c8be06984dee831d5c16bee35b4d6cd822025c10eab89f60"
+      "sha256": "966dbe472ab48d24abcc2d5be090284bc2f7eed48e98f21355deb534bc8af73d"
     },
     {
       "name": "half-years-parameter-t",
@@ -1115,7 +1155,9 @@
           "mean_date": "01-17",
           "concentration": 0.9885790934381717,
           "winter_share": 1.0,
-          "summer_share": 0.0
+          "summer_share": 0.0,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -1130,7 +1172,7 @@
           }
         ]
       },
-      "sha256": "b77d5e1f113c748df94357283731fbf5578174282037d6994962014e648216c9"
+      "sha256": "c0ad457322c1cd0029470f574b717fbd4e4f93f01ab8acc2a0d7bbb34d8d8d22"
     },
     {
       "name": "half-years-inline",
@@ -1247,7 +1289,9 @@
           "mean_date": "04-10",
           "concentration": 0.5328973992339949,
           "winter_share": 0.5,
-          "summer_share": 0.5
+          "summer_share": 0.5,
+          "incomplete_years": null,
+          "years_with_missing_days": null
         },
         "notices": [
           {
@@ -1262,7 +1306,7 @@
           }
         ]
       },
-      "sha256": "215ee60c892334dfd623bac5525a7d7e37de848ff97ec7185ad863efedd77e5e"
+      "sha256": "7b2c3db312887fc26981cd46e2843bdc474c121a9e1ea33b645946e63d0de53f"
     },
     {
       "name": "daily-minimum-period",
@@ -1282,20 +1326,43 @@
           "parameter": "Q",
           "source": "daily",
           "first_year": 2020,
-          "last_year": 2020,
-          "period_years": 1,
+          "last_year": 2022,
+          "period_years": 3,
           "years": [
             {
               "year": 2020,
               "value": 1.54,
               "date": "2020-10-06"
+            },
+            {
+              "year": 2021,
+              "value": 1.48,
+              "date": "2021-10-09"
+            },
+            {
+              "year": 2022,
+              "value": 0.52,
+              "date": "2022-08-25"
             }
           ],
-          "mean_day": 279.42725409836066,
-          "mean_date": "10-06",
-          "concentration": 1.0,
+          "mean_day": 266.57657551654466,
+          "mean_date": "09-24",
+          "concentration": 0.9381625498240184,
           "winter_share": 0.0,
-          "summer_share": 1.0
+          "summer_share": 1.0,
+          "incomplete_years": [],
+          "years_with_missing_days": [
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
+          ]
         },
         "notices": [
           {
@@ -1309,9 +1376,9 @@
           },
           {
             "level": "warning",
-            "code": "incomplete_years",
+            "code": "years_with_missing_days",
             "details": {
-              "skipped": 2,
+              "count": 2,
               "total": 3,
               "years": [
                 2021,
@@ -1321,25 +1388,22 @@
                 355,
                 360
               ],
-              "days_in_year": [
-                365,
-                365
-              ]
+              "fewest_days": 355
             }
           },
           {
             "level": "info",
             "code": "short_reference_period",
             "details": {
-              "years": 1,
+              "years": 3,
               "first_year": 2020,
-              "last_year": 2020,
+              "last_year": 2022,
               "minimum": 30
             }
           }
         ]
       },
-      "sha256": "9e040b70b907b2a2eebb0a96ac6983bb031ca537e8b1e75ef23575c6055970e5"
+      "sha256": "da59d4c6b4435ca900538310dcd611b46114460c22aedef2d36aa1ee17d8476e"
     },
     {
       "name": "inline-daily",
@@ -2100,7 +2164,9 @@
           "mean_date": "03-31",
           "concentration": 1.0,
           "winter_share": 1.0,
-          "summer_share": 0.0
+          "summer_share": 0.0,
+          "incomplete_years": [],
+          "years_with_missing_days": []
         },
         "notices": [
           {
@@ -2115,7 +2181,7 @@
           }
         ]
       },
-      "sha256": "f7dad2d05abe0ba178f999c24ff98b50a8f2ea9d854bd14c7c9221e9e73b3933"
+      "sha256": "530af3e2e0b3e2ac9a5e4228bb5147f0925605fa131328807e0ef6eb3dac0286"
     },
     {
       "name": "error-no-complete-years",
@@ -2254,11 +2320,150 @@
             "reason": "no_complete_years",
             "incomplete_years": [
               2023
-            ]
+            ],
+            "min_year_days": 300
           }
         }
       },
-      "sha256": "19227eda64e61aac3dded73c0a1e09cc2e0420c194291b9646e06d19147227ca"
+      "sha256": "40b35de609f6581624adf5b69ebb86ee1ea542e73ed1dea185b2bddd78a4fad3"
+    },
+    {
+      "name": "years-with-gaps",
+      "options": {
+        "input_file": "gaps.csv",
+        "value_column": "Q",
+        "date_column": "date"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "statystyk-series-seasonality/1",
+          "statistic": "max",
+          "parameter": "Q",
+          "source": "daily",
+          "first_year": 2021,
+          "last_year": 2023,
+          "period_years": 3,
+          "years": [
+            {
+              "year": 2021,
+              "value": 94.97,
+              "date": "2021-07-18"
+            },
+            {
+              "year": 2022,
+              "value": 38.14,
+              "date": "2022-04-02"
+            },
+            {
+              "year": 2023,
+              "value": 70.88,
+              "date": "2023-09-15"
+            }
+          ],
+          "mean_day": 193.9035539850691,
+          "mean_date": "07-13",
+          "concentration": 0.42146061205723173,
+          "winter_share": 0.3333333333333333,
+          "summer_share": 0.6666666666666666,
+          "incomplete_years": [
+            2019,
+            2020
+          ],
+          "years_with_missing_days": [
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 10,
+              "total": 1673,
+              "first_date": "2021-03-10"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "record_cuts_years",
+            "details": {
+              "years": [
+                2019
+              ],
+              "first_date": "2019-01-01",
+              "last_date": "2023-10-31"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_years_left_out",
+            "details": {
+              "count": 1,
+              "minimum": 300,
+              "years": [
+                2020
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "years_with_missing_days",
+            "details": {
+              "count": 2,
+              "total": 3,
+              "years": [
+                2021,
+                2022
+              ],
+              "days_with_data": [
+                355,
+                360
+              ],
+              "fewest_days": 355
+            }
+          },
+          {
+            "level": "warning",
+            "code": "extreme_left_out",
+            "details": {
+              "statistic": "max",
+              "years": [
+                2020
+              ],
+              "values": [
+                122.34
+              ],
+              "dates": [
+                "2020-06-24"
+              ],
+              "days_with_data": [
+                279
+              ]
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2021,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "ac883e8e15d55f2ebc03f90c70cd85c1712377b33721909ff12a70959e4cd6e9"
     }
   ]
 }

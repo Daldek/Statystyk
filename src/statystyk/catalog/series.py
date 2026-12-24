@@ -25,6 +25,7 @@ from statystyk.catalog._series import (
     HALF_YEAR_ONE_OF,
     HALF_YEARS,
     INPUT_FILE,
+    MIN_YEAR_DAYS_OPTION,
     PERIOD_OPTIONS,
     SERIES_DOCUMENT,
     SERIES_DOCUMENT_PL,
@@ -122,19 +123,19 @@ _ANNUAL_ONE_OF = (("values",), ("input_file", "value_column"), *HALF_YEAR_ONE_OF
 # Series whose values are not dated: annual maxima or a series ordered in time.
 _UNDATED_ONE_OF = (("values",), ("input_file", "value_column"))
 
-# The series of annual maxima: the maxima themselves, or a daily series whose complete
+# The series of annual maxima: the maxima themselves, or a daily series whose
 # hydrological years give them.
 _ANNUAL_VALUES = replace(
     VALUES,
     description_pl=(
         "Szereg w kolejności czasowej: maksima roczne (bez `dates`) albo wartości "
-        "dobowe (z `dates`; maksima roczne są wtedy wybierane dla kompletnych lat "
-        "hydrologicznych XI–X). Długie szeregi podawaj w pliku (`input_file`)."
+        "dobowe (z `dates`; maksima roczne są wtedy wybierane z lat hydrologicznych "
+        "XI–X, zob. `min_year_days`). Długie szeregi podawaj w pliku (`input_file`)."
     ),
     description=(
         "Series in time order: annual maxima (without `dates`) or daily values (with "
-        "`dates`; the annual maxima are then taken for the complete hydrological years "
-        "Nov–Oct). Give long series in a file (`input_file`)."
+        "`dates`; the annual maxima are then taken of the hydrological years Nov–Oct, "
+        "see `min_year_days`). Give long series in a file (`input_file`)."
     ),
 )
 _ANNUAL_DATES = replace(
@@ -267,7 +268,7 @@ COMMANDS: tuple[Command, ...] = (
             "or all at once) and gives quantiles with `intervals` and goodness-of-fit "
             "(KS, A², AIC). Use for design discharges; low flows are Hydrolog's."
         ),
-        computation_version=2,
+        computation_version=3,
         result_schema="statystyk-series-frequency/1",
         cardinality="bounded",
         rules=(
@@ -276,7 +277,7 @@ COMMANDS: tuple[Command, ...] = (
                 "`half_year_file`."
             ),
             (
-                "Check `notices`: `incomplete_years`, under 30 years, "
+                "Check `notices`: `extreme_left_out`, under 30 years, "
                 "`interval_not_computed`."
             ),
             (
@@ -290,7 +291,7 @@ COMMANDS: tuple[Command, ...] = (
                 "`half_year_file`."
             ),
             (
-                "Sprawdź `notices`: `incomplete_years`, próby krótsze niż 30 lat, "
+                "Sprawdź `notices`: `extreme_left_out`, próby krótsze niż 30 lat, "
                 "`interval_not_computed`."
             ),
             (
@@ -397,6 +398,7 @@ COMMANDS: tuple[Command, ...] = (
             ),
             _RETURN_PERIODS,
             *PERIOD_OPTIONS,
+            MIN_YEAR_DAYS_OPTION,
             _CONFIDENCE_LEVEL,
             ATTRIBUTION,
         ),
@@ -639,7 +641,7 @@ COMMANDS: tuple[Command, ...] = (
             "ciągu) dwustronnymi testami Manna-Whitneya U i Kołmogorowa-Smirnowa dla "
             "dwóch prób; test Pettitta wskazuje najbardziej prawdopodobny punkt "
             "zmiany. Do sprawdzenia ciągu przed `series frequency`. Lata z "
-            "brakami dni są pomijane."
+            "mniej niż `min_year_days` dniami są pomijane."
         ),
         description=(
             "Compares the annual maxima before and after `split_year` (default: the "
@@ -647,7 +649,7 @@ COMMANDS: tuple[Command, ...] = (
             "Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change "
             "point. Use before `series frequency`."
         ),
-        computation_version=3,
+        computation_version=4,
         result_schema="statystyk-series-homogeneity/1",
         rules=(
             (
@@ -792,6 +794,7 @@ COMMANDS: tuple[Command, ...] = (
                 exclusive_maximum=1,
             ),
             *PERIOD_OPTIONS,
+            MIN_YEAR_DAYS_OPTION,
             ATTRIBUTION,
         ),
         one_of=_ANNUAL_ONE_OF,
@@ -914,30 +917,30 @@ COMMANDS: tuple[Command, ...] = (
             "Compute the mean date and concentration of the annual maxima or minima"
         ),
         description_pl=(
-            "Daty maksimum (albo minimum) rocznego każdego pełnego roku "
+            "Daty maksimum (albo minimum) rocznego każdego roku "
             "hydrologicznego (XI–X) albo z pliku półroczy IMGW-PIB jako kąty na roku: "
             "średni termin, koncentracja r (0 rozproszone, 1 jeden dzień; Bayliss i "
             "Jones 1993, Burn 1997) i udziały półrocza zimowego (XI–IV) i letniego "
             "(V–X). Same wartości: `hydrolog stats characteristic`."
         ),
         description=(
-            "Dates of the annual maximum (or minimum) of each complete hydrological "
+            "Dates of the annual maximum (or minimum) of each hydrological "
             "year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: "
             "their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones "
             "1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer "
             "(May–Oct) half-years. For the values use `hydrolog stats characteristic`."
         ),
-        computation_version=2,
+        computation_version=3,
         result_schema="statystyk-series-seasonality/1",
         cardinality="bounded",
         rules=(
             "Give a daily series with dates or `half_year_file`.",
-            "A daily series skips years with a missing day.",
+            "A daily series skips years with under `min_year_days` days.",
             "`mean_day` counts from 1 January.",
         ),
         rules_pl=(
             "Podaj szereg dobowy z datami albo `half_year_file`.",
-            "Szereg dobowy pomija lata z brakującym dniem.",
+            "Szereg dobowy pomija lata z mniej niż `min_year_days` dniami.",
             "`mean_day` liczy się od 1 stycznia.",
         ),
         errors=_STATION_ERRORS,
@@ -945,12 +948,12 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "source": "daily",
                 "statistic": "max",
-                "period_years": 3,
+                "period_years": 5,
                 "years": [{"year": 2019, "value": 66.83, "date": "2019-05-22"}],
-                "mean_day": 188.385,
-                "mean_date": "07-07",
-                "concentration": 0.679086,
-                "winter_share": 0.0,
+                "mean_day": 172.683,
+                "mean_date": "06-22",
+                "concentration": 0.608904,
+                "winter_share": 0.2,
             },
             {
                 "source": "half_years",
@@ -1007,6 +1010,7 @@ COMMANDS: tuple[Command, ...] = (
                 default="max",
             ),
             *PERIOD_OPTIONS,
+            MIN_YEAR_DAYS_OPTION,
             ATTRIBUTION,
         ),
         one_of=(*DATED_ONE_OF, *HALF_YEAR_ONE_OF),

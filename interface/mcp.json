@@ -3031,7 +3031,7 @@
         "readOnlyHint": true,
         "title": "Compute flood quantiles for return periods from annual maxima"
       },
-      "description": "Compute flood quantiles for return periods from annual maxima\n\nFits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.\n\nPass annual maxima without dates, a daily series with dates or `half_year_file`. Check `notices`: `incomplete_years`, under 30 years, `interval_not_computed`. Rank by `aic`; KS p-value is indicative; a low A² proves nothing at `ad_inconclusive_levels`.",
+      "description": "Compute flood quantiles for return periods from annual maxima\n\nFits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.\n\nPass annual maxima without dates, a daily series with dates or `half_year_file`. Check `notices`: `extreme_left_out`, under 30 years, `interval_not_computed`. Rank by `aic`; KS p-value is indicative; a low A² proves nothing at `ad_inconclusive_levels`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -3163,6 +3163,13 @@
             "minimum": 1,
             "type": "integer"
           },
+          "min_year_days": {
+            "default": 300,
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+            "maximum": 366,
+            "minimum": 1,
+            "type": "integer"
+          },
           "parameter": {
             "default": "Q",
             "description": "The variable of the half-years (`half_year_file` or `half_years`): it picks their columns; it does not change a daily series or values.",
@@ -3197,7 +3204,7 @@
             "type": "string"
           },
           "values": {
-            "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken for the complete hydrological years Nov–Oct). Give long series in a file (`input_file`). Give exactly one of these alternatives: `values` or `input_file` + `value_column` or `half_year_file` or `half_years`.",
+            "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken of the hydrological years Nov–Oct, see `min_year_days`). Give long series in a file (`input_file`). Give exactly one of these alternatives: `values` or `input_file` + `value_column` or `half_year_file` or `half_years`.",
             "items": {
               "type": "number"
             },
@@ -4016,6 +4023,13 @@
             "minimum": 1,
             "type": "integer"
           },
+          "min_year_days": {
+            "default": 300,
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+            "maximum": 366,
+            "minimum": 1,
+            "type": "integer"
+          },
           "parameter": {
             "default": "Q",
             "description": "The variable of the half-years (`half_year_file` or `half_years`): it picks their columns; it does not change a daily series or values.",
@@ -4035,7 +4049,7 @@
             "type": "string"
           },
           "values": {
-            "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken for the complete hydrological years Nov–Oct). Give long series in a file (`input_file`). Give exactly one of these alternatives: `values` or `input_file` + `value_column` or `half_year_file` or `half_years`.",
+            "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken of the hydrological years Nov–Oct, see `min_year_days`). Give long series in a file (`input_file`). Give exactly one of these alternatives: `values` or `input_file` + `value_column` or `half_year_file` or `half_years`.",
             "items": {
               "type": "number"
             },
@@ -5685,7 +5699,7 @@
         "readOnlyHint": true,
         "title": "Compute the mean date and concentration of the annual maxima or minima"
       },
-      "description": "Compute the mean date and concentration of the annual maxima or minima\n\nDates of the annual maximum (or minimum) of each complete hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.\n\nGive a daily series with dates or `half_year_file`. A daily series skips years with a missing day. `mean_day` counts from 1 January.",
+      "description": "Compute the mean date and concentration of the annual maxima or minima\n\nDates of the annual maximum (or minimum) of each hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.\n\nGive a daily series with dates or `half_year_file`. A daily series skips years with under `min_year_days` days. `mean_day` counts from 1 January.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -5752,6 +5766,13 @@
           },
           "last_year": {
             "description": "Last hydrological year of the period; by default the last year with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "min_year_days": {
+            "default": 300,
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+            "maximum": 366,
             "minimum": 1,
             "type": "integer"
           },
