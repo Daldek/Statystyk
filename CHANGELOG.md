@@ -94,6 +94,11 @@ All notable changes to Statystyk. The format follows
 - FORMULAS: the step of the harmonics' time at the turn of a leap year (0.25 days, not
   1.25), and the mean date of single leap-year dates from March to August, one day late.
 
+### Documentation
+
+- The README links the Polish handbook of applied hydrology in Hydrolog's repository,
+  which explains the formulas of Statystyk.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added
