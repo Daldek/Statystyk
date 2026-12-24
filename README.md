@@ -37,6 +37,7 @@ statystyk --version
 ## More
 
 - [Usage guide](https://github.com/Daldek/Statystyk/blob/main/docs/USAGE.md)
+- [Handbook of applied hydrology](https://github.com/Daldek/Hydrolog/blob/main/docs/podrecznik/README.md) (Polish), with Statystyk's formulas explained
 - [Changelog](https://github.com/Daldek/Statystyk/blob/main/CHANGELOG.md)
 - [Licence](https://github.com/Daldek/Statystyk/blob/main/LICENSE)
 
