@@ -24,29 +24,14 @@ PROGRAM = Program(
     missing_file=("series", "trend", "--input-file", "none.csv", "--value-column", "Q"),
     old_names=(
         OldName(
-            ("series", "harmonics", *DAILY, "--first-year", "2021"),
+            ("series", "homogeneity", *DAILY, "--first-year", "2021"),
             "--first-year",
             "--years",
         ),
         OldName(
-            ("series", "harmonics", *DAILY, "--last-year", "2023"),
+            ("series", "homogeneity", *DAILY, "--last-year", "2024"),
             "--last-year",
             "--years",
-        ),
-        OldName(
-            ("series", "trend", *VALUES, "--years", "2001,2002,2003,2004"),
-            "--years",
-            "--value-years",
-        ),
-        OldName(
-            ("series", "duration-curve", *DAILY, "--exceedance-percents", "50"),
-            "--exceedance-percents",
-            "--exceedances-percent",
-        ),
-        OldName(
-            ("series", "mean-vector", "--directions", "10,20"),
-            "--directions",
-            "--directions-deg",
         ),
     ),
 )

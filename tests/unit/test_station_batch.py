@@ -220,7 +220,7 @@ class TestHalfYearsInTheFrequencyCommands:
         daily = run("series homogeneity", **options).to_dict()
         assert daily["result"]["hydrological_years"] == [2019, 2020, 2023]
         with pytest.raises(CalculationError) as short:
-            run("series homogeneity", **options, first_year=2020)
+            run("series homogeneity", **options, years="2020-")
         assert short.value.details["count"] == 2
 
     def test_a_period_needs_years_and_the_sources_exclude_each_other(self, station):
@@ -261,6 +261,8 @@ class TestHalfYearsInTheFrequencyCommands:
         assert from_file["status"] == "ok"
         assert from_file["inputs"]["half_year_file"] == str(path)
         assert inline["inputs"]["half_years"] == records
+        [origin] = from_file.pop("provenance")["inputs"]
+        assert origin["option"] == "half_year_file"
         del from_file["inputs"], inline["inputs"]
         assert inline == from_file
 

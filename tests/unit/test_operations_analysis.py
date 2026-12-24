@@ -905,7 +905,7 @@ class TestConfidenceLevels:
             "series duration-curve", **_DAILY_15Y, confidence_level=[0.95, 0.5]
         ).to_dict()
         result = envelope["result"]
-        percents = result["curve_exceedance_percents"]
+        percents = result["curve_exceedances_percent"]
         assert len(result["annual_median_values"]) == len(percents)
         assert [e["confidence_level"] for e in result["intervals"]] == [0.95, 0.5]
         for entry in result["intervals"]:

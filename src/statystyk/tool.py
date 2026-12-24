@@ -54,7 +54,7 @@ TOOL: Final = Tool(
     attribution=Attribution.from_lines,
     port=8071,
     # the options renamed under Nogat AGI §3 keep their old names for one minor
-    removed_in="0.6.0",
+    removed_in="0.7.0",
     error_texts_pl=ERROR_TEXTS_PL,
     guide=GUIDE,
     # The command line shows the bounds of the first level of `intervals` beside the
