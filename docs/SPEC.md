@@ -1,12 +1,11 @@
 # Statystyk — specification
 
 **Date:** 2026-12-13
-**Status:** living specification of version `0.3.0` (tag `v0.3.0`, 2026-12-23) and of
-the unreleased changes of the [CHANGELOG](../CHANGELOG.md): the
+**Status:** living specification of version `0.4.0` (tag `v0.4.0`, 2026-12-24): the
 general statistics cut from Hydrolog `0.12.0`;
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependency:** Szkarpawa `v0.6.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependency:** Szkarpawa `v0.7.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `statystyk-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
 `szkarpawa.testing` (corpus, formulas). NumPy and SciPy for the computations.
@@ -395,7 +394,8 @@ or the file `STATYSTYK_FRONT_KEY_FILE` names. `config show` lists each with its 
 `0.1.0` is the first release, tagged on 2026-12-07; `0.2.0` (2026-12-07) adds the
 rose, the mean vector and the joint table ([ADR-002](decisions/002-direction-rose-mean-vector-joint-frequency.md)); `0.2.1` (2026-12-08) only re-pins
 Szkarpawa `v0.4.0`; `0.2.2` (2026-12-18) re-pins `v0.5.0`; `0.3.0` (2026-12-23) makes
-the library that other tools import public. Semantic versioning (REL-1.1):
+the library that other tools import public; `0.4.0` (2026-12-24) counts a hydrological
+year from 300 days with a value. Semantic versioning (REL-1.1):
 in 0.y a minor release may break the interface. A new command, option or optional
 result field is additive within a result schema's `/1` (AGI-4.1); a removed or renamed
 one is a new schema version and a minor release of 0.y.
