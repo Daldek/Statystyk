@@ -8,6 +8,11 @@ All notable changes to Statystyk. The format follows
 
 ### The data model: both names are read (Nogat DAT)
 
+- `hydrological_year`, `hydrological_year_start` and `days_in_hydrological_year` are
+  public: the year that ends on 31 October, for every tool (DAT-3.4). They pass Nogat's
+  reference cases.
+- A series may carry `provider_year`, the year as its provider counts it: a column beside
+  `year`, which the statistics keep using.
 - A series `hydrolog-series/1` may name its `provider`, `station_code` (or `station`),
   `dataset` and `interval`. A field the reader does not know no longer refuses the file:
   it is passed over, with the notice `unknown_field` when the series is a file of its own.
