@@ -1742,7 +1742,7 @@
     },
     "/series/frequency": {
       "post": {
-        "description": "Fits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.\n\nRules: Pass annual maxima without dates, a daily series with dates or `half_year_file`. Check `notices`: `extreme_left_out`, under 30 years, `interval_not_computed`. Rank by `aic`; KS p-value is indicative; a low A² proves nothing at `ad_inconclusive_levels`.\n\nExample: statystyk series frequency --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --distribution all --return-periods 10,50,100",
+        "description": "Fits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.\n\nRules: Pass annual maxima without dates, a daily series with dates or `half_year_file`. Check `notices`: `extreme_left_out`, under 30 years, `interval_not_computed`. Rank by `aic`; KS p-value is indicative; a low A² proves nothing at `ad_inconclusive_levels`.\n\nExample: statystyk series frequency --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --distribution all --return-periods-years 10,50,100",
         "operationId": "statystyk_series_frequency",
         "requestBody": {
           "content": {
@@ -1752,7 +1752,7 @@
                 "examples": [
                   {
                     "distribution": "all",
-                    "return_periods": [
+                    "return_periods_years": [
                       10,
                       50,
                       100
@@ -1769,7 +1769,7 @@
                       0.95,
                       0.68
                     ],
-                    "return_periods": [
+                    "return_periods_years": [
                       10,
                       100
                     ]
@@ -1880,7 +1880,7 @@
                     ],
                     "type": "string"
                   },
-                  "return_periods": {
+                  "return_periods_years": {
                     "default": [
                       2.0,
                       5.0,
@@ -1891,7 +1891,7 @@
                       500.0,
                       1000.0
                     ],
-                    "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000.",
+                    "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000. [a]",
                     "items": {
                       "exclusiveMinimum": 1,
                       "type": "number"

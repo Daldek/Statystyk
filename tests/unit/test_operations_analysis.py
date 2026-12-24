@@ -397,7 +397,7 @@ class TestFrequency:
             "series frequency",
             input_file=str(ANNUAL_MAXIMA),
             value_column="Qmax",
-            return_periods=[10, 50, 100],
+            return_periods_years=[10, 50, 100],
             fit_method="mle",
         ).result
         assert [d.distribution_name for d in result.distributions] == list(expected)
@@ -532,8 +532,8 @@ class TestFrequency:
     @pytest.mark.parametrize("periods", [[1], [0.5, 10], [0, 10], [10, float("nan")]])
     def test_return_periods_must_exceed_one_year(self, periods):
         with pytest.raises(InvalidParameterError) as caught:
-            series_frequency(values=[1.0, 2.0, 3.0, 4.0], return_periods=periods)
-        assert caught.value.details["option"] == "return_periods"
+            series_frequency(values=[1.0, 2.0, 3.0, 4.0], return_periods_years=periods)
+        assert caught.value.details["option"] == "return_periods_years"
 
     def test_fewer_than_three_maxima_are_a_calculation_error(self):
         with pytest.raises(CalculationError) as caught:
@@ -876,7 +876,7 @@ class TestConfidenceLevels:
             input_file=str(ANNUAL_MAXIMA),
             value_column="Qmax",
             distribution="gev",
-            return_periods=[10, 100],
+            return_periods_years=[10, 100],
             confidence_level=[0.68, 0.95],
         ).result
         (fit,) = result.distributions

@@ -1312,7 +1312,7 @@
       ],
       "examples": [
         {
-          "call": "statystyk series frequency --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --distribution all --return-periods 10,50,100",
+          "call": "statystyk series frequency --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --distribution all --return-periods-years 10,50,100",
           "result": {
             "best_distribution": "log_normal",
             "n_years": 35,
@@ -1338,7 +1338,7 @@
           }
         },
         {
-          "call": "statystyk series frequency --half-year-file tests/fixtures/station_half_years.csv --return-periods 10,100 --confidence-level 0.95,0.68",
+          "call": "statystyk series frequency --half-year-file tests/fixtures/station_half_years.csv --return-periods-years 10,100 --confidence-level 0.95,0.68",
           "result": {
             "annual_maxima": [
               72.18,
@@ -1653,9 +1653,10 @@
             }
           },
           "items": "number",
-          "name": "return_periods",
+          "name": "return_periods_years",
           "required": false,
-          "type": "array"
+          "type": "array",
+          "unit": "a"
         },
         {
           "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
