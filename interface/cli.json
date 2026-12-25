@@ -843,6 +843,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.7.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -876,6 +877,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.7.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
