@@ -39,7 +39,7 @@ COMMANDS: tuple[Command, ...] = (
             "curves; for monthly values use `aggregate monthly`. Needs dates; NaN is "
             "skipped. Results are arrays of equal length."
         ),
-        computation_version=2,
+        computation_version=3,
         result_schema="statystyk-aggregate-daily/1",
         cardinality="bounded",
         rules=(
@@ -104,7 +104,7 @@ COMMANDS: tuple[Command, ...] = (
             "coefficient is null for a month with a value below 0 or all 0. Use for "
             "monthly regime tables; for daily values use `aggregate daily`."
         ),
-        computation_version=2,
+        computation_version=3,
         result_schema="statystyk-aggregate-monthly/1",
         cardinality="bounded",
         rules=(

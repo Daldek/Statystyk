@@ -66,6 +66,18 @@ hand-off's `attribution` and `terms_notice` as the lines of the run (Hydrolog's
 ADR-0068). Missing values (empty cells, `null`, `NaN`) are removed before the analysis
 with the notice `missing_values_removed`.
 
+Without `date_column` or `year_column` every value counts as the one of its year, in the
+order of the rows. When a column `date`, `time` or `year` of the file says otherwise, the
+notices `several_values_a_year` (`series frequency`, `series homogeneity`) and
+`rows_not_in_time_order` (`series trend`, `series homogeneity`) tell it: name the column and
+run again. A `hydrolog-series/1` of annual minima is refused by `series frequency`
+(`annual_minima`), and a column of directions in another unit than degrees by `series rose`
+and `series mean-vector` (`unit_mismatch`)
+([ADR-006](decisions/006-what-a-file-says-against-its-use.md)).
+
+A column with decimal points and a number such as `1,234` is refused
+(`thousands_separator`): write numbers without a separator of thousands.
+
 A provider's code of a gap is a number, not a missing value, and is refused
 (`validation_error`, `details.reason` `gap_code`, with its count and first date):
 IMGW-PIB's 99999.999 in any series, its 9999 in a column `H` in cm and 99.9 in a column
@@ -367,9 +379,9 @@ Nogat's registry; in Python it is raised as a `statystyk.SzkarpawaError` subclas
 `interval_not_computed`; the framework adds
 `outside_applicability` and others (`statystyk commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9): 5 for
-`series homogeneity`, 4 for `series frequency` and `series seasonality`, 3 for
-`series trend`, `series rose` and `series mean-vector`, 2 for the others. It is raised
+`computation_version` is an integer per command (Nogat CMP-2.9): 6 for
+`series homogeneity`, 5 for `series frequency` and `series seasonality`, 4 for
+`series trend`, `series rose` and `series mean-vector`, 3 for the others. It is raised
 whenever the command's result or error for the same input and options can change: store it
 with a result and compute again when it differs. The reference corpus
 `tests/reference/<group>/<verb>.json` guards it.
