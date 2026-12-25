@@ -85,6 +85,26 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
             "Przekaż wartości dobowe stacji",
         ),
     ),
+    "annual_minima": (
+        (
+            "Plik {path} ma minima roczne, a komenda dopasowuje rozkłady do maksimów",
+            "Przekaż maksima roczne; niżówki: hydrolog stats low-flow",
+        ),
+    ),
+    "unit_mismatch": (
+        (
+            "Kolumna {column} pliku {path} jest w jednostce {unit}, a komenda "
+            "potrzebuje stopni",
+            "Podaj kierunki w stopniach i popraw jednostkę w nazwie kolumny",
+        ),
+    ),
+    "thousands_separator": (
+        (
+            "Plik {path}, kolumna {column}: liczby mają i kropki, i przecinki, więc "
+            "{value} w wierszu {row} może mieć separator tysięcy",
+            "Zapisz liczby bez separatora tysięcy",
+        ),
+    ),
     "handoff_payload": (("Przekazanie {path} nie niesie szeregu, lecz {value}", ""),),
     "precondition_failed": (
         (

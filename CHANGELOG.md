@@ -10,7 +10,7 @@ All notable changes to Statystyk. The format follows
 
 | Before | Now | To do |
 |---|---|---|
-| `series duration-curve`: `exceedance_percents`, `curve_exceedance_percents` | `exceedances_percent`, `curve_exceedances_percent` | read the new fields; `computation_version` is 3 |
+| `series duration-curve`: `exceedance_percents`, `curve_exceedance_percents` | `exceedances_percent`, `curve_exceedances_percent` | read the new fields; `computation_version` is 4 |
 | the options replaced by the convention of the command line | gone; `--years` of `series trend` and `homogeneity` no longer takes the years of the values | use the names of the table below |
 | `first_year`, `last_year` of `series homogeneity` | `years` | the old ones work until 0.7.0 |
 
@@ -56,6 +56,24 @@ All notable changes to Statystyk. The format follows
 - A person at the command line reads the notices and the errors in Polish or English
   (`--lang`); the notices go to stderr.
 - No result changes.
+
+### Fixed
+
+- What a file says against its use is no longer passed over
+  ([ADR-006](docs/decisions/006-what-a-file-says-against-its-use.md)); every release so far
+  did:
+  - `series frequency` refuses a `hydrolog-series/1` of annual minima (`annual_minima`),
+    which it fitted as maxima.
+  - `series rose` and `series mean-vector` refuse directions in another unit than degrees
+    (`wind_direction [rad]`, `unit_mismatch`), which they read as degrees.
+  - The notice `several_values_a_year` of `series frequency` and `series homogeneity`: a
+    daily file without `date_column`, whose every day was taken as an annual maximum.
+  - The notice `rows_not_in_time_order` of `series trend` and `series homogeneity`: a file
+    sorted from the newest year gives the trend the wrong sign unless `year_column` or
+    `date_column` is given.
+  - A column with decimal points and a number such as `1,234` is refused
+    (`thousands_separator`); it was read as 1.234.
+- `computation_version` rises by one for every command; no other number changes.
 
 ## [0.4.0] - 2026-12-24
 
