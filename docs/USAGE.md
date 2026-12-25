@@ -352,7 +352,9 @@ the hydrological year over all years; `aggregate monthly` the minimum, mean, med
 maximum, standard deviation, coefficient of variation and skewness of each calendar
 month, with the confidence interval of the long-term mean of the month at
 `confidence_level` (a Student t interval on the yearly means of the month, Hydrolog's
-ADR-0049). Every month needs values, else `calculation_error`; a month with one value
+ADR-0049). A year whose month lacks 11 or more days, or 5 or more in a row, has no mean
+there (WMO-No. 1203, 4.4.1) and is left out of the interval, with the notice
+`short_months_left_out`; its values enter the other statistics. Every month needs values, else `calculation_error`; a month with one value
 or values of one year leaves its spread or interval `null` with a notice.
 
 ```bash

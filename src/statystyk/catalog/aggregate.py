@@ -104,14 +104,14 @@ COMMANDS: tuple[Command, ...] = (
             "coefficient is null for a month with a value below 0 or all 0. Use for "
             "monthly regime tables; for daily values use `aggregate daily`."
         ),
-        computation_version=3,
+        computation_version=4,
         result_schema="statystyk-aggregate-monthly/1",
         cardinality="bounded",
         rules=(
             "Give values for all 12 months, else calculation_error.",
             (
-                "Check `notices` for `single_value_month` and `single_year_month` "
-                "(null spread or interval)."
+                "Check `notices`: `single_value_month`, `single_year_month`, "
+                "`short_months_left_out`."
             ),
             "Results are in the unit of the series.",
         ),
@@ -122,7 +122,8 @@ COMMANDS: tuple[Command, ...] = (
             ),
             (
                 "Sprawdź `notices` (`single_value_month`, `single_year_month`): taki "
-                "miesiąc ma `null` w miarach rozrzutu albo w przedziale ufności."
+                "miesiąc ma `null` w miarach rozrzutu albo w przedziale ufności; "
+                "`short_months_left_out`: miesiące z brakami pominięte w przedziale."
             ),
             "Wyniki są w jednostce szeregu.",
         ),

@@ -8,6 +8,16 @@ All notable changes to Statystyk. The format follows
 
 ### Fixed
 
+- **`aggregate monthly`: the confidence interval of a month's mean leaves out the years
+  whose month lacks 11 or more days, or 5 or more in a row** (WMO-No. 1203, 4.4.1), with
+  the notice `short_months_left_out`. One day of a January weighed as much as a whole one:
+  nine Januaries of 10 m³/s and a single day of 100 gave -10 to 31. The maximum, mean and
+  the other statistics still count every value. A series that is not daily has no
+  interval any more. `computation_version` 4.
+- **`series frequency`: the critical values of A² need 990 of the 999 refits**, as the
+  intervals do; from fewer they are null (`interval_not_computed`, `bootstrap_failures`).
+  The samples that cannot be refitted are not a random part, so a handful of refits gave
+  critical values of no meaning. The `computation_version` is raised.
 - The Polish errors read more plainly: a wrong period lists `winter`, `summer` and `annual` with what they mean, a repeated one says
   „okres”, and a command is „polecenie”.
 

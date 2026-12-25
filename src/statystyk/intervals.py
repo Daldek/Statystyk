@@ -526,7 +526,8 @@ _BOOTSTRAP_CONSTANTS: Final = (
 )
 _SAMPLES: Final = int(_BOOTSTRAP_CONSTANTS[0].value)
 _SEED: Final = int(_BOOTSTRAP_CONSTANTS[1].value)
-_LEAST_KEPT: Final = int(_BOOTSTRAP_CONSTANTS[2].value)
+LEAST_KEPT: Final = int(_BOOTSTRAP_CONSTANTS[2].value)
+"""The fewest refits that give an interval, and the critical values of A²."""
 
 
 class _Refits(NamedTuple):
@@ -643,7 +644,7 @@ QUANTILE_INTERVAL_BOOTSTRAP: Final = FormulaSpec(
             kind="integer",
             symbol="K",
             description="The bootstrap samples kept: refitted by L-moments.",
-            physical=Range(low=float(_LEAST_KEPT), high=float(_SAMPLES)),
+            physical=Range(low=float(LEAST_KEPT), high=float(_SAMPLES)),
         ),
     ),
     sources=(_EFRON_TIBSHIRANI, _HOSKING_WALLIS, _KYSELY, _R_QUANTILE, _ADR_0048),
@@ -662,7 +663,7 @@ QUANTILE_INTERVAL_BOOTSTRAP: Final = FormulaSpec(
         Constraint(
             name="enough_refits",
             cls="precondition",
-            check=lambda x: _kept(x) >= _LEAST_KEPT,
+            check=lambda x: _kept(x) >= LEAST_KEPT,
             text="at least K_min = 990 of the B = 999 samples are refitted by "
             "L-moments",
             source=_ADR_0074,

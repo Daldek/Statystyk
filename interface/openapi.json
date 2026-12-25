@@ -393,7 +393,7 @@
     },
     "/aggregate/monthly": {
       "post": {
-        "description": "For months 1–12: maximum, mean, median, minimum, standard deviation, variation coefficient, skewness and the confidence interval of the long-term mean from the yearly means of the month. The variation coefficient is null for a month with a value below 0 or all 0. Use for monthly regime tables; for daily values use `aggregate daily`.\n\nRules: Give values for all 12 months, else calculation_error. Check `notices` for `single_value_month` and `single_year_month` (null spread or interval). Results are in the unit of the series.\n\nExample: statystyk aggregate monthly --input-file tests/fixtures/daily_flows_3y.csv --value-column Q --date-column date --confidence-level 0.9",
+        "description": "For months 1–12: maximum, mean, median, minimum, standard deviation, variation coefficient, skewness and the confidence interval of the long-term mean from the yearly means of the month. The variation coefficient is null for a month with a value below 0 or all 0. Use for monthly regime tables; for daily values use `aggregate daily`.\n\nRules: Give values for all 12 months, else calculation_error. Check `notices`: `single_value_month`, `single_year_month`, `short_months_left_out`. Results are in the unit of the series.\n\nExample: statystyk aggregate monthly --input-file tests/fixtures/daily_flows_3y.csv --value-column Q --date-column date --confidence-level 0.9",
         "operationId": "statystyk_aggregate_monthly",
         "requestBody": {
           "content": {
