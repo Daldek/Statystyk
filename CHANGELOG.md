@@ -6,6 +6,15 @@ All notable changes to Statystyk. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- USAGE and SPEC of 0.4.0 gave three `computation_version`s one too low: in 0.4.0 `series
+  homogeneity` has 5, `series frequency` and `series seasonality` 4. Whoever compares a
+  stored result with the number in the text, and not with `commands list`, keeps results
+  that have to be computed again. All of them are one higher now (Fixed, below).
+- The examples use `--return-periods-years`, and the example of an error has the reason the
+  program gives, `out_of_range`.
+
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
 | Old | New | Commands |

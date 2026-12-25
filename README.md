@@ -31,7 +31,7 @@ statystyk --version
 4. Compute flood quantiles from your own dated CSV series:
 
    ```sh
-   statystyk series frequency --input-file q_daily.csv --value-column Q --date-column date --return-periods 10,50,100 --json
+   statystyk series frequency --input-file q_daily.csv --value-column Q --date-column date --return-periods-years 10,50,100 --json
    ```
 
 ## More

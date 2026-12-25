@@ -58,7 +58,7 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 |---|---|
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`statystyk mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
-| Obserwator (planned) | its registry runs `statystyk series ...` and stores the envelopes |
+| Obserwator | its registry runs `statystyk series ...` and stores the envelopes |
 | Hydrolog | its statistics use the library; its GUI serves the REST API |
 | Meteorolog, Oceanolog | the library (`statystyk.<module>`) |
 | A web client, Latarnik | REST (`statystyk server`) |
