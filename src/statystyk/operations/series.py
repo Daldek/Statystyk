@@ -121,6 +121,7 @@ from statystyk.operations._analysis import (
     require_count,
     require_values,
     select_years,
+    unnamed_time_notices,
 )
 from statystyk.operations._common import forbid_options
 from statystyk.seasonality import (
@@ -465,6 +466,17 @@ def _refuse_period_of_values(**period: object) -> None:
             )
 
 
+def _refuse_annual_minima(series: Series) -> None:
+    """Refuse annual values that their file calls minima, where maxima are fitted."""
+    if series.statistic == "min":
+        raise InputDataError(
+            f"{series.source}: the series holds annual minima (statistic 'min'); this "
+            "command fits annual maxima",
+            details={"path": series.source, "reason": "annual_minima"},
+            hint="Hand off the annual maxima; low flows: 'hydrolog stats low-flow'.",
+        )
+
+
 # --- flood frequency ------------------------------------------------------------------
 
 
@@ -632,6 +644,13 @@ def series_frequency(
         )
         if series.dates is None:
             _refuse_period_of_values(years=years)
+            _refuse_annual_minima(series)
+            # the order of the maxima changes no fit
+            notices.extend(
+                item
+                for item in unnamed_time_notices(series, annual=True)
+                if item.code == "several_values_a_year"
+            )
             maxima = series.values
             require_count(
                 len(maxima),
@@ -1422,6 +1441,7 @@ def series_trend(
         series.values, alpha=level, times=times
     )
     line = (result.sen_slope or 0.0) * (times - times[0])
+    notices.extend(unnamed_time_notices(series, annual=False))
     return OperationOutput(result, [*notices, *_dependence(series.values, line)])
 
 
@@ -1578,6 +1598,7 @@ def series_homogeneity(
         )
         if series.dates is None:
             _refuse_period_of_values(first_year=first_year, last_year=last_year)
+            notices.extend(unnamed_time_notices(series, annual=True))
             maxima, labels = series.values, series.years
             require_count(
                 len(maxima),
@@ -1708,6 +1729,7 @@ def _direction_columns(
         },
         optional=("magnitudes",) if magnitudes_optional else (),
         codes_kept=("directions_deg",),
+        in_degrees=("directions_deg",),
     )
 
 

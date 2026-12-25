@@ -43,6 +43,32 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ),
     ),
     NoticeSpec(
+        "several_values_a_year",
+        "warning",
+        "The file has {rows} rows of {years} year(s) by its column {column}, which no "
+        "option names: each value was taken as an annual maximum. With `date_column` "
+        "the maxima are taken from the years of a daily series",
+        ("column", "rows", "years"),
+        template_pl=(
+            "Plik ma {rows} wierszy z tylu lat: {years} (kolumna {column}, której nie "
+            "wskazuje żadna opcja), a każdą wartość przyjęto jako maksimum roczne. "
+            "Maksima szeregu dobowego są wybierane z lat, gdy podano `date_column`"
+        ),
+    ),
+    NoticeSpec(
+        "rows_not_in_time_order",
+        "warning",
+        "Row {row} of the file is earlier than the one before by its column {column}, "
+        "which no option names: the values were taken in the order of the rows, so the "
+        "direction of a trend and the place of a change may be wrong",
+        ("column", "row"),
+        template_pl=(
+            "Wiersz {row} pliku jest wcześniejszy od poprzedniego (kolumna {column}, "
+            "której nie wskazuje żadna opcja), a wartości wzięto w kolejności wierszy: "
+            "kierunek trendu i miejsce zmiany mogą być błędne"
+        ),
+    ),
+    NoticeSpec(
         "single_value_month",
         "warning",
         "Month(s) {months} hold a single value: their standard deviation, coefficient "

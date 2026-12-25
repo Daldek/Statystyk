@@ -272,7 +272,7 @@ COMMANDS: tuple[Command, ...] = (
             "or all at once) and gives quantiles with `intervals` and goodness-of-fit "
             "(KS, A², AIC). Use for design discharges; low flows are Hydrolog's."
         ),
-        computation_version=4,
+        computation_version=5,
         result_schema="statystyk-series-frequency/1",
         cardinality="bounded",
         rules=(
@@ -454,7 +454,7 @@ COMMANDS: tuple[Command, ...] = (
             "independent, e.g. annual, values and before `series frequency`. NaN is "
             "skipped. Var(S) is corrected for ties."
         ),
-        computation_version=3,
+        computation_version=4,
         result_schema="statystyk-series-trend/1",
         rules=(
             "Pass 3 to 5,000 values in time order; `value_years` make the slope per "
@@ -655,7 +655,7 @@ COMMANDS: tuple[Command, ...] = (
             "Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change "
             "point. Use before `series frequency`."
         ),
-        computation_version=5,
+        computation_version=6,
         result_schema="statystyk-series-homogeneity/1",
         rules=(
             (
@@ -852,7 +852,7 @@ COMMANDS: tuple[Command, ...] = (
             "values not all equal. For the annual cycle of water or air temperature "
             "or flow; daily means: `aggregate daily`."
         ),
-        computation_version=2,
+        computation_version=3,
         result_schema="statystyk-series-harmonics/1",
         cardinality="bounded",
         rules=(
@@ -938,7 +938,7 @@ COMMANDS: tuple[Command, ...] = (
             "1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer "
             "(May–Oct) half-years. For the values use `hydrolog stats characteristic`."
         ),
-        computation_version=4,
+        computation_version=5,
         result_schema="statystyk-series-seasonality/1",
         cardinality="bounded",
         rules=(
@@ -1057,7 +1057,7 @@ COMMANDS: tuple[Command, ...] = (
             "for low-flow deficits use `hydrolog stats low-flow-sequences`. A day "
             "without a value ends an event unless `max_gap_days` bridges it."
         ),
-        computation_version=2,
+        computation_version=3,
         result_schema="statystyk-series-threshold-events/1",
         cardinality="bounded",
         rules=(
@@ -1198,7 +1198,7 @@ COMMANDS: tuple[Command, ...] = (
             "lower, split by hydrological month, and the median annual curve with its "
             "`intervals`. For Rybczyński zones use `hydrometrics water-level-zones`."
         ),
-        computation_version=2,
+        computation_version=3,
         result_schema="statystyk-series-duration-curve/1",
         cardinality="bounded",
         rules=(
@@ -1382,7 +1382,7 @@ COMMANDS: tuple[Command, ...] = (
             "Shares are fractions of all pairs, calms included. The caller picks the "
             "period."
         ),
-        computation_version=3,
+        computation_version=4,
         result_schema="statystyk-series-rose/1",
         cardinality="bounded",
         rules=(
@@ -1519,7 +1519,7 @@ COMMANDS: tuple[Command, ...] = (
             "are unit vectors. The resultant direction is in the directions' "
             "convention."
         ),
-        computation_version=3,
+        computation_version=4,
         result_schema="statystyk-series-mean-vector/1",
         rules=(
             "Read `resultant_direction` with `steadiness`: near 0 it says little.",
@@ -1611,7 +1611,7 @@ COMMANDS: tuple[Command, ...] = (
             "wave height Hm0 and the peak period Tp (WMO-No. 702, 9.3.3). Classes "
             "[b_k, b_k+1), the last open."
         ),
-        computation_version=2,
+        computation_version=3,
         result_schema="statystyk-series-joint-frequency/1",
         cardinality="bounded",
         rules=(
