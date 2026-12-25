@@ -1675,10 +1675,10 @@ dev = [
 requires-dist = [
     { name = "numpy", specifier = ">=1.24" },
     { name = "scipy", specifier = ">=1.10" },
-    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=63b9aaa4b9dcaa9937187e8518dd449c2283db53" },
-    { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=63b9aaa4b9dcaa9937187e8518dd449c2283db53" },
-    { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=63b9aaa4b9dcaa9937187e8518dd449c2283db53" },
-    { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=63b9aaa4b9dcaa9937187e8518dd449c2283db53" },
+    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=23a2eec70ca2d88092d506695e1d23740f0c0790" },
+    { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=23a2eec70ca2d88092d506695e1d23740f0c0790" },
+    { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=23a2eec70ca2d88092d506695e1d23740f0c0790" },
+    { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=23a2eec70ca2d88092d506695e1d23740f0c0790" },
 ]
 provides-extras = ["mcp", "server", "all"]
 
@@ -1699,7 +1699,7 @@ dev = [
 [[package]]
 name = "szkarpawa"
 version = "0.8.0.dev0"
-source = { git = "https://github.com/Daldek/Szkarpawa?rev=63b9aaa4b9dcaa9937187e8518dd449c2283db53#63b9aaa4b9dcaa9937187e8518dd449c2283db53" }
+source = { git = "https://github.com/Daldek/Szkarpawa?rev=23a2eec70ca2d88092d506695e1d23740f0c0790#23a2eec70ca2d88092d506695e1d23740f0c0790" }
 dependencies = [
     { name = "numpy" },
     { name = "platformdirs" },
