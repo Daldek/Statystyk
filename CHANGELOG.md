@@ -20,6 +20,7 @@ All notable changes to Statystyk. The format follows
   critical values of no meaning. The `computation_version` is raised.
 - The Polish errors read more plainly: a wrong period lists `winter`, `summer` and `annual` with what they mean, a repeated one says
   „okres”, and a command is „polecenie”.
+- The cards of the formulas no longer name design decisions and rules of the Nogat standard by number; they say what the rule is.
 
 ### The data model: the new names are written (Nogat DAT, AGI-4.1)
 

@@ -1324,7 +1324,7 @@ SEN_INTERVAL: Final = FormulaSpec(
         "Gilbert's linear interpolation between ranks (his Example 16.5 and "
         "subroutine CONINT, appendix B); R's trend rounds the ranks (round(), half to "
         "even) and Helsel et al. (2020, eqs. 10.6-10.7) take whole ranks, which move "
-        "the limits by up to 5 % of a limit at n <= 34 (frozen oracle, ADR-0063)",
+        "the limits by up to 5 % of a limit at n <= 34 (compared with R's results)",
         "the Var(S) of the test of the same values, given by the caller; Gilbert's "
         "Exercise 16.3 builds it without the correction for ties on purpose",
         "z(1 - alpha/2) of the standard normal distribution (scipy's norm.ppf); an "

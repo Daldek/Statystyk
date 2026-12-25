@@ -96,8 +96,8 @@ __all__ = [
 ]
 
 _ADR_0031 = (
-    "Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and "
-    "baseflow (docs/decisions/), restated in ADR-0063"
+    "Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and "
+    "baseflow (docs/decisions/)"
 )
 _PERIOD = Constant(
     name="period_days",

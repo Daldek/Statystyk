@@ -64,12 +64,12 @@ _IMGW_INFO: Final = Source(
     "dane_hydrologiczne/hydrologia_info_ogolne.txt",
 )
 _STATION_ANALYSES: Final = Source(
-    citation="Hydrolog, ADR-0029: station analyses for Obserwator",
+    citation="Hydrolog (2026): station analyses for Obserwator",
     locator="docs/decisions/0029-station-analyses-for-obserwator.md: a day whose date "
     "is absent or whose value is empty has no value",
 )
 _ADR_005: Final = Source(
-    citation="Statystyk, ADR-005: how complete a year must be to count",
+    citation="Statystyk (2026): how complete a year must be to count",
     locator="points 1 and 2; ECA&D and Gudmundsson et al. (2018, Earth Syst. Sci. Data "
     "10, 787-804, sect. 3.1.3) ask for 350 days, 'very conservative rules which may be "
     "relaxed'; WMO-No. 1203, 4.4.1, sets no limit for an extreme",

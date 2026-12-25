@@ -266,7 +266,7 @@ _STUDENT: Final = Source(
     access="author-provided",
 )
 _YEARLY_MEANS: Final = Source(
-    citation="Hydrolog, ADR-0049: exact small-sample p-values and intervals on "
+    citation="Hydrolog (2026): exact small-sample p-values and intervals on "
     "independent values",
     locator="docs/decisions/0049-exact-small-sample-p-values-and-intervals-of-"
     "independent-values.md, decision 5: the interval on the means of the month in "
@@ -1068,11 +1068,11 @@ MEAN_INTERVAL: Final = FormulaSpec(
         "s with the divisor k - 1, of the yearly means centred twice on their values "
         "divided by a power of two",
         "the interval of the long-term mean of a month is its mean of all values "
-        "+- h (calculate_monthly_statistics, ADR-0049), not clipped at zero",
+        "+- h (calculate_monthly_statistics), not clipped at zero",
     ),
     assumptions=(
         "the yearly means of a month are independent and about normal; its daily "
-        "values are not independent (ADR-0049)",
+        "values are not independent",
     ),
     traps={
         "singular_at_bound": "test_a_level_next_to_one_has_a_finite_half_width: the "
@@ -1364,7 +1364,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "of the years with days enough (months_with_a_mean).",
         convention="Calendar months and years; an estimate whose spec refuses the "
         "month's values is NaN; the interval is centred on the mean of all values "
-        "of the month (ADR-0049) and not clipped.",
+        "of the month and not clipped.",
         source=_YEARLY_MEANS,
     ),
     TierBSpec(
