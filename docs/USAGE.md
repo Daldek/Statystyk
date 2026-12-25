@@ -379,9 +379,8 @@ Nogat's registry; in Python it is raised as a `statystyk.SzkarpawaError` subclas
 `interval_not_computed`; the framework adds
 `outside_applicability` and others (`statystyk commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9): 6 for
-`series homogeneity`, 5 for `series frequency` and `series seasonality`, 4 for
-`series trend`, `series rose` and `series mean-vector`, 3 for the others. It is raised
+`computation_version` is an integer per command (Nogat CMP-2.9), which
+`statystyk commands schema` gives. It is raised
 whenever the command's result or error for the same input and options can change: store it
 with a result and compute again when it differs. The reference corpus
 `tests/reference/<group>/<verb>.json` guards it.
