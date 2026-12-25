@@ -363,7 +363,16 @@ class TestDailyMonthly:
         document = _json_roundtrip(result)["result"]
         assert document["std_values"][:11] != [None] * 11
         assert document["std_values"][11] is None
-        assert [n.code for n in result.notices] == ["single_value_month"]
+        assert document["ci_lower"] == [None] * 12
+        assert [n.code for n in result.notices] == [
+            "single_value_month",
+            "short_months_left_out",
+        ]
+        assert result.notices[1].details == {
+            "months": list(range(1, 12)),
+            "left_out": 22,
+            "without_interval": list(range(1, 12)),
+        }
         assert result.notices[0].details == {"months": [12]}
         assert result.notices[0].message.startswith("Month(s) 12 hold a single value")
 

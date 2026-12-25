@@ -247,9 +247,10 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 - **Options:** `confidence_level` (default 0.95).
 - **Result `statystyk-aggregate-monthly/1`:** `months`, `min_values`, `mean_values`,
   `median_values`, `max_values`, `std_values`, `cv_values`, `skewness_values`,
-  `ci_lower`, `ci_upper` (Student's t on the yearly means of the month, ADR-0049),
+  `ci_lower`, `ci_upper` (Student's t on the yearly means of the month, ADR-0049; a year
+  whose month lacks 11 or more days or 5 in a row is left out, WMO-No. 1203, 4.4.1),
   `confidence_level`.
-- **Notices:** `single_value_month`, `single_year_month`.
+- **Notices:** `single_value_month`, `single_year_month`, `short_months_left_out`.
 
 ### 4.10 `series rose` (new in `0.2.0`, ADR-002)
 

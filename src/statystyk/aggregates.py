@@ -45,6 +45,7 @@ from szkarpawa import (
     checked_outputs,
 )
 from szkarpawa.nogat_formulas import (
+    Constant,
     Constraint,
     FormulaSpec,
     Limit,
@@ -270,6 +271,19 @@ _YEARLY_MEANS: Final = Source(
     locator="docs/decisions/0049-exact-small-sample-p-values-and-intervals-of-"
     "independent-values.md, decision 5: the interval on the means of the month in "
     "the separate years",
+)
+_WMO_MISSING: Final = Source(
+    citation="WMO (2017). WMO Guidelines on the Calculation of Climate Normals. "
+    "WMO-No. 1203, Geneva",
+    locator="section 4.4.1 (a) and footnote 4, p. 7: a monthly mean is not calculated "
+    "when 11 or more daily values are missing or 5 or more consecutive ones",
+    url="https://library.wmo.int/idurl/4/55797",
+)
+_MISSING_DAYS: Final = Constant(
+    name="missing_days", value=Fraction(11), unit="day", source=_WMO_MISSING
+)
+_MISSING_RUN: Final = Constant(
+    name="missing_run", value=Fraction(5), unit="day", source=_WMO_MISSING
 )
 _KLODZKO: Final = Source(
     citation="IMGW-PIB, public hydrological data: codz_2010_01..12.csv, station "
@@ -1142,6 +1156,44 @@ def _defined(function: Callable[..., float], **inputs: object) -> float:
         raise
 
 
+def months_with_a_mean(
+    dates: NDArray[np.datetime64],
+) -> tuple[NDArray[np.datetime64], NDArray[np.bool_]]:
+    """Tell which months of a daily series have days enough for a mean (Tier B).
+
+    A month has a mean with fewer than 11 days missing and fewer than 5 missing in a
+    row (WMO-No. 1203, 4.4.1); the days before the first and after the last date of the
+    series count as missing.
+
+    Parameters
+    ----------
+    dates : NDArray
+        The days with a value (``datetime64``), in any order.
+
+    Returns
+    -------
+    tuple of NDArray
+        The months of the years with a value (``datetime64[M]``), ascending, and
+        whether each has a mean.
+    """
+    days = np.unique(np.asarray(dates).astype("datetime64[D]"))
+    months, first, counts = np.unique(
+        days.astype("datetime64[M]"), return_index=True, return_counts=True
+    )
+    start = months.astype("datetime64[D]").astype(np.int64)
+    after = (months + np.timedelta64(1, "M")).astype("datetime64[D]").astype(np.int64)
+    number = days.astype(np.int64)
+    # the days missing before each day of a month, and after its last one
+    before = np.diff(number, prepend=number[:1]) - 1
+    before[first] = number[first] - start
+    longest = np.maximum(
+        np.maximum.reduceat(before, first), after - 1 - number[first + counts - 1]
+    )
+    missing = after - start - counts
+    enough = (missing < int(_MISSING_DAYS.value)) & (longest < int(_MISSING_RUN.value))
+    return months, np.asarray(enough, dtype=np.bool_)
+
+
 def calculate_monthly_statistics(
     daily_values: NDArray[np.float64],
     dates: NDArray[np.datetime64],
@@ -1157,7 +1209,9 @@ def calculate_monthly_statistics(
     its values ± the half-width of spec ``mean_interval_half_width`` on the means of
     the month in the separate calendar years, one value per year, since the daily
     values of a month are strongly autocorrelated and not independent (the method
-    of batch means, ADR-0049). The interval is not clipped: a stage below its
+    of batch means, ADR-0049). A year whose month lacks 11 days or 5 in a row has no
+    mean there (:func:`months_with_a_mean`): one day would weigh as much as a whole
+    month. The interval is not clipped: a stage below its
     gauge's zero, or a mean poorly known, has a lower limit below zero.
 
     Parameters
@@ -1187,8 +1241,8 @@ def calculate_monthly_statistics(
     An entry a spec refuses for the values of a month is ``NaN`` (no warning is
     issued), while the maximum, mean, median and minimum are computed: a month with
     a single value has no standard deviation, coefficient of variation or skewness;
-    a month observed in a single year has no confidence interval (it needs the means
-    of at least two years); a month with a value below zero or with values all zero
+    a month with days enough for a mean in fewer than two years has no confidence
+    interval; a month with a value below zero or with values all zero
     has no coefficient of variation (it is defined for a quantity with a true zero);
     a month of equal values has no skewness. Before 0.8.0 the interval of a month
     with one value was reported as the zero-width interval ``[mean, mean]``. Before
@@ -1206,8 +1260,10 @@ def calculate_monthly_statistics(
         MEAN_INTERVAL, yearly_means=_LEVEL_PROBE, confidence_level=confidence_level
     ).real("confidence_level")
     values = np.asarray(daily_values, dtype=np.float64)
-    months = dates.astype("datetime64[M]").astype(int) % 12 + 1
-    years = dates.astype("datetime64[Y]").astype(int)
+    year_months = dates.astype("datetime64[M]")
+    months = year_months.astype(int) % 12 + 1
+    known, enough = months_with_a_mean(dates)
+    with_mean = known[enough]
 
     counts = np.bincount(months, minlength=13)[1:]  # observations of month 1..12
     missing = [month for month in range(1, 13) if counts[month - 1] == 0]
@@ -1241,12 +1297,19 @@ def calculate_monthly_statistics(
         skew_vals[i] = _defined(fisher_pearson_skewness, values=month_vals)
 
         # the interval from the means of the month in the separate years
-        month_years = years[mask]
+        of_month = year_months[mask]
         yearly = np.array(
-            [np.mean(month_vals[month_years == y]) for y in np.unique(month_years)]
+            [
+                np.mean(month_vals[of_month == month])
+                for month in with_mean[with_mean.astype(int) % 12 == i]
+            ]
         )
-        half_width = _defined(
-            mean_interval_half_width, yearly_means=yearly, confidence_level=level
+        half_width = (
+            _defined(
+                mean_interval_half_width, yearly_means=yearly, confidence_level=level
+            )
+            if yearly.size
+            else math.nan
         )
         ci_lo[i] = mean_vals[i] - half_width
         ci_hi[i] = mean_vals[i] + half_width
@@ -1297,11 +1360,24 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         definition="The maximum, mean, median and minimum of all values of each "
         "calendar month; their standard deviation, coefficient of variation and "
         "skewness by the specs; the interval of the month's long-term mean, its mean "
-        "+- the half-width of spec mean_interval_half_width on its yearly means.",
+        "+- the half-width of spec mean_interval_half_width on its yearly means, those "
+        "of the years with days enough (months_with_a_mean).",
         convention="Calendar months and years; an estimate whose spec refuses the "
         "month's values is NaN; the interval is centred on the mean of all values "
         "of the month and not clipped.",
         source=_YEARLY_MEANS,
+    ),
+    TierBSpec(
+        name="months_with_a_mean",
+        function="statystyk.aggregates.months_with_a_mean",
+        definition="The months of a daily series that have a mean: fewer than 11 days "
+        "without a value and fewer than 5 in a row.",
+        convention="WMO's rule of a monthly mean, as Meteorolog applies it to climate "
+        "series; a day outside the series counts as missing. It decides only which "
+        "years the interval of a month's long-term mean counts; every value enters "
+        "the other statistics of the month.",
+        source=_WMO_MISSING,
+        constants=(_MISSING_DAYS, _MISSING_RUN),
     ),
 )
 """The calendar aggregations of the module (CMP-2.2)."""
