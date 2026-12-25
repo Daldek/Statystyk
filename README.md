@@ -14,7 +14,7 @@ its Python library or its MCP and REST servers.
 Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```sh
-uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.4.0"
+uv tool install "git+https://github.com/Daldek/Statystyk.git@v0.5.0"
 statystyk --version
 ```
 
@@ -31,7 +31,7 @@ statystyk --version
 4. Compute flood quantiles from your own dated CSV series:
 
    ```sh
-   statystyk series frequency --input-file q_daily.csv --value-column Q --date-column date --return-periods 10,50,100 --json
+   statystyk series frequency --input-file q_daily.csv --value-column Q --date-column date --return-periods-years 10,50,100 --json
    ```
 
 ## More

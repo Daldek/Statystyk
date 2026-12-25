@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -12,6 +13,7 @@ from scipy.stats import pearson3
 from statystyk import InvalidParameterError
 from statystyk._warnings import NarrowIntervals
 from statystyk.catalog.inputs import GAP_CODES, load_series
+from statystyk.extremes import FrequencyAnalysis
 from statystyk.operations import (
     aggregate_daily,
     aggregate_monthly,
@@ -67,7 +69,10 @@ class TestGapCodes:
         assert "first_date" not in caught.value.details
 
     def test_pairs(self):
-        pairs = {"directions": [10.0, 95.0, 200.0], "magnitudes": [2.0, 3.0, 99999.999]}
+        pairs = {
+            "directions_deg": [10.0, 95.0, 200.0],
+            "magnitudes": [2.0, 3.0, 99999.999],
+        }
         for command, options in (
             (series_rose, {"bounds": [0.0, 5.0]}),
             (series_mean_vector, {}),
@@ -87,7 +92,7 @@ class TestGapCodes:
     def test_a_direction_keeps_its_own_rule(self):
         """A calm with a code for its direction is a vector of length 0 (ADR-003)."""
         result = series_mean_vector(
-            directions=[90.0, -999.0], magnitudes=[2.0, 0.0]
+            directions_deg=[90.0, -999.0], magnitudes=[2.0, 0.0]
         ).result
         assert result.calms_without_direction == 1
 
@@ -248,8 +253,11 @@ class TestNarrowIntervals:
             "weibull",
         }
 
-    def test_not_a_long_sample_nor_another_method(self):
-        assert self._named(self.SAMPLE, fit_method="mle") == set()
+    def test_a_long_sample_of_a_pearson3_with_a_regular_bound_only(self):
+        """The sample's skewness is about 1, below the square root of 2."""
+        assert self._named(self.SAMPLE, fit_method="mle") == {"pearson3"}
+
+    def test_not_another_method(self):
         assert self._named(self.SAMPLE[:59], fit_method="l_moments") == set()
 
     def test_the_shares_of_the_text_are_those_recorded(self):
@@ -281,3 +289,19 @@ class TestNarrowIntervals:
             low, high = shares(formula)
             assert f"{low} to {high} %" in words
             assert words in template
+
+
+@pytest.mark.parametrize("skewness, noticed", [(0.5, True), (1.7, False)])
+def test_the_intervals_of_a_slightly_skewed_pearson3_are_noticed_in_a_long_sample(
+    skewness, noticed
+):
+    """The variance of the estimated bound is left out: with G = 0 and N = 100 the
+    three-parameter variance of Q100 is 1.88 times that of KZGW's eq. 3.27."""
+    shares = (np.arange(100) + 0.5) / 100.0
+    maxima = pearson3.ppf(shares, skewness, loc=100.0, scale=20.0)
+    analysis = FrequencyAnalysis(maxima)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        analysis.fit_pearson3(fit_method="mle")
+    found = [w for w in caught if isinstance(w.message, NarrowIntervals)]
+    assert bool(found) is noticed

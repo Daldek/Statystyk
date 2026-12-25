@@ -14,7 +14,7 @@ Use it on numbers or local CSV/JSON files; it computes offline, with no network 
 
 ## Install
 
-Python >= 3.12: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.4.0"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
+Python >= 3.12: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.5.0"`. Extras: `mcp` (the MCP server), `server` (the REST server), `all`.
 
 ## Interfaces
 
@@ -32,7 +32,7 @@ Rules:
 
 1. **Discover, do not guess:** `commands list` lists the commands, `commands schema` (option `command`) gives options, units, bounds and examples; in MCP use `tools/list`.
 2. **Files, not arrays:** give a long series as a CSV/JSON file (`input_file` with `value_column` and `date_column`), not a long list.
-3. **Years:** a dated series is read by hydrological years (1 November to 31 October, named after the year they end in); `first_year` and `last_year` choose them.
+3. **Years:** a dated series is read by hydrological years (1 November to 31 October, named after the year they end in); `years` chooses them, e.g. `1991-2020`.
 4. **Errors by code:** decide by `code`, `details.option` and `details.reason` (or the exit code), fix the argument as `hint` says and call again; never present an error as a result.
 5. **Absolute paths in allowed directories:** MCP refuses (`forbidden`) files outside `--allow-dir`, and every path option without it.
 6. **Read `notices`:** non-fatal warnings (a short series, years left out, a flood in one of them, an interval not computed); pass them on with the result.
@@ -55,7 +55,7 @@ Errors are `statystyk-error/1` documents (`schema`, `code`, `title`, `message`, 
 |---|---|---|
 | `internal_error` | 1 | bug in Statystyk: report command, options, version |
 | `validation_error` | 2 | wrong or missing option: fix `details.option` (`hint`) |
-| `not_found` | 3 | unknown command (`details.suggestions`) or input file |
+| `not_found` | 3 | a missing input file (`path_missing`) |
 | `conflict` | 4 | output file exists: another `output` or `force` |
 | `missing_dependency` | 6 | optional extra missing: install it (`hint`) |
 | `data_error` | 7 | malformed input file: see `details.path`, `details.reason` |
@@ -99,7 +99,7 @@ CLI lines; in MCP call the tool `operation_id` with the same options as argument
 Obserwator's daily discharge CSV (`Q [m3/s]`, `date`) loads as it is.
 1. `obserwator series export --dataset pl.imgw.hydro_daily --station CODE --variables Q --format csv --output /data/statystyk/q_daily.csv` - Obserwator: export one station (`CODE` from `obserwator stations find`).
 2. `statystyk series homogeneity --input-file /data/statystyk/q_daily.csv --value-column Q --date-column date` - the annual maxima of the hydrological years (Nov-Oct) are a homogeneous sample when no test rejects it (each test's `homogeneous`: `mann_whitney`, `kolmogorov_smirnov`, `pettitt`).
-3. `statystyk series frequency --input-file /data/statystyk/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100` - the distributions fitted to them: `best_distribution`, `distributions[].quantiles` with their `intervals`; under 30 years adds a notice.
+3. `statystyk series frequency --input-file /data/statystyk/q_daily.csv --value-column Q --date-column date --return-periods-years 10,50,100` - the distributions fitted to them: `best_distribution`, `distributions[].quantiles` with their `intervals`; under 30 years adds a notice.
 ### 2. Seasonality and trend of IMGW-PIB's annual extremes
 Obserwator exports IMGW-PIB's half-year characteristics (`pl.imgw.hydro_semiannual`); their annual maxima carry dates.
 1. `obserwator series export --dataset pl.imgw.hydro_semiannual --station CODE --format csv --output /data/statystyk/q_half_years.csv` - Obserwator: export the half-years of one station.

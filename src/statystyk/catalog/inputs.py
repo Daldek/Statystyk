@@ -24,7 +24,8 @@ written by Obserwator ``export_series``
 ``attribution_source,attribution_processed`` before them) loads without preprocessing.
 JSON may be a list of records, an object of equal-length columns, or a plain list of
 numbers (one column called ``values``); a missing JSON value is ``null`` (``NaN`` is
-not JSON and is rejected).
+not JSON and is rejected). Obserwator's JSON export (``obserwator-series-export/1``) is
+read as its CSV: the same columns, each variable with its unit in brackets.
 
 A station's series ``hydrolog-series/1`` (ADR-0020), alone or as the payload of
 Archiwista's hand-off ``nogat-handoff/1``, is read as two columns (ADR-0068): ``date``
@@ -33,7 +34,15 @@ Archiwista's hand-off ``nogat-handoff/1``, is read as two columns (ADR-0068): ``
 out, so daily values keep their dates and annual values their years; a hand-off's
 ``attribution`` and ``terms_notice`` are its lines. A hand-off with another payload is
 refused (``details.reason`` ``handoff_payload``), and so are annual values where a
-command needs dates (``annual_series``).
+command needs dates (``annual_series``) or annual minima where it needs maxima
+(``annual_minima``, by the operation).
+
+A file whose rows have a time that no option names (a column ``date``, ``time`` or
+``year``) keeps it in :attr:`Series.unnamed_time`, from which the operations that take
+annual values say when the rows are not one a year or not in order.
+
+A column of directions is in degrees: one whose header declares another unit
+(``[rad]``) is refused (``unit_mismatch``).
 
 Attribution
 -----------
@@ -50,9 +59,11 @@ the same way.
 Numbers are read from ``12.5`` or ``12,5`` (decimal comma); an empty cell, ``NaN``,
 ``NA``, ``N/A``, ``null`` and ``none`` are missing values (``NaN``). A column name is
 matched exactly or, when unique, by its name without the ``[unit]`` suffix (``Q``
-finds ``Q [m3/s]``). Dates are ISO ``YYYY-MM-DD`` (a midnight time part is ignored)
-and must be strictly increasing in a series; so must the years of annual values
-without dates, whole numbers.
+finds ``Q [m3/s]``). A column of a file that has decimal points and a cell such as
+``1,234`` holds separators of thousands and is refused (``thousands_separator``), and so
+is one with decimal commas and ``1.234``. Dates are ISO ``YYYY-MM-DD`` (a midnight time
+part is ignored) and must be strictly increasing in a series; so must the years of
+annual values without dates, whole numbers.
 
 Errors
 ------
@@ -75,7 +86,7 @@ import numbers
 import os
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import (
     TYPE_CHECKING,
@@ -117,6 +128,15 @@ _DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})(?:[T ]00:00(?::00(?:\.0+)?)?)?")
 _UNIT_SUFFIX = re.compile(r"\s*\[[^\]]*\]\s*$")
 _MISSING_TOKENS = frozenset({"", "nan", "na", "n/a", "null", "none"})
 _UNIT = re.compile(r"\[([^\]]*)\]\s*$")
+_DEGREES = re.compile(r"°|º|deg|st\.|stop", re.IGNORECASE)
+"""How the texts of a header that mean degrees begin (``deg``, ``°``, ``stopnie``)."""
+_OTHER_ANGLE = re.compile(r"\((m?rad|radians|gon|grad)\)\s*$", re.IGNORECASE)
+_TIME_COLUMNS: Final = ("date", "time", "year")
+_THOUSANDS: Final = tuple(
+    re.compile(rf"[+-]?[1-9]\d{{0,2}}[{mark}]\d{{3}}") for mark in ",."
+)
+"""A number whose mark may part its thousands (``1,234``, ``1.234``)."""
+_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 _MAX_LISTED = 20
 _SHOWN_CHARS = 60
 
@@ -179,7 +199,7 @@ def _read_text(path: Path) -> str:
     except FileNotFoundError as exc:
         raise NotFoundError(
             f"Input file not found: {path}",
-            details={"path": str(path)},
+            details={"path": str(path), "reason": "path_missing"},
             hint="Check the path; a relative path is resolved against the working "
             "directory.",
         ) from exc
@@ -351,9 +371,11 @@ class Table:
         ------
         InputDataError
             If the column is missing or a cell is not a finite number
-            (``details.row``, ``details.value``).
+            (``details.row``, ``details.value``), or its marks part thousands
+            (``thousands_separator``).
         """
         column = self.resolve_column(name, option=option)
+        self._refuse_thousands(column)
         values = np.empty(self.n_rows, dtype=np.float64)
         for row, cell in enumerate(self.data[column]):
             try:
@@ -371,6 +393,27 @@ class Table:
                     },
                 ) from None
         return values
+
+    def _refuse_thousands(self, column: str) -> None:
+        """Refuse a column with one mark for its decimals and the other in thousands."""
+        cells = [cell for cell in self.data[column] if isinstance(cell, str)]
+        if not (any("," in cell for cell in cells) and any("." in c for c in cells)):
+            return
+        for row, cell in enumerate(self.data[column]):
+            text = cell.strip() if isinstance(cell, str) else ""
+            if any(mark.fullmatch(text) for mark in _THOUSANDS):
+                raise InputDataError(
+                    f"{self.source}: column {column!r} has both points and commas in "
+                    f"its numbers, so {text!r} of row {row + 1} may be thousands",
+                    details={
+                        "path": str(self.source),
+                        "reason": "thousands_separator",
+                        "column": column,
+                        "row": row + 1,
+                        "value": text,
+                    },
+                    hint="Write the numbers without a separator of thousands.",
+                )
 
     def dates(self, name: str, *, option: str | None = None) -> NDArray[np.datetime64]:
         """Read a column as ISO dates.
@@ -634,6 +677,8 @@ SERIES_SCHEMA = "hydrolog-series/1"
 """The ``schema`` of a station's series (ADR-0020), read as a table (ADR-0068)."""
 HANDOFF_SCHEMA = "nogat-handoff/1"
 """The ``schema`` of Nogat's hand-off, read when its payload is a series (ADR-0068)."""
+EXPORT_SCHEMA: Final = "obserwator-series-export/1"
+"""The ``schema`` of Obserwator's ``series export --format json``, read as its CSV."""
 _SERIES_FIELDS: Final[Mapping[str, tuple[str, ...]]] = {
     "day": ("schema", "name", "variable", "unit", "step", "dates", "values"),
     "year": (
@@ -669,12 +714,15 @@ class SeriesColumns:
         ``"year"`` for annual values (``step`` ``year``), else ``None``.
     unit : str
         The unit of the values, the document's ``unit``.
+    statistic : str or None
+        ``"max"`` or ``"min"`` of annual values, else ``None``.
     """
 
     value: str
     date: str | None
     year: str | None
     unit: str
+    statistic: str | None = None
 
 
 def _series_payload(document: Mapping[str, Any], source: _Source) -> object:
@@ -711,7 +759,7 @@ def _series_field(payload: Mapping[str, Any], name: str, source: _Source) -> str
         source.fail(
             f"the series' {name!r} must be a{' non-empty' if name == 'name' else ''} "
             "text",
-            reason="type",
+            reason="wrong_type",
             field=name,
         )
     if name == "variable" and not _VARIABLE.fullmatch(value):
@@ -732,13 +780,15 @@ def _series_list(
     cells = payload[name]
     if not isinstance(cells, list) or not cells:
         source.fail(
-            f"the series' {name!r} must be a non-empty list", reason="type", field=name
+            f"the series' {name!r} must be a non-empty list",
+            reason="wrong_type",
+            field=name,
         )
     for index, cell in enumerate(cells):
         if isinstance(cell, bool) or not isinstance(cell, item):
             source.fail(
                 f"the series' {name!r}: item {index} is {_shown(cell)!r}",
-                reason="type",
+                reason="wrong_type",
                 field=name,
                 index=index,
                 value=_shown(cell),
@@ -818,15 +868,35 @@ def _table_from_series(path: Path, payload: object, attribution: Attribution) ->
             date=key if step == "day" else None,
             year=key if step == "year" else None,
             unit=unit,
+            statistic=payload["statistic"] if step == "year" else None,
         ),
     )
+
+
+def _export_columns(document: Mapping[str, Any], source: _Source) -> dict[str, Any]:
+    """Return the columns of an ``obserwator-series-export/1``, named as in its CSV.
+
+    A variable's column gets its unit in brackets (``Q`` with ``m3/s`` is ``Q [m3/s]``),
+    so the unit of the document is read like the one of a CSV header.
+    """
+    columns, variables = document.get("columns"), document.get("variables")
+    if not isinstance(columns, Mapping) or not isinstance(variables, Mapping):
+        source.fail(
+            f"the {EXPORT_SCHEMA} has no 'columns' or no 'variables'", reason="shape"
+        )
+    named: dict[str, Any] = {}
+    for name, values in columns.items():
+        about = variables.get(name)
+        unit = about.get("unit") if isinstance(about, Mapping) else None
+        named[f"{name} [{unit}]" if unit else str(name)] = values
+    return named
 
 
 def _table_from_json(path: Path, document: Any) -> Table:
     source = _Source(path=path)
     shapes = (
         "a list of records, an object of equal-length columns, a list of numbers or "
-        f"a {SERIES_SCHEMA} (alone or in a {HANDOFF_SCHEMA})"
+        f"a {SERIES_SCHEMA} (alone or in a {HANDOFF_SCHEMA}) or a {EXPORT_SCHEMA}"
     )
     if isinstance(document, list):
         if not document:
@@ -847,6 +917,8 @@ def _table_from_json(path: Path, document: Any) -> Table:
         payload = _series_payload(document, source)
         if payload is not None:
             return _table_from_series(path, payload, attribution)
+        if document.get("schema") == EXPORT_SCHEMA:
+            document = _export_columns(document, source)
         document = {
             key: value
             for key, value in document.items()
@@ -1026,9 +1098,9 @@ def _inline_years(
     years: Sequence[object] | NDArray[Any], count: int
 ) -> NDArray[np.int64]:
     """Return the inline years of ``count`` values (whole, strictly increasing)."""
-    source = _Source(option="years")
+    source = _Source(option="value_years")
     if isinstance(years, str) or not isinstance(years, Sequence | np.ndarray):
-        source.fail("must be a list of whole numbers", reason="type")
+        source.fail("must be a list of whole numbers", reason="wrong_type")
     cells = years.tolist() if isinstance(years, np.ndarray) else list(years)
     if len(cells) != count:
         source.fail(
@@ -1043,7 +1115,7 @@ def _inline_years(
         if year is None:
             source.fail(
                 f"item {index} is not a year (a whole number): {_shown(cell)!r}",
-                reason="type",
+                reason="wrong_type",
                 index=index,
                 value=_shown(cell),
             )
@@ -1053,6 +1125,41 @@ def _inline_years(
 
 
 # --- series ---------------------------------------------------------------------------
+
+
+class UnnamedTime(NamedTuple):
+    """The time of a file's rows in a column that no option names.
+
+    Attributes
+    ----------
+    column : str
+        The name of the column: ``date``, ``time`` or ``year``.
+    labels : numpy.ndarray
+        The date (``datetime64[D]``) or the year (integer) of each row.
+    """
+
+    column: str
+    labels: NDArray[Any]
+
+
+def _unnamed_time(table: Table) -> UnnamedTime | None:
+    """Return the time of a table's rows, ``None`` without a column that gives it."""
+    for name in _TIME_COLUMNS:
+        cells = table.data.get(name)
+        if cells is None:
+            continue
+        if name == "year":
+            years = [_to_year(cell) for cell in cells]
+            if None not in years:
+                return UnnamedTime(name, np.array(years, dtype=np.int64))
+            continue
+        days = [str(cell).strip()[:10] for cell in cells]
+        if all(map(_DAY.fullmatch, days)):
+            try:
+                return UnnamedTime(name, np.array(days, dtype="datetime64[D]"))
+            except ValueError:  # no such day
+                continue
+    return None
 
 
 @dataclass(frozen=True, eq=False)
@@ -1070,12 +1177,19 @@ class Series:
     years : numpy.ndarray or None
         ``int64`` years of annual values without dates (strictly increasing), same
         length as ``values``; ``None`` when not given.
+    statistic : str or None
+        ``"max"`` or ``"min"`` of the annual values of a ``hydrolog-series/1``.
+    unnamed_time : UnnamedTime or None
+        The time of the file's rows, as many as the file has, when ``dates`` and
+        ``years`` are ``None`` and a column gives it all the same.
     """
 
     values: NDArray[np.float64]
     dates: NDArray[np.datetime64] | None
     source: str
     years: NDArray[np.int64] | None = None
+    statistic: str | None = None
+    unnamed_time: UnnamedTime | None = None
 
     def __len__(self) -> int:
         """Return the number of values."""
@@ -1091,9 +1205,7 @@ class Series:
         keep = ~np.isnan(self.values)
         dates = None if self.dates is None else self.dates[keep]
         years = None if self.years is None else self.years[keep]
-        return Series(
-            values=self.values[keep], dates=dates, source=self.source, years=years
-        )
+        return replace(self, values=self.values[keep], dates=dates, years=years)
 
 
 def _inline_numbers(
@@ -1101,10 +1213,10 @@ def _inline_numbers(
 ) -> NDArray[np.float64]:
     source = _Source(option=option)
     if isinstance(values, str) or not isinstance(values, Sequence | np.ndarray):
-        source.fail("must be a list of numbers", reason="type")
+        source.fail("must be a list of numbers", reason="wrong_type")
     if isinstance(values, np.ndarray):
         if values.ndim != 1:
-            source.fail("must be a one-dimensional array", reason="type")
+            source.fail("must be a one-dimensional array", reason="wrong_type")
         values = values.tolist()
     out = np.empty(len(values), dtype=np.float64)
     for index, item in enumerate(values):
@@ -1113,7 +1225,7 @@ def _inline_numbers(
         except ValueError:
             source.fail(
                 f"item {index} is not a number: {_shown(item)!r}",
-                reason="type",
+                reason="wrong_type",
                 index=index,
                 value=_shown(item),
             )
@@ -1147,7 +1259,7 @@ def _series_from_table(
                 "Option 'value_column' is required: the file has several columns",
                 details={
                     "option": "value_column",
-                    "reason": "required",
+                    "reason": "missing_option",
                     "available": list(table.columns),
                 },
                 hint=f"Available columns: {_listed(table.columns)}.",
@@ -1167,7 +1279,7 @@ def _series_from_table(
     elif require_dates:
         raise InvalidParameterError(
             "Option 'date_column' is required: this command needs dates",
-            details={"option": "date_column", "reason": "required"},
+            details={"option": "date_column", "reason": "missing_option"},
             hint=f"Available columns: {_listed(table.columns)}.",
         )
     years = None if year_column is None else _table_years(table, year_column)
@@ -1179,7 +1291,14 @@ def _series_from_table(
     refuse_gap_codes(
         values, option="value_column", name=name, path=table.source, dates=dates
     )
-    return Series(values=values, dates=dates, source=str(table.source), years=years)
+    return Series(
+        values=values,
+        dates=dates,
+        source=str(table.source),
+        years=years,
+        statistic=None if document is None else document.statistic,
+        unnamed_time=_unnamed_time(table) if dates is None and years is None else None,
+    )
 
 
 def load_series(
@@ -1246,7 +1365,7 @@ def load_series(
     inline = values is not None or dates is not None or years is not None
     if inline == (input_file is not None):
         raise InvalidParameterError(
-            "Give either inline 'values' (with optional 'dates' or 'years') or "
+            "Give either inline 'values' (with optional 'dates' or 'value_years') or "
             "'input_file'",
             details={
                 "option": "input_file" if input_file is not None else "values",
@@ -1273,16 +1392,16 @@ def load_series(
                 details={"option": option, "reason": "conflict"},
             )
     if values is None:
-        given_name = "dates" if dates is not None else "years"
+        given_name = "dates" if dates is not None else "value_years"
         raise InvalidParameterError(
             f"Inline {given_name!r} need inline 'values'",
-            details={"option": "values", "reason": "required"},
+            details={"option": "values", "reason": "missing_option"},
         )
     if dates is not None and years is not None:
         raise InvalidParameterError(
-            "Option 'years' applies to values without dates: a daily series takes its "
-            "years from 'dates'",
-            details={"option": "years", "reason": "conflict"},
+            "Option 'value_years' applies to values without dates: a daily series "
+            "takes its years from 'dates'",
+            details={"option": "value_years", "reason": "conflict"},
         )
     numbers_array = _inline_numbers(values)
     if len(numbers_array) == 0:
@@ -1306,12 +1425,33 @@ def load_series(
     elif require_dates:
         raise InvalidParameterError(
             "Option 'dates' is required: this command needs dates",
-            details={"option": "dates", "reason": "required"},
+            details={"option": "dates", "reason": "missing_option"},
         )
     refuse_gap_codes(numbers_array, option="values", dates=date_array)
     year_array = None if years is None else _inline_years(years, len(numbers_array))
     return Series(
         values=numbers_array, dates=date_array, source="inline", years=year_array
+    )
+
+
+def _require_degrees(column: str, option: str, path: Path) -> None:
+    """Refuse a column of directions whose name declares a unit that is no degree."""
+    found = _UNIT.search(column) or _OTHER_ANGLE.search(column)
+    unit = "" if found is None else found[1].strip()
+    if not unit or _DEGREES.match(unit):
+        return
+    raise InvalidParameterError(
+        f"{path}: the column {column!r} is in {unit}; the command needs degrees",
+        details={
+            "option": option,
+            "reason": "unit_mismatch",
+            "unit": unit,
+            "expected": "deg",
+            "path": str(path),
+            "column": column,
+        },
+        hint="Give the directions in degrees, and correct the unit in the column's "
+        "name.",
     )
 
 
@@ -1344,6 +1484,7 @@ def load_columns(
     columns: Mapping[str, tuple[str, str | None]],
     optional: Sequence[str] = (),
     codes_kept: Sequence[str] = (),
+    in_degrees: Sequence[str] = (),
 ) -> Columns:
     """Load several numeric columns from inline lists or from one file.
 
@@ -1353,18 +1494,20 @@ def load_columns(
     Parameters
     ----------
     inline : mapping of str to sequence of float or None
-        Each inline list by its option (``{"directions": [...], "magnitudes":
+        Each inline list by its option (``{"directions_deg": [...], "magnitudes":
         [...]}``); ``None`` where not given. ``None`` items are missing values.
     input_file : str or os.PathLike, optional
         CSV or JSON file (see :func:`read_table`) instead of the inline lists.
     columns : mapping of str to (str, str or None)
         For each key of ``inline``, the name of its column option and its value
-        (``{"directions": ("direction_column", "dir")}``).
+        (``{"directions_deg": ("direction_column", "dir")}``).
     optional : sequence of str, optional
         The keys that may be left out; the others are required.
     codes_kept : sequence of str, optional
         The keys whose codes of a gap are not refused here (directions, for which
         :mod:`statystyk.directions` has its own rule).
+    in_degrees : sequence of str, optional
+        The keys whose column must be in degrees, when its name declares a unit.
 
     Returns
     -------
@@ -1376,7 +1519,8 @@ def load_columns(
     InvalidParameterError
         If both sources or neither are given, a required list or column option is
         missing, a column option is given with inline lists, an inline item is not a
-        number, or the inline lists are empty or of different lengths.
+        number, the inline lists are empty or of different lengths, or a column of
+        ``in_degrees`` declares another unit (``unit_mismatch``).
     NotFoundError
         If ``input_file`` does not exist.
     InputDataError
@@ -1407,12 +1551,14 @@ def load_columns(
                     f"Option {option!r} is required with 'input_file'",
                     details={
                         "option": option,
-                        "reason": "required",
+                        "reason": "missing_option",
                         "available": list(table.columns),
                     },
                     hint=f"Available columns: {_listed(table.columns)}.",
                 )
             names[key] = table.resolve_column(name, option=option)
+            if key in in_degrees:
+                _require_degrees(names[key], option, table.source)
             out[key] = table.numbers(name, option=option)
         if table.n_rows == 0:
             _Source(path=table.source).fail("the file has no data rows", reason="empty")
@@ -1434,7 +1580,7 @@ def load_columns(
                 continue
             raise InvalidParameterError(
                 f"Option {key!r} is required with inline values",
-                details={"option": key, "reason": "required"},
+                details={"option": key, "reason": "missing_option"},
             )
         out[key] = _inline_numbers(value, key)
     first, *others = out
@@ -1515,7 +1661,7 @@ def _inline_table(records: object, option: str) -> Table:
         or not isinstance(records, Sequence)
         or not all(isinstance(record, Mapping) for record in records)
     ):
-        source.fail("expected a list of objects", reason="type")
+        source.fail("expected a list of objects", reason="wrong_type")
     if not records:
         source.fail("no records given", reason="empty")
     return _table_from_json(Path(option), list(records))

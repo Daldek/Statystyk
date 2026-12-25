@@ -1,11 +1,11 @@
 # Statystyk — specification
 
 **Date:** 2026-12-13
-**Status:** living specification of version `0.4.0` (tag `v0.4.0`, 2026-12-24): the
+**Status:** living specification of version `0.5.0` (tag `v0.5.0`, 2026-12-26): the
 general statistics cut from Hydrolog `0.12.0`;
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependency:** Szkarpawa `v0.7.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependency:** Szkarpawa `v0.8.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `statystyk-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
 `szkarpawa.testing` (corpus, formulas). NumPy and SciPy for the computations.
@@ -58,7 +58,7 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 |---|---|
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`statystyk mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
-| Obserwator (planned) | its registry runs `statystyk series ...` and stores the envelopes |
+| Obserwator | its registry runs `statystyk series ...` and stores the envelopes |
 | Hydrolog | its statistics use the library; its GUI serves the REST API |
 | Meteorolog, Oceanolog | the library (`statystyk.<module>`) |
 | A web client, Latarnik | REST (`statystyk server`) |
@@ -99,8 +99,8 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 
 ## 4. Commands
 
-Every command has `computation_version` 2, but `series frequency`, `series seasonality`,
-`series trend`, `series rose` and `series mean-vector` 3 and `series homogeneity` 4 ([ADR-003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md),
+Every command has a `computation_version`, which `statystyk commands schema` gives
+([ADR-003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md),
 [ADR-004](decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md), [ADR-005](decisions/005-how-complete-a-year-must-be-to-count.md)), refuses a provider's code of a gap (`gap_code`), and has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden`. Every analysis takes the
@@ -112,10 +112,10 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 
 - **Input:** `values` (annual maxima, or daily values with `dates`), or `input_file`
   with `value_column` (and `date_column` for a daily series), or `half_year_file` /
-  `half_years` with `parameter` (`Q`, `H`); `first_year`, `last_year`.
+  `half_years` with `parameter` (`Q`, `H`); `years` of the period.
 - **Options:** `distribution` (`all`, `log_normal`, `gev`, `pearson3`, `weibull`;
   default `all`), `fit_method` (`mle`, `moments`, `l_moments`, `least_squares`, `all`;
-  default `l_moments`), `return_periods` (each > 1; default 2, 5, 10, 20, 50, 100,
+  default `l_moments`), `return_periods_years` (each > 1; default 2, 5, 10, 20, 50, 100,
   500, 1000), `confidence_level` (one or a list in (0, 1); default 0.95),
   `min_year_days` (1 to 366; default 300: the days with a value of a year that counts,
   wider than the limits in use; 366 for a study that needs whole years).
@@ -143,7 +143,7 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 
 ### 4.2 `series trend` (Hydrolog's `stats mann-kendall`)
 
-- **Input:** `values` (3 to 5,000, in time order) with optional `years`, or
+- **Input:** `values` (3 to 5,000, in time order) with optional `value_years`, or
   `input_file` with `value_column` and optional `year_column`.
 - **Options:** `alpha` (default 0.05), `method` (`mann_kendall`, the one choice and
   default; Hydrolog's result unchanged).
@@ -159,7 +159,8 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 
 ### 4.3 `series homogeneity` (Hydrolog's `stats homogeneity`)
 
-- **Input:** as `series frequency`, and `years` or `year_column` for annual values.
+- **Input:** as `series frequency`, and `value_years` or `year_column` for annual
+  values; its period is `first_year`, `last_year`.
 - **Options:** `split_year` (the first year of the second part; default: the first
   `n // 2` values form the first part), `alpha` (default 0.05), `min_year_days` (4.1).
 - **Result `statystyk-series-homogeneity/1`:** `n_years`, `split_index`, `split_year`,
@@ -179,7 +180,7 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 ### 4.4 `series harmonics` (Hydrolog's `stats harmonics`)
 
 - **Input:** a daily series (`values` and `dates`, or `input_file` with
-  `value_column` and `date_column`); `first_year`, `last_year`.
+  `value_column` and `date_column`); `years` of the period.
 - **Options:** `harmonics` (1 to 4; default 2).
 - **Result `statystyk-series-harmonics/1`:** `n_harmonics`, `period_days` (365.25),
   `first_year`, `last_year`, `period_years`, `period` (`mean`, `harmonics[]` with
@@ -190,7 +191,7 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 ### 4.5 `series seasonality` (Hydrolog's `stats seasonality`)
 
 - **Input:** a daily series, or `half_year_file` / `half_years`; `parameter` (`Q`,
-  `H`, `T`), `first_year`, `last_year`.
+  `H`, `T`), `years` of the period.
 - **Options:** `statistic` (`max`, `min`; default `max`), `min_year_days` (4.1).
 - **Result `statystyk-series-seasonality/1`:** `statistic`, `parameter`, `source`
   (`daily`, `half_years`), `first_year`, `last_year`, `period_years`, `years[]`
@@ -204,7 +205,7 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 
 ### 4.6 `series threshold-events` (Hydrolog's `stats threshold-events`)
 
-- **Input:** a daily series; `first_year`, `last_year`.
+- **Input:** a daily series; `years` of the period.
 - **Options:** `threshold` (required, in the unit of the series), `direction`
   (`above`: values ≥ threshold, default; `below`: values < threshold),
   `min_duration_days` (default 1), `max_gap_days` (default 0).
@@ -218,8 +219,8 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 
 ### 4.7 `series duration-curve` (Hydrolog's `stats duration-curve`)
 
-- **Input:** a daily series; `first_year`, `last_year`, `month` (1 to 12).
-- **Options:** `exceedance_percents` (default 1, 5, 10, 30, 50, 70, 90, 95, 99),
+- **Input:** a daily series; `years` of the period, `month` (1 to 12).
+- **Options:** `exceedances_percent` (default 1, 5, 10, 30, 50, 70, 90, 95, 99),
   `bin_method` (`width`, `log`; default `width`), `bin_width` (default 10),
   `bin_count` (default 40), `confidence_level` (default 0.95).
 - **Result `statystyk-series-duration-curve/1`:** `first_year`, `last_year`,
@@ -251,7 +252,7 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 
 ### 4.10 `series rose` (new in `0.2.0`, ADR-002)
 
-- **Input:** `directions` and `magnitudes` inline, or `input_file` with
+- **Input:** `directions_deg` and `magnitudes` inline, or `input_file` with
   `direction_column` and `magnitude_column`.
 - **Options:** `bounds` (required; strictly increasing, at least 0), `sectors` (4 to
   360, default 16), `calm` (default none), `convention` (`from`, `to`; default
@@ -265,12 +266,13 @@ values, or a file with its columns, or IMGW-PIB's half-years.
   north; a direction outside [0, 360] of a pair that is not a calm is refused; class
   `[b_k, b_k+1)`, the last open, a non-calm magnitude below `b_0` refused; a magnitude
   below `calm` is a calm whatever its direction; shares of all pairs counted, calms
-  included. **Notices:** `missing_values_removed`, `directions_in_tens` (every
+  included. A column in another unit than degrees is refused (`unit_mismatch`).
+  **Notices:** `missing_values_removed`, `directions_in_tens` (every
   direction in a sector is a multiple of 10 degrees, the sectors' width is not).
 
 ### 4.11 `series mean-vector` (new in `0.2.0`, ADR-002)
 
-- **Input:** `directions` (with optional `magnitudes`) inline, or `input_file` with
+- **Input:** `directions_deg` (with optional `magnitudes`) inline, or `input_file` with
   `direction_column` (and optional `magnitude_column`).
 - **Options:** `calm` (as in `series rose`; default none, not without magnitudes),
   `convention` (`from`, `to`; default `from`).
@@ -300,7 +302,7 @@ batch` are Szkarpawa's, the same in every tool on it (AGI-2.4, AGI-3.8, DEV-18.6
 
 | Input | Read by | Notes |
 |---|---|---|
-| `values`, `dates`, `years` | every analysis | inline; dates ISO `YYYY-MM-DD`, strictly increasing |
+| `values`, `dates`, `value_years` | every analysis | inline; dates ISO `YYYY-MM-DD`, strictly increasing |
 | CSV | `input_file` | comma or semicolon, a header row; a column found by its name without the unit (`Q` → `Q [m3/s]`); Obserwator's export unchanged, its attribution columns read as providers' lines |
 | JSON table | `input_file` | records, columns or a list of numbers |
 | `hydrolog-series/1` | `input_file` | columns `date` or `year` and the variable (ADR-0068) |

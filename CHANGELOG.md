@@ -4,6 +4,82 @@ All notable changes to Statystyk. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.5.0] - 2026-12-26
+
+### Documentation
+
+- USAGE and SPEC of 0.4.0 gave three `computation_version`s one too low: in 0.4.0 `series
+  homogeneity` has 5, `series frequency` and `series seasonality` 4. Whoever compares a
+  stored result with the number in the text, and not with `commands list`, keeps results
+  that have to be computed again. All of them are one higher now (Fixed, below).
+- The examples use `--return-periods-years`, and the example of an error has the reason the
+  program gives, `out_of_range`.
+
+### Names of options: one convention (Nogat AGI §3, DEV-8.2)
+
+| Old | New | Commands |
+|---|---|---|
+| `--first-year`, `--last-year` | `--years`: `1991-2020`, `1991-`, `-2020`, `2024` | `series frequency`, `threshold-events`, `duration-curve`, `seasonality`, `harmonics` |
+| `--years` (the years of the values) | `--value-years` | `series trend`, `homogeneity` |
+| `--directions` | `--directions-deg` | `series rose`, `mean-vector` |
+| `--exceedance-percents` | `--exceedances-percent` | `series duration-curve` |
+| `--return-periods` | `--return-periods-years` | `series frequency` |
+
+- The old names work until 0.6.0 in the command line, `run_command`, MCP and REST; each
+  use says so (`deprecated`). `inputs` of a result has the new names.
+- `series homogeneity` keeps `first_year` and `last_year` until then: its `years` were
+  those of the values, and one name cannot mean both at once.
+- `statystyk.series_frequency` takes `years` in place of `first_year` and `last_year`,
+  and `return_periods_years` in place of `return_periods`; the old names work until 0.6.0
+  with a `DeprecationWarning`.
+- `details.reason` of a wrong option is one the tools share: `missing_option`,
+  `wrong_type`, `out_of_range`, `not_allowed`.
+- `--attribution` takes a line per flag and never splits it at commas.
+- A person at the command line reads the notices and the errors in Polish or English
+  (`--lang`); the notices go to stderr.
+- No result changes.
+- **From the framework, Szkarpawa 0.8, in every interface:**
+  - an option of one value given twice is refused (`repeated_option`, exit 2); the last value won
+    without a word. Give it once;
+  - `config show --json`: a setting has `name` in place of `detail`, its source is `env` in place of
+    `environment`, and a credential has no `present`. Read `name` and the credential's `state`;
+  - an unknown group or command is `validation_error`, `unknown_command`, exit 2; it was `not_found`,
+    exit 3. Branch on the reason, not on the exit code.
+
+### Fixed
+
+- **`series frequency` says that the intervals of a Pearson III fit by `mle` are too
+  narrow in a long sample too** (`narrow_intervals`) when its skewness lies between -1.41
+  and 1.41. The formula of KZGW (2017, eq. 3.27) holds the bound of the distribution at
+  its estimate; at a skewness of 0 the 0.95 interval holds the 100-year value in 85 % of
+  the samples and the 1000-year one in 73 %, however long they are. The notice came below
+  60 values only. The numbers do not change; releases up to 0.4.0 are affected. The
+  bootstrap intervals of `l_moments`, the default, are not.
+- The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
+  as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
+  that export, but its JSON was refused (`data_error`, `shape`).
+- What a file says against its use is no longer passed over
+  ([ADR-006](docs/decisions/006-what-a-file-says-against-its-use.md)); every release so far
+  did:
+  - `series frequency` refuses a `hydrolog-series/1` of annual minima (`annual_minima`),
+    which it fitted as maxima.
+  - `series rose` and `series mean-vector` refuse directions in another unit than degrees
+    (`wind_direction [rad]`, `unit_mismatch`), which they read as degrees.
+  - The notice `several_values_a_year` of `series frequency` and `series homogeneity`: a
+    daily file without `date_column`, whose every day was taken as an annual maximum.
+  - The notice `rows_not_in_time_order` of `series trend` and `series homogeneity`: a file
+    sorted from the newest year gives the trend the wrong sign unless `year_column` or
+    `date_column` is given.
+  - A column with decimal points and a number such as `1,234` is refused
+    (`thousands_separator`); it was read as 1.234.
+- `computation_version` rises by one for every command; no other number changes.
+
+### Changed
+
+- The code between two releases carries the development version `0.5.0.dev0` (Nogat REL-1.1); it
+  called itself 0.4.0, a release it is not. The install commands of the documents name the
+  last release until the next one.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added

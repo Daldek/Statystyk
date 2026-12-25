@@ -1,6 +1,6 @@
 {
   "command": "series rose",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -699,7 +699,7 @@
     {
       "name": "example-3",
       "options": {
-        "directions": [
+        "directions_deg": [
           10.0,
           45.0,
           80.0,
@@ -932,7 +932,7 @@
     {
       "name": "sector-edges-and-north",
       "options": {
-        "directions": [
+        "directions_deg": [
           0.0,
           360.0,
           11.25,
@@ -1483,7 +1483,7 @@
     {
       "name": "only-calms",
       "options": {
-        "directions": [
+        "directions_deg": [
           0.0,
           10.0
         ],
@@ -1747,7 +1747,7 @@
     {
       "name": "thirty-six-sectors-to",
       "options": {
-        "directions": [
+        "directions_deg": [
           5.0,
           4.999999,
           355.0,
@@ -2508,7 +2508,7 @@
     {
       "name": "error-direction-out-of-range",
       "options": {
-        "directions": [
+        "directions_deg": [
           10.0,
           361.0
         ],
@@ -2524,19 +2524,19 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "directions",
+            "option": "directions_deg",
             "reason": "out_of_range",
             "index": 1,
             "value": 361.0
           }
         }
       },
-      "sha256": "49886f39d4cea4d05e57065627b36a22e0ba1163d1c2cda4b4deef902cb932b5"
+      "sha256": "cbb5933aa6acb9b0b85a64784e26bbab89862812109936d3ad10117049043e67"
     },
     {
       "name": "error-below-first-bound",
       "options": {
-        "directions": [
+        "directions_deg": [
           10.0,
           20.0
         ],
@@ -2588,7 +2588,7 @@
     {
       "name": "tens-of-degrees",
       "options": {
-        "directions": [
+        "directions_deg": [
           10.0,
           20.0,
           350.0,
@@ -2865,7 +2865,7 @@
     {
       "name": "error-gap-code",
       "options": {
-        "directions": [
+        "directions_deg": [
           10,
           95,
           200

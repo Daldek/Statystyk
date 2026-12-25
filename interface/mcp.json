@@ -22,7 +22,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -92,8 +92,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -399,7 +399,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -476,8 +476,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -866,8 +866,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -1235,8 +1235,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -1580,8 +1580,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -1932,8 +1932,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -2225,7 +2225,7 @@
         "readOnlyHint": true,
         "title": "Show the effective settings of the tool and the source of each."
       },
-      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value.",
+      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store: its root, whether it exists and its size. Use it to explain a setting.\n\nRead `settings[].source` to see why a value applies. `store` is null for a tool without a store. A credential shows its `state` and `files`, the two places it is read from, never its value.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -2261,8 +2261,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -2569,7 +2569,7 @@
             "bin_count": 20,
             "bin_method": "log",
             "date_column": "date",
-            "exceedance_percents": [
+            "exceedances_percent": [
               50,
               70,
               90
@@ -2591,7 +2591,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -2653,7 +2653,7 @@
             "minItems": 1,
             "type": "array"
           },
-          "exceedance_percents": {
+          "exceedances_percent": {
             "default": [
               1.0,
               5.0,
@@ -2674,21 +2674,11 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "input_file": {
             "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`). Give exactly one of these alternatives: `values` + `dates` or `input_file` + `value_column` + `date_column`.",
             "minLength": 1,
             "type": "string",
             "x-statystyk-type": "path"
-          },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "month": {
             "description": "Only the days of this calendar month (1–12, 11 = November); by default every day.",
@@ -2708,6 +2698,11 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -2738,8 +2733,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -3039,7 +3034,7 @@
           {
             "distribution": "all",
             "input_file": "tests/fixtures/annual_maxima.csv",
-            "return_periods": [
+            "return_periods_years": [
               10,
               50,
               100
@@ -3058,7 +3053,7 @@
               0.68
             ],
             "half_year_file": "tests/fixtures/station_half_years.csv",
-            "return_periods": [
+            "return_periods_years": [
               10,
               100
             ]
@@ -3066,7 +3061,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -3121,11 +3116,6 @@
             ],
             "type": "string"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "fit_method": {
             "default": "l_moments",
             "description": "Method that estimates the distribution parameters.",
@@ -3158,11 +3148,6 @@
             "type": "string",
             "x-statystyk-type": "path"
           },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "min_year_days": {
             "default": 300,
             "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
@@ -3179,7 +3164,7 @@
             ],
             "type": "string"
           },
-          "return_periods": {
+          "return_periods_years": {
             "default": [
               2.0,
               5.0,
@@ -3190,7 +3175,7 @@
               500.0,
               1000.0
             ],
-            "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000.",
+            "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000. [a]",
             "items": {
               "exclusiveMinimum": 1,
               "type": "number"
@@ -3210,6 +3195,11 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -3240,8 +3230,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -3547,7 +3537,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -3569,11 +3559,6 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "harmonics": {
             "default": 2,
             "description": "Number of harmonics of the annual cycle, 1 to 4 (2: the annual and the half-year one).",
@@ -3587,11 +3572,6 @@
             "type": "string",
             "x-statystyk-type": "path"
           },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "value_column": {
             "description": "Name of the value column in `input_file`; the name without the unit in square brackets is enough (`Q` finds `Q [m3/s]`). Give exactly one of these alternatives: `values` + `dates` or `input_file` + `value_column` + `date_column`.",
             "minLength": 1,
@@ -3604,6 +3584,11 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -3634,8 +3619,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -3927,7 +3912,7 @@
         "readOnlyHint": true,
         "title": "Test annual maxima for homogeneity (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt)"
       },
-      "description": "Test annual maxima for homogeneity (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt)\n\nCompares the annual maxima before and after `split_year` (default: the halves) by the two-sided Mann-Whitney U and two-sample Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change point. Use before `series frequency`.\n\nPass annual maxima (`years`/`year_column` for `split_year`), a daily series with dates or `half_year_file`. A test rejects homogeneity when `homogeneous` is false (`p_value` below `alpha`). Set `split_year` by a known event, not by Pettitt's `change_point_year`.",
+      "description": "Test annual maxima for homogeneity (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt)\n\nCompares the annual maxima before and after `split_year` (default: the halves) by the two-sided Mann-Whitney U and two-sample Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change point. Use before `series frequency`.\n\nPass annual maxima (`value_years`/`year_column` for `split_year`), a daily series with dates or `half_year_file`. A test rejects homogeneity when `homogeneous` is false (`p_value` below `alpha`). Set `split_year` by a known event, not by Pettitt's `change_point_year`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -3971,7 +3956,7 @@
             "type": "number"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -4040,13 +4025,21 @@
             "type": "string"
           },
           "split_year": {
-            "description": "First year of the second part: the annual maxima of earlier years form the first part. Needs years (`years`, `year_column` or dates); by default the first half of the values (n // 2) is the first part.",
+            "description": "First year of the second part: the annual maxima of earlier years form the first part. Needs years (`value_years`, `year_column` or dates); by default the first half of the values (n // 2) is the first part.",
             "type": "integer"
           },
           "value_column": {
             "description": "Name of the value column in `input_file`; the name without the unit in square brackets is enough (`Q` finds `Q [m3/s]`). Give exactly one of these alternatives: `values` or `input_file` + `value_column` or `half_year_file` or `half_years`.",
             "minLength": 1,
             "type": "string"
+          },
+          "value_years": {
+            "description": "Years of the annual maxima in `values`: whole numbers, strictly increasing (gaps allowed), as many as `values`; needed for `split_year`. Not with `dates`.",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
           },
           "values": {
             "description": "Series in time order: annual maxima (without `dates`) or daily values (with `dates`; the annual maxima are then taken of the hydrological years Nov–Oct, see `min_year_days`). Give long series in a file (`input_file`). Give exactly one of these alternatives: `values` or `input_file` + `value_column` or `half_year_file` or `half_years`.",
@@ -4060,14 +4053,6 @@
             "description": "Name of the column with the years of the annual maxima in `input_file` (e.g. `year`); needed for `split_year`. Not with `date_column`.",
             "minLength": 1,
             "type": "string"
-          },
-          "years": {
-            "description": "Years of the annual maxima in `values`: whole numbers, strictly increasing (gaps allowed), as many as `values`; needed for `split_year`. Not with `dates`.",
-            "items": {
-              "type": "number"
-            },
-            "minItems": 1,
-            "type": "array"
           }
         },
         "type": "object"
@@ -4098,8 +4083,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -4441,7 +4426,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -4530,8 +4515,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -4840,7 +4825,7 @@
           },
           {
             "convention": "to",
-            "directions": [
+            "directions_deg": [
               10.0,
               45.0,
               80.0,
@@ -4864,7 +4849,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -4887,12 +4872,12 @@
             "type": "string"
           },
           "direction_column": {
-            "description": "Name of the column with the directions in `input_file` (the name without the unit in square brackets is enough). Give exactly one of these alternatives: `directions` or `input_file` + `direction_column`.",
+            "description": "Name of the column with the directions in `input_file` (the name without the unit in square brackets is enough). Give exactly one of these alternatives: `directions_deg` or `input_file` + `direction_column`.",
             "minLength": 1,
             "type": "string"
           },
-          "directions": {
-            "description": "Directions in degrees clockwise from north, 0 to 360 (360 is north). Give a series with missing values (an empty cell) or a long one in a file (`input_file`). [degree] Give exactly one of these alternatives: `directions` or `input_file` + `direction_column`.",
+          "directions_deg": {
+            "description": "Directions in degrees clockwise from north, 0 to 360 (360 is north). Give a series with missing values (an empty cell) or a long one in a file (`input_file`). [deg] Give exactly one of these alternatives: `directions_deg` or `input_file` + `direction_column`.",
             "items": {
               "type": "number"
             },
@@ -4900,7 +4885,7 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV file (comma or semicolon, header row) or JSON file with a direction and a magnitude per row, e.g. Obserwator's export of hourly wind or of a buoy. The columns are named by `direction_column` and `magnitude_column`. Give exactly one of these alternatives: `directions` or `input_file` + `direction_column`.",
+            "description": "CSV file (comma or semicolon, header row) or JSON file with a direction and a magnitude per row, e.g. Obserwator's export of hourly wind or of a buoy. The columns are named by `direction_column` and `magnitude_column`. Give exactly one of these alternatives: `directions_deg` or `input_file` + `direction_column`.",
             "minLength": 1,
             "type": "string",
             "x-statystyk-type": "path"
@@ -4911,7 +4896,7 @@
             "type": "string"
           },
           "magnitudes": {
-            "description": "The magnitude of each direction, at least 0: the speed of the wind or a current, a wave height; as many as `directions`.",
+            "description": "The magnitude of each direction, at least 0: the speed of the wind or a current, a wave height; as many as `directions_deg`.",
             "items": {
               "type": "number"
             },
@@ -4947,8 +4932,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -5280,7 +5265,7 @@
               0.3
             ],
             "convention": "to",
-            "directions": [
+            "directions_deg": [
               10.0,
               45.0,
               80.0,
@@ -5305,7 +5290,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -5336,12 +5321,12 @@
             "type": "string"
           },
           "direction_column": {
-            "description": "Name of the column with the directions in `input_file` (the name without the unit in square brackets is enough). Give exactly one of these alternatives: `directions` + `magnitudes` or `input_file` + `direction_column` + `magnitude_column`.",
+            "description": "Name of the column with the directions in `input_file` (the name without the unit in square brackets is enough). Give exactly one of these alternatives: `directions_deg` + `magnitudes` or `input_file` + `direction_column` + `magnitude_column`.",
             "minLength": 1,
             "type": "string"
           },
-          "directions": {
-            "description": "Directions in degrees clockwise from north, 0 to 360 (360 is north). Give a series with missing values (an empty cell) or a long one in a file (`input_file`). [degree] Give exactly one of these alternatives: `directions` + `magnitudes` or `input_file` + `direction_column` + `magnitude_column`.",
+          "directions_deg": {
+            "description": "Directions in degrees clockwise from north, 0 to 360 (360 is north). Give a series with missing values (an empty cell) or a long one in a file (`input_file`). [deg] Give exactly one of these alternatives: `directions_deg` + `magnitudes` or `input_file` + `direction_column` + `magnitude_column`.",
             "items": {
               "type": "number"
             },
@@ -5349,18 +5334,18 @@
             "type": "array"
           },
           "input_file": {
-            "description": "CSV file (comma or semicolon, header row) or JSON file with a direction and a magnitude per row, e.g. Obserwator's export of hourly wind or of a buoy. The columns are named by `direction_column` and `magnitude_column`. Give exactly one of these alternatives: `directions` + `magnitudes` or `input_file` + `direction_column` + `magnitude_column`.",
+            "description": "CSV file (comma or semicolon, header row) or JSON file with a direction and a magnitude per row, e.g. Obserwator's export of hourly wind or of a buoy. The columns are named by `direction_column` and `magnitude_column`. Give exactly one of these alternatives: `directions_deg` + `magnitudes` or `input_file` + `direction_column` + `magnitude_column`.",
             "minLength": 1,
             "type": "string",
             "x-statystyk-type": "path"
           },
           "magnitude_column": {
-            "description": "Name of the column with the magnitudes in `input_file`. Give exactly one of these alternatives: `directions` + `magnitudes` or `input_file` + `direction_column` + `magnitude_column`.",
+            "description": "Name of the column with the magnitudes in `input_file`. Give exactly one of these alternatives: `directions_deg` + `magnitudes` or `input_file` + `direction_column` + `magnitude_column`.",
             "minLength": 1,
             "type": "string"
           },
           "magnitudes": {
-            "description": "The magnitude of each direction, at least 0: the speed of the wind or a current, a wave height; as many as `directions`. Give exactly one of these alternatives: `directions` + `magnitudes` or `input_file` + `direction_column` + `magnitude_column`.",
+            "description": "The magnitude of each direction, at least 0: the speed of the wind or a current, a wave height; as many as `directions_deg`. Give exactly one of these alternatives: `directions_deg` + `magnitudes` or `input_file` + `direction_column` + `magnitude_column`.",
             "items": {
               "type": "number"
             },
@@ -5406,8 +5391,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -5717,7 +5702,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -5739,11 +5724,6 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "half_year_file": {
             "description": "Obserwator's export of IMGW-PIB's half-year and annual characteristics (`pl.imgw.hydro_semiannual`, CSV or JSON) instead of a daily series: the columns `year`, `period` (winter, summer, annual) and `<P>_min`, `<P>_mean`, `<P>_max` with the dates `<P>_min_start`, `<P>_max_start` of the variable `parameter`. Give exactly one of these alternatives: `values` + `dates` or `input_file` + `value_column` + `date_column` or `half_year_file` or `half_years`.",
             "minLength": 1,
@@ -5763,11 +5743,6 @@
             "minLength": 1,
             "type": "string",
             "x-statystyk-type": "path"
-          },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "min_year_days": {
             "default": 300,
@@ -5807,6 +5782,11 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -5837,8 +5817,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -6144,16 +6124,15 @@
           {
             "date_column": "date",
             "direction": "below",
-            "first_year": 2021,
             "input_file": "tests/fixtures/station_daily.csv",
-            "last_year": 2022,
             "threshold": 1.0,
-            "value_column": "T"
+            "value_column": "T",
+            "years": "2021-2022"
           }
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -6184,21 +6163,11 @@
             ],
             "type": "string"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "input_file": {
             "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`). Give exactly one of these alternatives: `values` + `dates` or `input_file` + `value_column` + `date_column`.",
             "minLength": 1,
             "type": "string",
             "x-statystyk-type": "path"
-          },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "max_gap_days": {
             "default": 0,
@@ -6228,6 +6197,11 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "required": [
@@ -6261,8 +6235,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -6554,7 +6528,7 @@
         "readOnlyHint": true,
         "title": "Test a series for a monotonic trend (Mann–Kendall) and estimate Sen's slope"
       },
-      "description": "Test a series for a monotonic trend (Mann–Kendall) and estimate Sen's slope\n\nNon-parametric Mann–Kendall test (S, Z, two-sided p-value, exact below 10 values; trend direction) with Sen's slope, Conover's intercept and Gilbert's 1 − alpha slope interval (from 10 values). For trends of independent, e.g. annual, values and before `series frequency`. NaN is skipped. Var(S) is corrected for ties.\n\nPass 3 to 5,000 values in time order; `years` make the slope per year. A trend is detected when `p_value` is below `alpha`. Notice `serial_correlation`: too many trends are found.",
+      "description": "Test a series for a monotonic trend (Mann–Kendall) and estimate Sen's slope\n\nNon-parametric Mann–Kendall test (S, Z, two-sided p-value, exact below 10 values; trend direction) with Sen's slope, Conover's intercept and Gilbert's 1 − alpha slope interval (from 10 values). For trends of independent, e.g. annual, values and before `series frequency`. NaN is skipped. Var(S) is corrected for ties.\n\nPass 3 to 5,000 values in time order; `value_years` make the slope per year. A trend is detected when `p_value` is below `alpha`. Notice `serial_correlation`: too many trends are found.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -6584,17 +6558,17 @@
             "year_column": "year"
           },
           {
+            "value_years": [
+              2021,
+              2022,
+              2023,
+              2024
+            ],
             "values": [
               3.0,
               4.5,
               4.0,
               6.2
-            ],
-            "years": [
-              2021,
-              2022,
-              2023,
-              2024
             ]
           }
         ],
@@ -6607,7 +6581,7 @@
             "type": "number"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -6634,6 +6608,14 @@
             "minLength": 1,
             "type": "string"
           },
+          "value_years": {
+            "description": "Years of the `values`: whole numbers, strictly increasing (gaps allowed), as many as `values`. Sen's slope is then per year, without them per step of the series.",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
           "values": {
             "description": "Series in time order, e.g. annual maxima (3 to 5,000 values). Give long series in a file (`input_file`). Give exactly one of these alternatives: `values` or `input_file` + `value_column`.",
             "items": {
@@ -6646,14 +6628,6 @@
             "description": "Name of the column with the years of the values in `input_file` (e.g. `year`): Sen's slope is then per year.",
             "minLength": 1,
             "type": "string"
-          },
-          "years": {
-            "description": "Years of the `values`: whole numbers, strictly increasing (gaps allowed), as many as `values`. Sen's slope is then per year, without them per step of the series.",
-            "items": {
-              "type": "number"
-            },
-            "minItems": 1,
-            "type": "array"
           }
         },
         "type": "object"
@@ -6684,8 +6658,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {

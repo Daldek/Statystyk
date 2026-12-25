@@ -26,7 +26,7 @@ Every command exists four times, generated from one catalog by Szkarpawa:
 | REST | `POST /api/v1/series/frequency` with the options as a JSON object (`statystyk server`) |
 
 A CLI flag is the option name with `-` for `_`; lists are comma-separated
-(`--return-periods 10,50,100`) and objects JSON text. `--json` prints the
+(`--return-periods-years 10,50,100`) and objects JSON text. `--json` prints the
 `statystyk-result/1` envelope; without it the CLI prints a summary in Polish (`--lang
 en` for English). `statystyk <group> <verb> --help` lists the options,
 `statystyk commands schema --command "<name>"` gives them with units, bounds, rules
@@ -39,11 +39,11 @@ and examples, and `--check` validates a call without running it.
 `values` is a list of numbers in time order. Without `dates` it is a series of annual
 values (`series frequency`, `series homogeneity` and `series trend` take annual maxima);
 with `dates` (ISO `YYYY-MM-DD`, strictly increasing, as many as `values`) a daily
-series. `series trend` and `series homogeneity` take `years` instead of dates, so that
+series. `series trend` and `series homogeneity` take `value_years` instead of dates, so that
 Sen's slope is per year and `split_year` can be given.
 
 ```bash
-statystyk series homogeneity --values 312,287.5,401.2,355.9,298.4,420.7,389.1,450.3,433.8,470.2 --years 2001,2002,2003,2004,2005,2006,2007,2008,2009,2010 --split-year 2006 --json
+statystyk series homogeneity --values 312,287.5,401.2,355.9,298.4,420.7,389.1,450.3,433.8,470.2 --value-years 2001,2002,2003,2004,2005,2006,2007,2008,2009,2010 --split-year 2006 --json
 ```
 
 ### Files
@@ -65,6 +65,18 @@ series inside Archiwista's hand-off `nogat-handoff/1` is read as well, with the
 hand-off's `attribution` and `terms_notice` as the lines of the run (Hydrolog's
 ADR-0068). Missing values (empty cells, `null`, `NaN`) are removed before the analysis
 with the notice `missing_values_removed`.
+
+Without `date_column` or `year_column` every value counts as the one of its year, in the
+order of the rows. When a column `date`, `time` or `year` of the file says otherwise, the
+notices `several_values_a_year` (`series frequency`, `series homogeneity`) and
+`rows_not_in_time_order` (`series trend`, `series homogeneity`) tell it: name the column and
+run again. A `hydrolog-series/1` of annual minima is refused by `series frequency`
+(`annual_minima`), and a column of directions in another unit than degrees by `series rose`
+and `series mean-vector` (`unit_mismatch`)
+([ADR-006](decisions/006-what-a-file-says-against-its-use.md)).
+
+A column with decimal points and a number such as `1,234` is refused
+(`thousands_separator`): write numbers without a separator of thousands.
 
 A provider's code of a gap is a number, not a missing value, and is refused
 (`validation_error`, `details.reason` `gap_code`, with its count and first date):
@@ -94,9 +106,10 @@ statystyk series seasonality --half-year-file /data/q_half_years.csv --parameter
 ### Hydrological years
 
 A dated series is read by hydrological years: 1 November to 31 October, named after
-the year in which they end (the year 2024 runs from 1 November 2023). `first_year` and
-`last_year` choose the period; by default it runs from the first to the last year with
-a value. A reference period shorter than 30 years adds the notice
+the year in which they end (the year 2024 runs from 1 November 2023). `years`
+chooses the period, one range: `1991-2020`, `1991-`, `-2020` or `2024`; by default every
+year with a value. `series homogeneity` still takes `first_year` and `last_year`, since
+its old option `years` were the years of the values. A reference period shorter than 30 years adds the notice
 `short_reference_period`.
 
 **Which years have annual values** ([ADR-005](decisions/005-how-complete-a-year-must-be-to-count.md)).
@@ -139,17 +152,17 @@ Fits distributions to annual maxima and gives their quantiles for return periods
 - `distribution`: `all` (default), `gev`, `log_normal`, `pearson3`, `weibull`.
 - `fit_method`: `l_moments` (default), `mle`, `moments`, `least_squares` or `all`
   (Hydrolog's ADR-0021, ADR-0055).
-- `return_periods`: default 2, 5, 10, 20, 50, 100, 500, 1000 years.
+- `return_periods_years`: default 2, 5, 10, 20, 50, 100, 500, 1000 years.
 - `confidence_level`: the level of the quantiles' `intervals`, one or a list (default
   0.95): a parametric bootstrap for L-moments, the delta method for maximum
   likelihood, none for moments and least squares (Hydrolog's ADR-0074).
 
 ```bash
-statystyk series frequency --input-file /data/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100 --confidence-level 0.9 --json
+statystyk series frequency --input-file /data/q_daily.csv --value-column Q --date-column date --return-periods-years 10,50,100 --confidence-level 0.9 --json
 ```
 
 Read `best_distribution` (lowest AIC), then `distributions[]`: each with
-`parameters`, `quantiles` for `return_periods`, `intervals`, `ks_statistic` and
+`parameters`, `quantiles` for `return_periods_years`, `intervals`, `ks_statistic` and
 `ks_p_value` (indicative), `ad_statistic` with `ad_critical_values` (L-moments only,
 Hydrolog's ADR-0048) and `aic`; `empirical` holds the plotting positions of the sample.
 Fewer than 30 years add `short_record` (KZGW 2017), fewer than 10 `small_sample`.
@@ -169,6 +182,9 @@ What the goodness of fit does not say:
   `narrow_intervals`, fewer than 60 values): at 30 values a 0.95 interval of a GEV,
   Pearson III or Weibull fit held the true quantile in 82 to 93 % of the simulated samples,
   at 15 values in 68 to 93 %. The default `l_moments` held it in 88 to 94 % at 30 values.
+  Pearson III of a skewness between -1.41 and 1.41 has the notice in a sample of any length:
+  KZGW's formula leaves out the variance of the estimated bound, and at a skewness of 0 the
+  0.95 interval holds the 100-year value in 85 % of the samples, the 1000-year one in 73 %.
 
 ### Trend: `series trend`
 
@@ -275,7 +291,7 @@ Read `n_events`, `days_beyond`, `max_duration_days`, `events[]` and `years[]`.
 ### Duration curve: `series duration-curve`
 
 The flow (or stage) duration curve of a daily series, optionally of one calendar
-`month`: values at `exceedance_percents`, the curve, the classes of `bin_method`
+`month`: values at `exceedances_percent`, the curve, the classes of `bin_method`
 `width` (`bin_width`, e.g. 10 cm for H) or `log` (`bin_count`, for Q) with the modal
 class, and the median annual curve with its `intervals` (order statistics of the
 complete years, Hydrolog's ADR-0074).
@@ -366,11 +382,11 @@ Nogat's registry; in Python it is raised as a `statystyk.SzkarpawaError` subclas
 `interval_not_computed`; the framework adds
 `outside_applicability` and others (`statystyk commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9): 4 for
-`series homogeneity`, 3 for `series frequency`, `series seasonality`, `series trend`,
-`series rose` and `series mean-vector`, 2 for the others. It is raised whenever the command's result or error for the same input
-and options can change: store it with a result and compute again when it differs. The
-reference corpus `tests/reference/<group>/<verb>.json` guards it.
+`computation_version` is an integer per command (Nogat CMP-2.9), which
+`statystyk commands schema` gives. It is raised
+whenever the command's result or error for the same input and options can change: store it
+with a result and compute again when it differs. The reference corpus
+`tests/reference/<group>/<verb>.json` guards it.
 
 ## 6. Python modules
 
@@ -461,9 +477,10 @@ are [below](#mcp-server) too.
 
 ## Hydrolog's names
 
-Statystyk was cut from Hydrolog `0.12.0` ([ADR-001](decisions/001-the-cut-from-hydrolog.md)).
-The options and results are unchanged; the names are not, and Statystyk keeps no alias
-(Hydrolog maps `hydrolog stats <old>` to these commands through `0.14.x`).
+Statystyk was cut from Hydrolog `0.12.0` ([ADR-001](decisions/001-the-cut-from-hydrolog.md))
+with its options and results under new names; what changed since is in the
+[changelog](../CHANGELOG.md). Statystyk keeps no alias (Hydrolog mapped
+`hydrolog stats <old>` to these commands through `0.14.x`).
 
 | Hydrolog `0.12.0` | Statystyk |
 |---|---|
@@ -493,10 +510,10 @@ The operation ids and result schemas of the other commands follow the same patte
 
 Statystyk is not on PyPI; install it from its tag.
 It needs Python 3.12 or newer. For a Python project use
-`uv add "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.4.0"`;
+`uv add "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.5.0"`;
 for the CLI with MCP and REST dependencies use
-`uv tool install "statystyk[all] @ git+https://github.com/Daldek/Statystyk.git@v0.4.0"`.
-With pip: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.4.0"`.
+`uv tool install "statystyk[all] @ git+https://github.com/Daldek/Statystyk.git@v0.5.0"`.
+With pip: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.5.0"`.
 The optional extras are `mcp` (MCP SDK), `server` (Starlette and uvicorn), and `all`
 (both); the ordinary install runs every analysis without them.
 
@@ -526,7 +543,7 @@ by its `operation_id`, with its input schema and the envelope as output. Replace
 Claude Code:
 
 ```sh
-claude mcp add statystyk -- uvx --from "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.4.0" statystyk mcp --allow-dir /path/to/data
+claude mcp add statystyk -- uvx --from "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.5.0" statystyk mcp --allow-dir /path/to/data
 ```
 
 Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` and
@@ -538,7 +555,7 @@ Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` a
     "statystyk": {
       "command": "uvx",
       "args": [
-        "--from", "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.4.0",
+        "--from", "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.5.0",
         "statystyk", "mcp", "--allow-dir", "/path/to/data"
       ]
     }
@@ -594,8 +611,8 @@ problem document. The shared registry:
 
 | Code | Exit | Typical cause |
 |---|---|---|
-| `validation_error` | 2 | missing, unknown or out-of-range option |
-| `not_found` | 3 | unknown command or missing input file |
+| `validation_error` | 2 | unknown command; missing, unknown or out-of-range option |
+| `not_found` | 3 | missing input file (`path_missing`) |
 | `conflict` | 4 | the output file of `commands guide` or `commands batch` exists |
 | `missing_dependency` | 6 | the extra `mcp` or `server` is not installed |
 | `data_error` | 7 | malformed CSV or JSON, a missing column |
@@ -616,7 +633,7 @@ except statystyk.SzkarpawaError as error:
 ```
 
 ```json output
-{"code": "validation_error", "exit_code": 2, "details": {"option": "alpha", "reason": "exclusive_maximum", "exclusive_maximum": 1, "value": 1.5}}
+{"code": "validation_error", "exit_code": 2, "details": {"option": "alpha", "reason": "out_of_range", "exclusive_maximum": 1, "value": 1.5}}
 ```
 
 ## Data and settings

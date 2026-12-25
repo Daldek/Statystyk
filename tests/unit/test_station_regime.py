@@ -56,7 +56,7 @@ class TestSenSlope:
         # the two values below the detection limit at half of it, 0.25 (Exercise 16.2b)
         values = [0.25, 1.1, 0.25, 3, 1.5, 1.2, 4]
         document = envelope(
-            "series trend", values=values, years=[1, 2, 3, 4, 5, 6, 7], alpha=0.10
+            "series trend", values=values, value_years=[1, 2, 3, 4, 5, 6, 7], alpha=0.10
         )["result"]
         assert document["s_statistic"] == 12  # 16 - 4 (Exercise 16.1)
         # Exercise 16.1: the two NDs are one group of 2 tied values, Var(S) = 44.3 - 1
@@ -77,7 +77,7 @@ class TestSenSlope:
         document, codes = direct(
             "series_trend",
             values=[None, 1.1, None, 3, 1.5, 1.2, 4],
-            years=[1, 2, 3, 4, 5, 6, 7],
+            value_years=[1, 2, 3, 4, 5, 6, 7],
         )
         assert document["sen_slope"] == pytest.approx(0.23, abs=0.005)
         assert codes == ["missing_values_removed"]
@@ -92,7 +92,7 @@ class TestSenSlope:
         values = [3.0, 4.5, 4.0, 6.2, 5.9, 7.1]
         per_step = envelope("series trend", values=values)["result"]
         per_year = envelope(
-            "series trend", values=values, years=list(range(2001, 2007))
+            "series trend", values=values, value_years=list(range(2001, 2007))
         )["result"]
         assert per_year["sen_slope"] == per_step["sen_slope"]
         assert per_year["sen_intercept"] == pytest.approx(
@@ -109,9 +109,9 @@ class TestSenSlope:
         with pytest.raises(InvalidParameterError) as caught:
             TOOL.run_command(
                 "series trend",
-                {"values": [1.0, 2.0, 3.0], "years": [2001, 2001, 2002]},
+                {"values": [1.0, 2.0, 3.0], "value_years": [2001, 2001, 2002]},
             )
-        assert caught.value.details["option"] == "years"
+        assert caught.value.details["option"] == "value_years"
 
 
 class TestSeasonality:

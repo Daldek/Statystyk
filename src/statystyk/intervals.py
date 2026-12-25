@@ -145,9 +145,9 @@ def confidence_levels(
     Raises
     ------
     InvalidParameterError
-        ``details.reason`` ``type`` (neither a number nor a list of numbers, or a
-        bool), ``empty`` (an empty list), ``range`` (a level not finite or outside
-        (0, 1)) or ``duplicate_level`` (a level given twice).
+        ``details.reason`` ``wrong_type`` (neither a number nor a list of numbers, or a
+        bool), ``empty`` (an empty list), ``out_of_range`` (a level not finite or
+        outside (0, 1)) or ``duplicate_level`` (a level given twice).
     """
     asked: list[object]
     if isinstance(confidence_level, numbers.Real):
@@ -162,7 +162,7 @@ def confidence_levels(
             f"{confidence_level!r}",
             details={
                 "option": option,
-                "reason": "type",
+                "reason": "wrong_type",
                 "value": str(confidence_level),
             },
         )
@@ -176,14 +176,18 @@ def confidence_levels(
         if isinstance(value, bool | np.bool_) or not isinstance(value, numbers.Real):
             raise InvalidParameterError(
                 f"Option {option!r}: a confidence level is a number, got {value!r}",
-                details={"option": option, "reason": "type", "value": str(value)},
+                details={"option": option, "reason": "wrong_type", "value": str(value)},
             )
         number = float(value)
         if not (math.isfinite(number) and 0.0 < number < 1.0):
             raise InvalidParameterError(
                 f"Option {option!r}: a confidence level is a number in the open "
                 f"interval (0, 1), got {value!r}",
-                details={"option": option, "reason": "range", "value": str(value)},
+                details={
+                    "option": option,
+                    "reason": "out_of_range",
+                    "value": str(value),
+                },
             )
         if number in levels:
             raise InvalidParameterError(

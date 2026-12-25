@@ -1,6 +1,6 @@
 {
   "command": "series harmonics",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -562,8 +562,7 @@
         "date_column": "date",
         "value_column": "H",
         "harmonics": 1,
-        "first_year": 2020,
-        "last_year": 2022
+        "years": "2020-2022"
       },
       "canonical": {
         "status": "ok",
@@ -780,8 +779,7 @@
         "value_column": "Q",
         "date_column": "date",
         "harmonics": 4,
-        "first_year": 2020,
-        "last_year": 2022
+        "years": "2020-2022"
       },
       "canonical": {
         "status": "ok",

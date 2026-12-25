@@ -79,7 +79,7 @@ def check_choice(option: str, value: str, allowed: Sequence[str]) -> str:
     Raises
     ------
     InvalidParameterError
-        If ``value`` is not allowed (``details``: ``option``, ``reason="choice"``,
+        If ``value`` is not allowed (``details``: ``option``, ``reason="not_allowed"``,
         ``allowed``, ``value``).
     """
     if value not in allowed:
@@ -88,7 +88,7 @@ def check_choice(option: str, value: str, allowed: Sequence[str]) -> str:
             f"Option {option!r}: {value!r} is not one of: {listed}",
             details={
                 "option": option,
-                "reason": "choice",
+                "reason": "not_allowed",
                 "allowed": list(allowed),
                 "value": str(value),
             },
@@ -126,7 +126,7 @@ def check_open_unit_interval(option: str, value: float) -> float:
         raise InvalidParameterError(
             f"Option {option!r}: must be a number in the open interval (0, 1), "
             f"got {value!r}",
-            details={"option": option, "reason": "range", "value": str(value)},
+            details={"option": option, "reason": "out_of_range", "value": str(value)},
         )
     return number
 
@@ -283,14 +283,14 @@ def check_years(first_year: int | None, last_year: int | None) -> None:
     ------
     InvalidParameterError
         If ``first_year > last_year`` (``details``: ``option`` ``first_year``,
-        ``reason`` ``range``, ``first_year``, ``last_year``).
+        ``reason`` ``out_of_range``, ``first_year``, ``last_year``).
     """
     if first_year is not None and last_year is not None and first_year > last_year:
         raise InvalidParameterError(
             f"Option 'first_year' ({first_year}) is after 'last_year' ({last_year})",
             details={
                 "option": "first_year",
-                "reason": "range",
+                "reason": "out_of_range",
                 "first_year": first_year,
                 "last_year": last_year,
             },
@@ -331,7 +331,7 @@ def select_years(
     if series.dates is None:
         raise InvalidParameterError(
             "The series has no dates",
-            details={"option": "dates", "reason": "required"},
+            details={"option": "dates", "reason": "missing_option"},
         )
     years = hydrological_year(series.dates)
     keep = np.ones(len(series), dtype=bool)
@@ -412,7 +412,7 @@ def dates_of(series: Series) -> NDArray[np.datetime64]:
     if series.dates is None:
         raise InvalidParameterError(
             "The series has no dates",
-            details={"option": "dates", "reason": "required"},
+            details={"option": "dates", "reason": "missing_option"},
         )
     return series.dates
 
@@ -454,6 +454,50 @@ def extremes_of_years(
         cut_years=record_cut_years(days),
     )
     return extremes, year_notices(extremes, statistic, days, min_year_days)
+
+
+def unnamed_time_notices(series: Series, *, annual: bool) -> list[Notice]:
+    """Return what a time that no option names says against the use of a file's rows.
+
+    Parameters
+    ----------
+    series : Series
+        A series without dates and years.
+    annual : bool
+        Whether each value is taken as the one of its year.
+
+    Returns
+    -------
+    list of Notice
+        ``several_values_a_year`` when ``annual`` values repeat their year, or have
+        dates and are more than two a year (the maxima of calendar years may fall twice
+        in a hydrological one); ``rows_not_in_time_order`` when a row is earlier than
+        the one before.
+    """
+    time = series.unnamed_time
+    if time is None:
+        return []
+    labels = time.labels
+    dated = labels.dtype.kind == "M"
+    years = np.unique(hydrological_year(labels) if dated else labels).size
+    notices: list[Notice] = []
+    if annual and labels.size > (2 * years if dated else years):
+        notices.append(
+            notice(
+                "several_values_a_year",
+                column=time.column,
+                rows=int(labels.size),
+                years=int(years),
+            )
+        )
+    earlier = np.flatnonzero(labels[1:] < labels[:-1])
+    if earlier.size:
+        notices.append(
+            notice(
+                "rows_not_in_time_order", column=time.column, row=int(earlier[0]) + 2
+            )
+        )
+    return notices
 
 
 def year_notices(
