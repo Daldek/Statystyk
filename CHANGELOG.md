@@ -18,6 +18,13 @@ All notable changes to Statystyk. The format follows
   intervals do; from fewer they are null (`interval_not_computed`, `bootstrap_failures`).
   The samples that cannot be refitted are not a random part, so a handful of refits gave
   critical values of no meaning. The `computation_version` is raised.
+- The intervals of a GEV fit by `mle` are computed for a sample with one value hundreds of
+  times the others: the step of the location in the information was not of the size of the
+  scale, and the fit was called not regular. Other intervals move by less than 1e-6.
+- `statystyk.frequency.akaike_information_criterion` counts three parameters for a
+  log-normal of a location other than 0 (`formula_version` 2); it was 2 too small.
+  Statystyk's own fits have the location 0: no command changes.
+- The appendix of Hosking and Wallis (1997) with the GEV is A.6.
 - The Polish errors read more plainly: a wrong period lists `winter`, `summer` and `annual` with what they mean, a repeated one says
   „okres”, and a command is „polecenie”.
 - The cards of the formulas no longer name design decisions and rules of the Nogat standard by number; they say what the rule is.
@@ -48,6 +55,15 @@ All notable changes to Statystyk. The format follows
   `curve_exceedances_percent` beside `exceedance_percents` and
   `curve_exceedance_percents`, which are `deprecated` in it and still written (Nogat
   AGI-4.1).
+
+### Documentation
+
+- USAGE and SPEC of 0.4.0 gave three `computation_version`s one too low: in 0.4.0 `series
+  homogeneity` has 5, `series frequency` and `series seasonality` 4. Whoever compares a
+  stored result with the number in the text, and not with `commands list`, keeps results
+  that have to be computed again. All of them are one higher now (Fixed, below).
+- The examples use `--return-periods-years`, and the example of an error has the reason the
+  program gives, `out_of_range`.
 
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
@@ -82,14 +98,9 @@ All notable changes to Statystyk. The format follows
   the samples and the 1000-year one in 73 %, however long they are. The notice came below
   60 values only. The numbers do not change; releases up to 0.4.0 are affected. The
   bootstrap intervals of `l_moments`, the default, are not.
-- The intervals of a GEV fit by `mle` are computed for a sample with one value hundreds of
-  times the others: the step of the location in the information was not of the size of the
-  scale, and the fit was called not regular. Other intervals move by less than 1e-6.
-- `statystyk.frequency.akaike_information_criterion` counts three parameters for a
-  log-normal of a location other than 0 (`formula_version` 2); it was 2 too small.
-  Statystyk's own fits have the location 0: no command changes.
-- The appendix of Hosking and Wallis (1997) with the GEV is A.6.
-
+- The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
+  as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
+  that export, but its JSON was refused (`data_error`, `shape`).
 - What a file says against its use is no longer passed over
   ([ADR-006](docs/decisions/006-what-a-file-says-against-its-use.md)); every release so far
   did:
@@ -105,6 +116,12 @@ All notable changes to Statystyk. The format follows
   - A column with decimal points and a number such as `1,234` is refused
     (`thousands_separator`); it was read as 1.234.
 - `computation_version` rises by one for every command; no other number changes.
+
+### Changed
+
+- The code between two releases carries the development version `0.5.0.dev0` (Nogat REL-1.1); it
+  called itself 0.4.0, a release it is not. The install commands of the documents name the
+  last release until the next one.
 
 ## [0.4.0] - 2026-12-24
 

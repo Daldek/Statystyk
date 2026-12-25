@@ -40,10 +40,9 @@ from szkarpawa.nogat_formulas import (
     load_cases,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
-from szkarpawa.testing.formulas import ERRORS
+from szkarpawa.testing.formulas import ERRORS, strategies
 
 from statystyk._warnings import IntervalNotComputed
 from statystyk.duration import (

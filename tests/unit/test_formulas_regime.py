@@ -30,10 +30,9 @@ from szkarpawa.nogat_formulas import (
     assert_within,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
-from szkarpawa.testing.formulas import ERRORS
+from szkarpawa.testing.formulas import ERRORS, strategies
 
 from statystyk import run_command
 from statystyk._hydrological_year import hydrological_day_of_year
