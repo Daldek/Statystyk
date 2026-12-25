@@ -6,6 +6,11 @@ All notable changes to Statystyk. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The Polish errors read more plainly: a wrong period lists `winter`, `summer` and `annual` with what they mean, a repeated one says
+  „okres”, and a command is „polecenie”.
+
 ### The data model: the new names are written (Nogat DAT, AGI-4.1)
 
 | Before | Now | To do |
