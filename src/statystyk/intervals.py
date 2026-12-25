@@ -1032,7 +1032,8 @@ def _gev_information(
     theta = np.array(
         [shape, (math.ldexp(loc, -exponent) - centre) / spread, scale / unit]
     )
-    steps = _HESSIAN_STEP * np.array([1.0, 1.0, max(theta[2], 1e-12)])
+    scale = max(theta[2], 1e-12)
+    steps = _HESSIAN_STEP * np.array([1.0, scale, scale])
     centre_value = _gev_log_likelihood(standard, theta)
     hessian = np.empty((3, 3))
     for i in range(3):
@@ -1384,8 +1385,8 @@ QUANTILE_INTERVAL_DELTA: Final = FormulaSpec(
         "access on 2026-11-25)",
         "the GEV's observed information by central differences of the "
         "log-likelihood of the standardised sample (the search's of "
-        "fit_maximum_likelihood), steps 1e-4 of c and loc and 1e-4 of the scale "
-        "times the scale, 19 evaluations; scipy's genextreme with c = -xi; regular "
+        "fit_maximum_likelihood), steps 1e-4 of c and 1e-4 of the scale for loc "
+        "and the scale, 19 evaluations; scipy's genextreme with c = -xi; regular "
         "where c < 0.5 and the information is positive definite (Smith 1985), else "
         "refused (regular_likelihood)",
         "where KZGW reads the bound from a graph (ex. 3.2, 3.4) or from its quantile "
