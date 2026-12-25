@@ -65,7 +65,7 @@ All notable changes to Statystyk. The format follows
   - `series frequency` refuses a `hydrolog-series/1` of annual minima (`annual_minima`),
     which it fitted as maxima.
   - `series rose` and `series mean-vector` refuse directions in another unit than degrees
-    (`wind_direction [rad]`, `unit_mismatch`), which they read as degrees.
+    (`wind_direction [rad]`, `dir_rad`, `unit_mismatch`), which they read as degrees.
   - The notice `several_values_a_year` of `series frequency` and `series homogeneity`: a
     daily file without `date_column`, whose every day was taken as an annual maximum.
   - The notice `rows_not_in_time_order` of `series trend` and `series homogeneity`: a file

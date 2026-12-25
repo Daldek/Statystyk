@@ -141,7 +141,7 @@ _MISSING_TOKENS = frozenset({"", "nan", "na", "n/a", "null", "none"})
 _UNIT = re.compile(r"\[([^\]]*)\]\s*$")
 _DEGREES = re.compile(r"°|º|deg|st\.|stop", re.IGNORECASE)
 """How the texts of a header that mean degrees begin (``deg``, ``°``, ``stopnie``)."""
-_OTHER_ANGLE = re.compile(r"\((m?rad|radians|gon|grad)\)\s*$", re.IGNORECASE)
+_OTHER_ANGLE = re.compile(r"(?:\(|_)(m?rad|radians|gon|grad)\)?\s*$", re.IGNORECASE)
 _TIME_COLUMNS: Final = ("date", "time", "year")
 _THOUSANDS: Final = tuple(
     re.compile(rf"[+-]?[1-9]\d{{0,2}}[{mark}]\d{{3}}") for mark in ",."
