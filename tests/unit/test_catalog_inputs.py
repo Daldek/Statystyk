@@ -1104,3 +1104,26 @@ def test_a_file_column_option_is_required(tmp_path):
 
     assert error.value.details["option"] == "magnitude_column"
     assert error.value.details["available"] == ["dir", "speed"]
+
+
+def test_the_json_export_of_obserwator_is_read_as_its_csv(tmp_path):
+    line = "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej"
+    line += " – Państwowy Instytut Badawczy"
+    export = {
+        "schema": "obserwator-series-export/1",
+        "variables": {"Q": {"unit": "m3/s", "note": "Daily mean"}},
+        "attribution": [line],
+        "terms_notice": [],
+        "columns": {
+            "date": ["2023-11-01", "2023-11-02"],
+            "Q": [1.5, None],
+            "Q_flag": ["value", "missing"],
+        },
+    }
+    path = write(tmp_path, "q.json", json.dumps(export, ensure_ascii=False))
+
+    table = read_table(path)
+
+    assert table.columns == ("date", "Q [m3/s]", "Q_flag")
+    assert table.data["Q [m3/s]"] == [1.5, None]
+    assert line in table.attribution.to_dict()["attribution"]

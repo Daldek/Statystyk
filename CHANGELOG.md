@@ -41,6 +41,9 @@ All notable changes to Statystyk. The format follows
 
 ### Fixed
 
+- The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
+  as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
+  that export, but its JSON was refused (`data_error`, `shape`).
 - What a file says against its use is no longer passed over
   ([ADR-006](docs/decisions/006-what-a-file-says-against-its-use.md)); every release so far
   did:
