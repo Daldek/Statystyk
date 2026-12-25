@@ -145,7 +145,7 @@ high = 4.0
 high_inclusive = true
 
 [variables.typical.source]
-citation = "Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063"
+citation = "Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/)"
 access = "open"
 locator = "point 3: harmonics 1 to 4 (default 2: the annual and the half-year one), as the option of series harmonics"
 
@@ -165,7 +165,7 @@ class = "precondition"
 text = "at least 4 K + 2 values: twice the 2 K + 1 coefficients (Hydrolog's rule)"
 
 [constraints.source]
-citation = "Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063"
+citation = "Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/)"
 access = "open"
 locator = "point 3: too_few_values"
 
@@ -198,7 +198,7 @@ symbol = "P"
 exact = "1461/4"
 
 [constants.source]
-citation = "Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063"
+citation = "Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/)"
 access = "open"
 locator = "point 3: the period P = 365.25 d, the mean year of 1901-2099, in which every fourth year is a leap year (the Julian year)"
 

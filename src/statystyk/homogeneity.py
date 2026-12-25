@@ -803,10 +803,9 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         definition="the first part is the first n // 2 values, or the values of the "
         "years before split_year; the second part the rest",
         convention="split_year and Pettitt's change_point_year name the year of the "
-        "first value of the second part (ADR-0022)",
+        "first value of the second part",
         source=Source(
-            citation="Hydrolog, ADR-0022 (2026-11-06): homogeneity tests of annual "
-            "maxima",
+            citation="Hydrolog (2026): homogeneity tests of annual maxima",
             locator="decisions 2 and 5",
             url="docs/decisions/0022-homogeneity-tests.md",
         ),
@@ -820,7 +819,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         convention="the median of an even number of values is the mean of the two "
         "middle ones (numpy's median); the years are null without years",
         source=Source(
-            citation="Hydrolog, ADR-0079 (2026-12-05): the parts of the homogeneity "
+            citation="Hydrolog (2026): the parts of the homogeneity "
             "tests and the short months of a winter",
             locator="decision 1",
             url="docs/decisions/"
@@ -845,8 +844,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "ks_2samp without ties or with m n >= 10000, else the spec ks_exact",
         convention="two-sided tests at the caller's alpha",
         source=Source(
-            citation="Hydrolog, ADR-0022 (2026-11-06): homogeneity tests of annual "
-            "maxima",
+            citation="Hydrolog (2026): homogeneity tests of annual maxima",
             locator="decision 6",
             url="docs/decisions/0022-homogeneity-tests.md",
         ),

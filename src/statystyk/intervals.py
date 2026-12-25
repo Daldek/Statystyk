@@ -269,7 +269,7 @@ def intervals_not_computed(levels: Sequence[float]) -> list[ConfidenceInterval]:
 # --- sources and shared declarations ---------------------------------------------
 
 _ADR_0048: Final = Source(
-    citation="Hydrolog (2026). ADR-0048: Anderson-Darling critical values by a "
+    citation="Hydrolog (2026). Anderson-Darling critical values by a "
     "parametric bootstrap",
     locator="decision 1: 999 samples of n values drawn from the fitted distribution, "
     "each refitted by the same method, seed 20261118; a sample the method cannot fit "
@@ -278,15 +278,16 @@ _ADR_0048: Final = Source(
     "0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md",
 )
 _ADR_0074: Final = Source(
-    citation="Hydrolog (2026). ADR-0074: Intervals of the quantiles and of the median "
+    citation="Hydrolog (2026). Intervals of the quantiles and of the median "
     "annual flow-duration curve",
-    locator="decisions 1 and 2: the refits of ADR-0048 give the percentile interval, "
+    locator="decisions 1 and 2: the refits of the critical values of A² give the "
+    "percentile interval, "
     "fewer than 990 kept give none; the delta method of KZGW for maximum likelihood",
     url="https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/"
     "0074-intervals-of-the-quantiles-and-of-the-median-annual-flow-duration-curve.md",
 )
 _ECO_091: Final = Source(
-    citation="Nogat (2026). Decisions of the ecosystem, ECO-091: Intervals beside "
+    citation="Nogat (2026). Decisions of the ecosystem: Intervals beside "
     "point estimates, computed by Hydrolog, shown by Obserwator",
     locator="two-sided and central at each confidence_level asked; Obserwator stores "
     "0.95 and 0.68",
@@ -295,7 +296,7 @@ _ECO_091: Final = Source(
 _CMP_SIZES: Final = Source(
     citation="Nogat (2026). Computations: formulas, their limits and their "
     "verification, standard 1.3",
-    locator="CMP-6.11: the sample sizes of the ecosystem's use, 30 and 60 values for "
+    locator="the sample sizes of the ecosystem's use, 30 and 60 values for "
     "annual series",
     url="https://github.com/Daldek/Nogat/blob/main/standards/COMPUTATIONS.md",
 )
@@ -697,8 +698,7 @@ QUANTILE_INTERVAL_BOOTSTRAP: Final = FormulaSpec(
         ),
     ),
     validation="none: an interval of an estimator; its coverage, simulated from the "
-    "distributions it fits at 30 and 60 values, is reported under the formula "
-    "(CMP-6.11)",
+    "distributions it fits at 30 and 60 values, is reported under the formula",
     formula_version=1,
     status="oracle only",
     conventions=(
@@ -706,7 +706,7 @@ QUANTILE_INTERVAL_BOOTSTRAP: Final = FormulaSpec(
         "a parametric bootstrap, the percentile interval of Efron and Tibshirani "
         "(1993, ch. 13): B = 999 samples of n values from the fitted distribution, "
         "numpy's default_rng with the seed 20261118, the same samples and refits as "
-        "the critical values of A² of the fit (ADR-0048)",
+        "the critical values of A² of the fit",
         "the empirical quantile of type 6 of Hyndman and Fan (1996), positions i / "
         "(K + 1): numpy's method 'weibull', R's quantile type 6 (lmomco's empirical "
         "limits); with K = 999 the bounds at c = 0.95 are the 25th refit from each "
@@ -1353,8 +1353,7 @@ QUANTILE_INTERVAL_DELTA: Final = FormulaSpec(
         ),
     ),
     validation="none: an interval of an estimator; its coverage, simulated from the "
-    "distributions it fits at 30 and 60 values, is reported under the formula "
-    "(CMP-6.11)",
+    "distributions it fits at 30 and 60 values, is reported under the formula",
     formula_version=1,
     status="referenced",
     conventions=(
@@ -1378,9 +1377,8 @@ QUANTILE_INTERVAL_DELTA: Final = FormulaSpec(
         "10; a negative G by the mirror distribution, the same expression",
         "the Weibull's eq. 3.57 applied to the quantile above the bound, Q_T - loc "
         "(the two-parameter quantile it is derived for); KZGW's ex. 3.4 applies it "
-        "to Q_T (5.24 against 4.88 m3/s at p = 10 %), so ex. 3.4 is no reference case "
-        "until Heo et al. (2001), the source of eq. 3.57, are read (CMP-5.2; closed "
-        "access on 2026-11-25)",
+        "to Q_T (5.24 against 4.88 m3/s at p = 10 %), so ex. 3.4 is no reference case; "
+        "Heo et al. (2001), the source of eq. 3.57, is closed access and was not read",
         "the GEV's observed information by central differences of the "
         "log-likelihood of the standardised sample (the search's of "
         "fit_maximum_likelihood), steps 1e-4 of c and loc and 1e-4 of the scale "
@@ -1401,7 +1399,7 @@ QUANTILE_INTERVAL_DELTA: Final = FormulaSpec(
     ),
     assumptions=(
         "the estimator is near normal with the variance of the asymptotic theory: an "
-        "approximation for 30 to 60 values whose coverage is simulated (CMP-6.11)",
+        "approximation for 30 to 60 values whose coverage is simulated",
         "the annual extremes are independent and identically distributed",
     ),
     traps={

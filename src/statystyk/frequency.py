@@ -3067,7 +3067,7 @@ def fit_least_squares(
 # --- goodness of fit -------------------------------------------------------------
 
 _ADR_0048: Final = Source(
-    citation="Hydrolog (2026). ADR-0048: Anderson-Darling critical values by a "
+    citation="Hydrolog (2026). Anderson-Darling critical values by a "
     "parametric bootstrap",
     locator="decision 1: A² keeps its form, F clipped to [1e-10, 1 - 1e-10]",
     url="https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/"
@@ -3303,7 +3303,7 @@ ANDERSON_DARLING: Final = FormulaSpec(
         "here at the parameters estimated from the same sample: its critical values "
         "are not case 0's",
         "the critical values FrequencyAnalysis gives a fit by L-moments are "
-        "those of a parametric bootstrap of that fit (ADR-0048): 999 samples of n "
+        "those of a parametric bootstrap of that fit: 999 samples of n "
         "values drawn from it with the seed 20261118, each refitted by L-moments; a "
         "fit by another method has none",
         "F clipped to [cdf_clip, 1 - cdf_clip], so a value outside the support of the "
@@ -3580,7 +3580,7 @@ AKAIKE: Final = FormulaSpec(
     status="referenced",
     conventions=(
         "the likelihood at the parameters of the method that fitted them, the "
-        "maximum only for maximum likelihood (ADR-0021, point 7): a ranking by AIC "
+        "maximum only for maximum likelihood: a ranking by AIC "
         "compares the likelihood of each fit's parameters",
         "k counts the parameters fitted: 2 for the log-normal, whose location is fixed "
         "at 0, 3 for the others",

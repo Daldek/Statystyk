@@ -582,7 +582,7 @@ _HELSEL_HIRSCH: Final = Source(
     url="https://pubs.usgs.gov/twri/twri4a3/twri4a3.pdf",
 )
 _ECO_091: Final = Source(
-    citation="Nogat (2026). Decisions of the ecosystem, ECO-091: Intervals beside "
+    citation="Nogat (2026). Decisions of the ecosystem: Intervals beside "
     "point estimates, computed by Hydrolog, shown by Obserwator",
     locator="two-sided and central at each confidence_level asked; Obserwator stores "
     "0.95 and 0.68",
@@ -971,8 +971,7 @@ DURATION_CURVE_ANNUAL_MEDIAN_INTERVAL: Final = FormulaSpec(
         ),
     ),
     validation="none: an interval of an estimator; its coverage, simulated from "
-    "log-normal annual values at 30 and 60 years, is reported under the formula "
-    "(CMP-6.11)",
+    "log-normal annual values at 30 and 60 years, is reported under the formula",
     formula_version=1,
     status="referenced",
     conventions=(
@@ -1002,7 +1001,7 @@ DURATION_CURVE_ANNUAL_MEDIAN_INTERVAL: Final = FormulaSpec(
         "ties: equal annual values keep a rank each; with ties the coverage is at "
         "least the binomial one, as P(Q < M) <= 1/2 <= P(Q <= M) at the median M",
         "gaps: none; the annual values are the curves of the complete hydrological "
-        "years (Tier B annual_duration_curves), and a gap is refused",
+        "years (annual_duration_curves), and a gap is refused",
         "the values in any unit: the median and the bounds in that unit (m3/s in the "
         "documents, cm for stages)",
         "every level of one call from one sort of each percentage's values; the rows "
@@ -1569,7 +1568,7 @@ TIER_B: Final = (
         "1959, figs. 4-5); the edges of equal widths are computed in decimal "
         "arithmetic on the shortest decimal forms of the values and the width, so a "
         "value written on a class bound starts its class (0.3 with the width 0.1 is in "
-        "[0.3, 0.4); ADR-0048); the edges are the floats nearest those bounds",
+        "[0.3, 0.4)); the edges are the floats nearest those bounds",
         source=_SEARCY,
     ),
     TierBSpec(
