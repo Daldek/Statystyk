@@ -12,6 +12,7 @@ passed over it:
 - `series trend` on a file sorted from the newest year gave the slope the wrong sign;
 - annual minima (`statistic` `min` of a `hydrolog-series/1`) were fitted as maxima;
 - directions in radians (`[rad]`) were read as degrees, all of them in the sector of north.
+- a column with decimal points and a `1,234` was read with a decimal comma: 1.234.
 
 ## Decision
 
@@ -27,4 +28,8 @@ passed over it:
 3. **A column of directions in another unit than degrees is refused** (`unit_mismatch`), by
    `series rose` and `series mean-vector`. Every other command keeps the unit of its input
    and has nothing to compare.
-4. `computation_version` rises by one for the five commands. No number changes.
+4. **Numbers with both marks**: a column with decimal points and a `1,234`, or with decimal
+   commas and a `1.234`, is refused (`thousands_separator`). A column of whole numbers with
+   `1,234` and no point stays 1.234: nothing in it tells one comma from the other.
+5. `computation_version` rises by one for every command: the last rule holds for each file.
+   No other number changes.

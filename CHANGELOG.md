@@ -44,7 +44,9 @@ All notable changes to Statystyk. The format follows
   - The notice `rows_not_in_time_order` of `series trend` and `series homogeneity`: a file
     sorted from the newest year gives the trend the wrong sign unless `year_column` or
     `date_column` is given.
-- `computation_version` rises by one for these five commands; no number changes.
+  - A column with decimal points and a number such as `1,234` is refused
+    (`thousands_separator`); it was read as 1.234.
+- `computation_version` rises by one for every command; no other number changes.
 
 ## [0.4.0] - 2026-12-24
 

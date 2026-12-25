@@ -58,9 +58,11 @@ the same way.
 Numbers are read from ``12.5`` or ``12,5`` (decimal comma); an empty cell, ``NaN``,
 ``NA``, ``N/A``, ``null`` and ``none`` are missing values (``NaN``). A column name is
 matched exactly or, when unique, by its name without the ``[unit]`` suffix (``Q``
-finds ``Q [m3/s]``). Dates are ISO ``YYYY-MM-DD`` (a midnight time part is ignored)
-and must be strictly increasing in a series; so must the years of annual values
-without dates, whole numbers.
+finds ``Q [m3/s]``). A column of a file that has decimal points and a cell such as
+``1,234`` holds separators of thousands and is refused (``thousands_separator``), and so
+is one with decimal commas and ``1.234``. Dates are ISO ``YYYY-MM-DD`` (a midnight time
+part is ignored) and must be strictly increasing in a series; so must the years of
+annual values without dates, whole numbers.
 
 Errors
 ------
@@ -129,6 +131,10 @@ _DEGREES = re.compile(r"°|º|deg|st\.|stop", re.IGNORECASE)
 """How the texts of a header that mean degrees begin (``deg``, ``°``, ``stopnie``)."""
 _OTHER_ANGLE = re.compile(r"\((m?rad|radians|gon|grad)\)\s*$", re.IGNORECASE)
 _TIME_COLUMNS: Final = ("date", "time", "year")
+_THOUSANDS: Final = tuple(
+    re.compile(rf"[+-]?[1-9]\d{{0,2}}[{mark}]\d{{3}}") for mark in ",."
+)
+"""A number whose mark may part its thousands (``1,234``, ``1.234``)."""
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 _MAX_LISTED = 20
 _SHOWN_CHARS = 60
@@ -364,9 +370,11 @@ class Table:
         ------
         InputDataError
             If the column is missing or a cell is not a finite number
-            (``details.row``, ``details.value``).
+            (``details.row``, ``details.value``), or its marks part thousands
+            (``thousands_separator``).
         """
         column = self.resolve_column(name, option=option)
+        self._refuse_thousands(column)
         values = np.empty(self.n_rows, dtype=np.float64)
         for row, cell in enumerate(self.data[column]):
             try:
@@ -384,6 +392,27 @@ class Table:
                     },
                 ) from None
         return values
+
+    def _refuse_thousands(self, column: str) -> None:
+        """Refuse a column with one mark for its decimals and the other in thousands."""
+        cells = [cell for cell in self.data[column] if isinstance(cell, str)]
+        if not (any("," in cell for cell in cells) and any("." in c for c in cells)):
+            return
+        for row, cell in enumerate(self.data[column]):
+            text = cell.strip() if isinstance(cell, str) else ""
+            if any(mark.fullmatch(text) for mark in _THOUSANDS):
+                raise InputDataError(
+                    f"{self.source}: column {column!r} has both points and commas in "
+                    f"its numbers, so {text!r} of row {row + 1} may be thousands",
+                    details={
+                        "path": str(self.source),
+                        "reason": "thousands_separator",
+                        "column": column,
+                        "row": row + 1,
+                        "value": text,
+                    },
+                    hint="Write the numbers without a separator of thousands.",
+                )
 
     def dates(self, name: str, *, option: str | None = None) -> NDArray[np.datetime64]:
         """Read a column as ISO dates.

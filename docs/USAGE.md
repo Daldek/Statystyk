@@ -75,6 +75,9 @@ run again. A `hydrolog-series/1` of annual minima is refused by `series frequenc
 and `series mean-vector` (`unit_mismatch`)
 ([ADR-006](decisions/006-what-a-file-says-against-its-use.md)).
 
+A column with decimal points and a number such as `1,234` is refused
+(`thousands_separator`): write numbers without a separator of thousands.
+
 A provider's code of a gap is a number, not a missing value, and is refused
 (`validation_error`, `details.reason` `gap_code`, with its count and first date):
 IMGW-PIB's 99999.999 in any series, its 9999 in a column `H` in cm and 99.9 in a column

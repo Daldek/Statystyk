@@ -129,3 +129,16 @@ def test_directions_are_in_degrees(tmp_path, command, options, header, refused):
         TOOL.run_command(command, options)
     assert caught.value.details["reason"] == "unit_mismatch"
     assert caught.value.details["column"] == header
+
+
+@pytest.mark.parametrize("command", ["series trend", "series homogeneity"])
+def test_a_separator_of_thousands_is_refused(tmp_path, command):
+    rows = ["1991,987.5", '1992,"1,234"', "1993,1021.0", "1994,1100.4"]
+    path = _file(tmp_path / "a.csv", rows)
+    with pytest.raises(InputDataError) as caught:
+        _codes(command, path)
+    assert caught.value.details["reason"] == "thousands_separator"
+    assert (caught.value.details["row"], caught.value.details["value"]) == (2, "1,234")
+    path = _file(tmp_path / "b.csv", ["1991;1,234", "1992;2,5", "1993;3", "1994;0,4"])
+    path.write_text(path.read_text().replace("year,Q", "year;Q"), encoding="utf-8")
+    assert _codes(command, path) is not None

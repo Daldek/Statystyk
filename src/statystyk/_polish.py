@@ -98,6 +98,13 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
             "Podaj kierunki w stopniach i popraw jednostkę w nazwie kolumny",
         ),
     ),
+    "thousands_separator": (
+        (
+            "Plik {path}, kolumna {column}: liczby mają i kropki, i przecinki, więc "
+            "{value} w wierszu {row} może mieć separator tysięcy",
+            "Zapisz liczby bez separatora tysięcy",
+        ),
+    ),
     "handoff_payload": (("Przekazanie {path} nie niesie szeregu, lecz {value}", ""),),
     "precondition_failed": (
         (
