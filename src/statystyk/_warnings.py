@@ -276,28 +276,36 @@ class IntervalNotComputed(SzkarpawaWarning):
 
 
 class NarrowIntervals(SzkarpawaWarning):
-    """The maximum-likelihood intervals of a short sample are narrower than they say.
+    """The maximum-likelihood intervals are narrower than they say.
 
     The delta method takes the estimator as normal with its asymptotic variance, which
     a three-parameter distribution (GEV, Pearson III, Weibull) is far from in a short
     sample. The shares in the text are simulated (ADR-004): among the samples whose
     interval could be computed, the lowest and the highest over the three distributions
-    and the return periods of 2 to 1000 years. Details: the ``distribution``, the
+    and the return periods of 2 to 1000 years. The formula of Pearson III (KZGW 2017,
+    eq. 3.27) holds the bound of the support at its estimate: for a skewness between
+    -1.41 and 1.41 it is too narrow in any sample. Details: the ``distribution``, the
     ``years`` in the sample and the ``minimum`` number of years without this warning.
     """
 
     template = (
-        "The intervals of the {distribution} distribution fitted by mle are too narrow "
-        "for {years} values, fewer than {minimum}, most for long return periods: in "
-        "simulated samples the 0.95 interval held the true quantile in 82 to 93 % of "
-        "the samples of 30 values and in 68 to 93 % of those of 15. The bootstrap "
-        "intervals of l_moments held it in 88 to 94 % at 30 values."
+        "The intervals of the {distribution} distribution fitted by mle to {years} "
+        "values are too narrow, most for long return periods. Below {minimum} values "
+        "this holds for every distribution: in simulated samples the 0.95 interval "
+        "held the true quantile in 82 to 93 % of the samples of 30 values and in 68 to "
+        "93 % of those of 15. For pearson3 of a skewness between -1.41 and 1.41 it "
+        "holds in any sample: at a skewness of 0 the 0.95 interval holds the quantile "
+        "of 100 years in 85 % of the samples and that of 1000 years in 73 %. The "
+        "bootstrap intervals of l_moments held it in 88 to 94 % at 30 values."
     )
     template_pl = (
-        "Przedziały rozkładu {distribution} dopasowanego metodą mle są za wąskie dla "
-        "{years} wartości, mniej niż {minimum}, najbardziej dla długich okresów "
-        "powtarzalności: w symulowanych próbach przedział 0,95 obejmował prawdziwy "
-        "kwantyl w 82–93 % prób 30 wartości i w 68–93 % prób 15 wartości. Przedziały "
+        "Przedziały rozkładu {distribution} dopasowanego metodą mle do {years} "
+        "wartości są za wąskie, najbardziej dla długich okresów powtarzalności. "
+        "Poniżej {minimum} wartości dotyczy to każdego rozkładu: w symulowanych "
+        "próbach przedział 0,95 obejmował prawdziwy kwantyl w 82–93 % prób 30 "
+        "wartości i w 68–93 % prób 15 wartości. Dla pearson3 o skośności między -1,41 "
+        "a 1,41 dotyczy to próby dowolnej długości: przy skośności 0 przedział 0,95 "
+        "obejmuje kwantyl stuletni w 85 % prób, a tysiącletni w 73 %. Przedziały "
         "bootstrapowe l_moments obejmowały go w 88–94 % przy 30 wartościach."
     )
     keys = ("distribution", "years", "minimum")

@@ -53,7 +53,7 @@ locator = "ch. 6 (the parametric bootstrap), ch. 13 (the percentile interval, th
 [[sources]]
 citation = "Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press"
 access = "author-provided"
-locator = "appendix A.5 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from |t3|)"
+locator = "appendix A.6 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from |t3|)"
 
 [[sources]]
 citation = "Kyselý, J. (2008). A cautionary note on the use of nonparametric bootstrap for estimating uncertainties in extreme-value models. Journal of Applied Meteorology and Climatology 47, 3236-3251"
@@ -268,7 +268,7 @@ text = "n >= 3: the L-skewness of a sample needs 3 values"
 [constraints.source]
 citation = "Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press"
 access = "author-provided"
-locator = "appendix A.5 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from |t3|)"
+locator = "appendix A.6 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from |t3|)"
 
 [[constraints]]
 name = "distinct_levels"
