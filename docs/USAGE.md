@@ -26,7 +26,7 @@ Every command exists four times, generated from one catalog by Szkarpawa:
 | REST | `POST /api/v1/series/frequency` with the options as a JSON object (`statystyk server`) |
 
 A CLI flag is the option name with `-` for `_`; lists are comma-separated
-(`--return-periods 10,50,100`) and objects JSON text. `--json` prints the
+(`--return-periods-years 10,50,100`) and objects JSON text. `--json` prints the
 `statystyk-result/1` envelope; without it the CLI prints a summary in Polish (`--lang
 en` for English). `statystyk <group> <verb> --help` lists the options,
 `statystyk commands schema --command "<name>"` gives them with units, bounds, rules
@@ -158,7 +158,7 @@ Fits distributions to annual maxima and gives their quantiles for return periods
   likelihood, none for moments and least squares (Hydrolog's ADR-0074).
 
 ```bash
-statystyk series frequency --input-file /data/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100 --confidence-level 0.9 --json
+statystyk series frequency --input-file /data/q_daily.csv --value-column Q --date-column date --return-periods-years 10,50,100 --confidence-level 0.9 --json
 ```
 
 Read `best_distribution` (lowest AIC), then `distributions[]`: each with
@@ -182,6 +182,9 @@ What the goodness of fit does not say:
   `narrow_intervals`, fewer than 60 values): at 30 values a 0.95 interval of a GEV,
   Pearson III or Weibull fit held the true quantile in 82 to 93 % of the simulated samples,
   at 15 values in 68 to 93 %. The default `l_moments` held it in 88 to 94 % at 30 values.
+  Pearson III of a skewness between -1.41 and 1.41 has the notice in a sample of any length:
+  KZGW's formula leaves out the variance of the estimated bound, and at a skewness of 0 the
+  0.95 interval holds the 100-year value in 85 % of the samples, the 1000-year one in 73 %.
 
 ### Trend: `series trend`
 
@@ -379,11 +382,11 @@ Nogat's registry; in Python it is raised as a `statystyk.SzkarpawaError` subclas
 `interval_not_computed`; the framework adds
 `outside_applicability` and others (`statystyk commands schema` lists each command's).
 
-`computation_version` is an integer per command (Nogat CMP-2.9): 4 for
-`series homogeneity`, 3 for `series frequency`, `series seasonality`, `series trend`,
-`series rose` and `series mean-vector`, 2 for the others. It is raised whenever the command's result or error for the same input
-and options can change: store it with a result and compute again when it differs. The
-reference corpus `tests/reference/<group>/<verb>.json` guards it.
+`computation_version` is an integer per command (Nogat CMP-2.9), which
+`statystyk commands schema` gives. It is raised
+whenever the command's result or error for the same input and options can change: store it
+with a result and compute again when it differs. The reference corpus
+`tests/reference/<group>/<verb>.json` guards it.
 
 ## 6. Python modules
 
@@ -474,9 +477,10 @@ are [below](#mcp-server) too.
 
 ## Hydrolog's names
 
-Statystyk was cut from Hydrolog `0.12.0` ([ADR-001](decisions/001-the-cut-from-hydrolog.md)).
-The options and results are unchanged; the names are not, and Statystyk keeps no alias
-(Hydrolog maps `hydrolog stats <old>` to these commands through `0.14.x`).
+Statystyk was cut from Hydrolog `0.12.0` ([ADR-001](decisions/001-the-cut-from-hydrolog.md))
+with its options and results under new names; what changed since is in the
+[changelog](../CHANGELOG.md). Statystyk keeps no alias (Hydrolog mapped
+`hydrolog stats <old>` to these commands through `0.14.x`).
 
 | Hydrolog `0.12.0` | Statystyk |
 |---|---|
@@ -629,7 +633,7 @@ except statystyk.SzkarpawaError as error:
 ```
 
 ```json output
-{"code": "validation_error", "exit_code": 2, "details": {"option": "alpha", "reason": "exclusive_maximum", "exclusive_maximum": 1, "value": 1.5}}
+{"code": "validation_error", "exit_code": 2, "details": {"option": "alpha", "reason": "out_of_range", "exclusive_maximum": 1, "value": 1.5}}
 ```
 
 ## Data and settings

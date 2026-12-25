@@ -58,7 +58,7 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 |---|---|
 | An engineer or researcher | CLI, Python |
 | An AI agent | MCP (`statystyk mcp`), CLI with `--json`, the guides `AGENTS.md`, `llms.txt` |
-| Obserwator (planned) | its registry runs `statystyk series ...` and stores the envelopes |
+| Obserwator | its registry runs `statystyk series ...` and stores the envelopes |
 | Hydrolog | its statistics use the library; its GUI serves the REST API |
 | Meteorolog, Oceanolog | the library (`statystyk.<module>`) |
 | A web client, Latarnik | REST (`statystyk server`) |
@@ -99,9 +99,8 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 
 ## 4. Commands
 
-Every command has `computation_version` 3, but `series trend`, `series rose` and
-`series mean-vector` 4, `series frequency` and `series seasonality` 5 and
-`series homogeneity` 6 ([ADR-003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md),
+Every command has a `computation_version`, which `statystyk commands schema` gives
+([ADR-003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md),
 [ADR-004](decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md), [ADR-005](decisions/005-how-complete-a-year-must-be-to-count.md)), refuses a provider's code of a gap (`gap_code`), and has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden`. Every analysis takes the

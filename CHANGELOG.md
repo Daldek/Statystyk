@@ -21,6 +21,15 @@ All notable changes to Statystyk. The format follows
   `curve_exceedance_percents`, which are `deprecated` in it and still written (Nogat
   AGI-4.1).
 
+### Documentation
+
+- USAGE and SPEC of 0.4.0 gave three `computation_version`s one too low: in 0.4.0 `series
+  homogeneity` has 5, `series frequency` and `series seasonality` 4. Whoever compares a
+  stored result with the number in the text, and not with `commands list`, keeps results
+  that have to be computed again. All of them are one higher now (Fixed, below).
+- The examples use `--return-periods-years`, and the example of an error has the reason the
+  program gives, `out_of_range`.
+
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
 | Old | New | Commands |
@@ -47,6 +56,16 @@ All notable changes to Statystyk. The format follows
 
 ### Fixed
 
+- **`series frequency` says that the intervals of a Pearson III fit by `mle` are too
+  narrow in a long sample too** (`narrow_intervals`) when its skewness lies between -1.41
+  and 1.41. The formula of KZGW (2017, eq. 3.27) holds the bound of the distribution at
+  its estimate; at a skewness of 0 the 0.95 interval holds the 100-year value in 85 % of
+  the samples and the 1000-year one in 73 %, however long they are. The notice came below
+  60 values only. The numbers do not change; releases up to 0.4.0 are affected. The
+  bootstrap intervals of `l_moments`, the default, are not.
+- The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
+  as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
+  that export, but its JSON was refused (`data_error`, `shape`).
 - What a file says against its use is no longer passed over
   ([ADR-006](docs/decisions/006-what-a-file-says-against-its-use.md)); every release so far
   did:
@@ -62,6 +81,12 @@ All notable changes to Statystyk. The format follows
   - A column with decimal points and a number such as `1,234` is refused
     (`thousands_separator`); it was read as 1.234.
 - `computation_version` rises by one for every command; no other number changes.
+
+### Changed
+
+- The code between two releases carries the development version `0.5.0.dev0` (Nogat REL-1.1); it
+  called itself 0.4.0, a release it is not. The install commands of the documents name the
+  last release until the next one.
 
 ## [0.4.0] - 2026-12-24
 
