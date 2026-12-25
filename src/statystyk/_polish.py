@@ -42,11 +42,16 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "no_dated_extremes": (
         (
-            "Półrocza nie mają w tym okresie rocznej wartości skrajnej z datą",
-            "Rok potrzebuje obu półroczy i kolumny z datą",
+            "W tym okresie nie ma rocznej wartości skrajnej z datą",
+            "Wartość roczna wymaga obu półroczy roku i kolumny z datą",
         ),
     ),
-    "no_values_in_month": (("W wybranym miesiącu nie ma wartości", ""),),
+    "no_values_in_month": (
+        (
+            "W wybranym miesiącu nie ma wartości",
+            "Wybierz inny miesiąc albo dłuższy okres",
+        ),
+    ),
     "duplicate_level": (
         ("Opcja {flag}: poziom ufności {value} podano dwa razy", "Podaj go raz"),
     ),
@@ -81,19 +86,19 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "annual_series": (
         (
-            "Plik {path} ma wartości roczne, a komenda potrzebuje dobowych z datami",
+            "Plik {path} ma wartości roczne, a polecenie potrzebuje dobowych z datami",
             "Przekaż wartości dobowe stacji",
         ),
     ),
     "annual_minima": (
         (
-            "Plik {path} ma minima roczne, a komenda dopasowuje rozkłady do maksimów",
-            "Przekaż maksima roczne; niżówki: hydrolog stats low-flow",
+            "Plik {path} ma minima roczne, a polecenie dopasowuje rozkłady do maksimów",
+            "Przekaż maksima roczne; dla minimów użyj hydrolog stats low-flow",
         ),
     ),
     "unit_mismatch": (
         (
-            "Kolumna {column} pliku {path} jest w jednostce {unit}, a komenda "
+            "Kolumna {column} pliku {path} jest w jednostce {unit}, a polecenie "
             "potrzebuje stopni",
             "Podaj kierunki w stopniach i popraw jednostkę w nazwie kolumny",
         ),
@@ -105,17 +110,22 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
             "Zapisz liczby bez separatora tysięcy",
         ),
     ),
-    "handoff_payload": (("Przekazanie {path} nie niesie szeregu, lecz {value}", ""),),
+    "handoff_payload": (
+        (
+            "Plik przekazania {path} nie zawiera szeregu, lecz {value}",
+            "Podaj plik przekazania z szeregiem stacji",
+        ),
+    ),
     "precondition_failed": (
         (
-            "Metoda {formula} nie stosuje się do tych danych: nie spełniają warunku "
-            "{constraint}",
+            "Metody {formula} nie można zastosować do tych danych: nie spełniają "
+            "warunku {constraint}",
             "Wybierz inną metodę albo inne dane",
         ),
     ),
     "not_converged": (
         (
-            "Szukanie parametrów ({formula}) nie zbiegło się w {runs} próbach",
+            "Nie udało się dopasować parametrów ({formula}) w {runs} próbach",
             "Wybierz inną metodę dopasowania",
         ),
     ),
@@ -125,16 +135,25 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "missing_field": (("Plik {path}: brakuje pól szeregu: {fields}", ""),),
     "ragged_columns": (("Plik {path}: kolumny mają różne długości", ""),),
-    "shape": (("Plik {path} nie ma układu, który Statystyk czyta", ""),),
+    "shape": (
+        (
+            "Plik {path} ma inną budowę niż ta, którą czyta polecenie",
+            "Budowę opisuje --help",
+        ),
+    ),
     "bad_period": (
         (
-            "Plik {path}, wiersz {row}, kolumna {column}: {value} to nie jest winter, "
-            "summer ani annual",
-            "",
+            "Plik {path}, wiersz {row}, kolumna {column}: {value} to nie jest nazwa "
+            "okresu",
+            "Dozwolone: winter (półrocze zimowe), summer (półrocze letnie), annual "
+            "(cały rok)",
         ),
     ),
     "duplicate_period": (
-        ("Plik {path}, wiersz {row}: wartości {value} występują dwa razy", ""),
+        (
+            "Plik {path}, wiersz {row}: okres {value} występuje drugi raz",
+            "Zostaw jeden z tych wierszy",
+        ),
     ),
 }
 """Statystyk's wordings; a reason that is not here is shown in English."""
