@@ -421,3 +421,8 @@ def test_one_value_far_above_a_heavy_tail_leaves_the_information_regular():
         sample, "gev", fit.shape, fit.loc, fit.scale, [10.0], [0.95], "stage", "maxima"
     )
     assert np.isfinite(found.upper).all()
+
+
+def test_too_few_refits_give_no_critical_values_of_a_squared():
+    """A Weibull whose L-moments many of its samples cannot be refitted by."""
+    assert _ad_critical_values("weibull", (20.0, 0.0, 100.0), 15) is None

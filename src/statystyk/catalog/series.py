@@ -270,7 +270,7 @@ COMMANDS: tuple[Command, ...] = (
             "or all at once) and gives quantiles with `intervals` and goodness-of-fit "
             "(KS, A², AIC). Use for design discharges; low flows are Hydrolog's."
         ),
-        computation_version=5,
+        computation_version=6,
         result_schema="statystyk-series-frequency/1",
         cardinality="bounded",
         rules=(

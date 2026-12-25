@@ -21,6 +21,7 @@ from statystyk.aggregates import (
     MonthlyStatistics,
     calculate_daily_statistics,
     calculate_monthly_statistics,
+    months_with_a_mean,
 )
 from statystyk.catalog.notices import notice
 from statystyk.operations._analysis import (
@@ -113,7 +114,7 @@ def aggregate_monthly(
     Per calendar month (1-12) gives the maximum, mean, median, minimum, standard
     deviation (``ddof=1``), coefficient of variation, skewness of all values of that
     month and the t-Student confidence interval of its long-term mean, built on the
-    means of the month in the separate years
+    means of the month in the years with days enough for one
     (:func:`statystyk.aggregates.calculate_monthly_statistics`). The series must hold
     values in every calendar month.
 
@@ -142,7 +143,8 @@ def aggregate_monthly(
         report removed missing values, months with a single value (they have no
         standard deviation, coefficient of variation, skewness or confidence
         interval: ``None`` in JSON), months with more values but all of one year
-        (no confidence interval), and numerical warnings. A month with a value
+        (no confidence interval), years left out of the interval because their
+        month lacks 11 days or 5 in a row, and numerical warnings. A month with a value
         below zero or with values all zero has no coefficient of variation
         (``None``): it is defined for a quantity with a true zero.
 
@@ -195,4 +197,18 @@ def aggregate_monthly(
     ]
     if one_year:
         notices.append(notice("single_year_month", months=one_year))
+    known, enough = months_with_a_mean(dates_array)
+    calendar = known.astype(int) % 12 + 1
+    in_years = np.bincount(calendar, minlength=13)
+    with_mean = np.bincount(calendar[enough], minlength=13)
+    short = [month for month in range(1, 13) if with_mean[month] < in_years[month] > 1]
+    if short:
+        notices.append(
+            notice(
+                "short_months_left_out",
+                months=short,
+                left_out=int(sum(in_years[m] - with_mean[m] for m in short)),
+                without_interval=[m for m in short if with_mean[m] < 2],
+            )
+        )
     return OperationOutput(result, [*notices, *numeric])
