@@ -38,10 +38,9 @@ from szkarpawa.nogat_formulas import (
     range_cases,
     read_frozen_oracle,
     run_case,
-    strategies,
     type_cases,
 )
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
 from statystyk import homogeneity, run_command, stationarity
 from statystyk.homogeneity import (
@@ -723,7 +722,8 @@ def test_alpha_of_one_is_refused_by_the_catalog(command):
         run_command(command, values=[1.0, 3.0, 2.0, 5.0, 4.0], alpha=1)
 
     assert caught.value.details["option"] == "alpha"
-    assert caught.value.details["reason"] == "exclusive_maximum"
+    assert caught.value.details["reason"] == "out_of_range"
+    assert caught.value.details["exclusive_maximum"] == 1
 
 
 def test_sens_interval_needs_six_values_without_ties():

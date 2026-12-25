@@ -37,10 +37,9 @@ from szkarpawa.nogat_formulas import (
     load_cases,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
-from szkarpawa.testing.formulas import ERRORS
+from szkarpawa.testing.formulas import ERRORS, strategies
 
 from statystyk.duration import EXCEEDANCE_VALUES, duration_curve, exceedance_values
 from statystyk.events import threshold_events, threshold_runs

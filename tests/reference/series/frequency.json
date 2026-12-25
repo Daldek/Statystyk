@@ -1,6 +1,6 @@
 {
   "command": "series frequency",
-  "computation_version": 4,
+  "computation_version": 5,
   "cases": [
     {
       "name": "example-1",
@@ -8,7 +8,7 @@
         "input_file": "tests/fixtures/annual_maxima.csv",
         "value_column": "Qmax",
         "distribution": "all",
-        "return_periods": [
+        "return_periods_years": [
           10,
           50,
           100
@@ -634,7 +634,7 @@
       "name": "example-3",
       "options": {
         "half_year_file": "tests/fixtures/station_half_years.csv",
-        "return_periods": [
+        "return_periods_years": [
           10,
           100
         ],
@@ -2645,8 +2645,7 @@
         "date_column": "date",
         "distribution": "pearson3",
         "fit_method": "mle",
-        "first_year": 2012,
-        "last_year": 2022
+        "years": "2012-2022"
       },
       "canonical": {
         "error": {
@@ -3964,7 +3963,7 @@
         "input_file": "tests/fixtures/annual_maxima.csv",
         "value_column": "Qmax",
         "distribution": "log_normal",
-        "return_periods": [
+        "return_periods_years": [
           10,
           100
         ]
@@ -4201,7 +4200,7 @@
         "input_file": "tests/fixtures/annual_maxima.csv",
         "value_column": "Qmax",
         "distribution": "pearson3",
-        "return_periods": [
+        "return_periods_years": [
           10,
           100
         ]
@@ -4459,7 +4458,7 @@
         "input_file": "tests/fixtures/annual_maxima.csv",
         "value_column": "Qmax",
         "distribution": "weibull",
-        "return_periods": [
+        "return_periods_years": [
           10,
           100
         ]
@@ -4728,7 +4727,7 @@
         "input_file": "tests/fixtures/annual_maxima.csv",
         "value_column": "Qmax",
         "fit_method": "mle",
-        "return_periods": [
+        "return_periods_years": [
           10,
           100
         ]
@@ -5128,7 +5127,7 @@
         "input_file": "tests/fixtures/annual_maxima.csv",
         "value_column": "Qmax",
         "fit_method": "moments",
-        "return_periods": [
+        "return_periods_years": [
           10,
           100
         ]
@@ -5562,7 +5561,7 @@
         "input_file": "tests/fixtures/annual_maxima.csv",
         "value_column": "Qmax",
         "fit_method": "least_squares",
-        "return_periods": [
+        "return_periods_years": [
           10,
           100
         ]
@@ -5996,7 +5995,7 @@
         "input_file": "tests/fixtures/annual_maxima.csv",
         "value_column": "Qmax",
         "fit_method": "all",
-        "return_periods": [
+        "return_periods_years": [
           10,
           100
         ]
@@ -7170,7 +7169,7 @@
           365.0,
           342.6
         ],
-        "return_periods": [
+        "return_periods_years": [
           2,
           10,
           100
@@ -7558,7 +7557,7 @@
         "half_year_file": "tests/fixtures/station_half_years.csv",
         "parameter": "H",
         "distribution": "gev",
-        "return_periods": [
+        "return_periods_years": [
           10,
           100
         ]
@@ -7776,7 +7775,7 @@
           }
         ],
         "distribution": "gev",
-        "return_periods": [
+        "return_periods_years": [
           10,
           100
         ]
@@ -7900,10 +7899,9 @@
       "name": "half-years-period",
       "options": {
         "half_year_file": "tests/fixtures/station_half_years.csv",
-        "first_year": 2020,
-        "last_year": 2023,
+        "years": "2020-2023",
         "distribution": "gev",
-        "return_periods": [
+        "return_periods_years": [
           10,
           100
         ]
@@ -8055,7 +8053,7 @@
           365.0,
           342.6
         ],
-        "return_periods": [
+        "return_periods_years": [
           1.0,
           10.0
         ]
@@ -8064,15 +8062,15 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "return_periods",
-            "reason": "exclusive_minimum",
+            "option": "return_periods_years",
+            "reason": "out_of_range",
             "index": 0,
             "exclusive_minimum": 1,
             "value": 1.0
           }
         }
       },
-      "sha256": "4892ec1cc8f202164489d829e0098f751cf616bb9f98438c75ac3219590126a4"
+      "sha256": "0e26ec8a3a3a90eb273a29e74ff2e4140734896658666ec5b6a5694ecdf362bb"
     },
     {
       "name": "error-too-few-maxima",
@@ -8110,18 +8108,18 @@
           365.0,
           342.6
         ],
-        "first_year": 2000
+        "years": "2000-"
       },
       "canonical": {
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "first_year",
+            "option": "years",
             "reason": "not_applicable"
           }
         }
       },
-      "sha256": "baca629e95d9454f7f4f11c4fa45f3f0a9bc09add2c76fb444e8dc4a341eb34b"
+      "sha256": "281320237d535f7d003a0d0d56a9918cad9067501f2dba33ba54fcfbf06e6fe9"
     },
     {
       "name": "error-gap-code",
@@ -8689,7 +8687,7 @@
           }
         ],
         "distribution": "gev",
-        "return_periods": [
+        "return_periods_years": [
           10,
           100
         ]

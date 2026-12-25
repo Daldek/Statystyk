@@ -187,7 +187,7 @@ class TestHalfYearsInTheFrequencyCommands:
         given = run(
             "series homogeneity",
             values=Q_MAXIMA,
-            years=[2019, 2020, 2021, 2022, 2023],
+            value_years=[2019, 2020, 2021, 2022, 2023],
             split_year=2021,
         ).to_dict()["result"]
 
@@ -203,8 +203,7 @@ class TestHalfYearsInTheFrequencyCommands:
         half = run(
             "series frequency",
             half_year_file=str(station / HALF_YEARS),
-            first_year=2020,
-            last_year=2022,
+            years="2020-2022",
         ).to_dict()["result"]
         assert half["hydrological_years"] == [2020, 2021, 2022]
 
@@ -226,9 +225,9 @@ class TestHalfYearsInTheFrequencyCommands:
 
     def test_a_period_needs_years_and_the_sources_exclude_each_other(self, station):
         with pytest.raises(InvalidParameterError) as caught:
-            run("series frequency", values=Q_MAXIMA, first_year=2020)
+            run("series frequency", values=Q_MAXIMA, years="2020-")
         assert caught.value.details == {
-            "option": "first_year",
+            "option": "years",
             "reason": "not_applicable",
         }
         with pytest.raises(InvalidParameterError) as both:
@@ -242,7 +241,7 @@ class TestHalfYearsInTheFrequencyCommands:
             run(
                 "series frequency",
                 half_year_file=str(station / HALF_YEARS),
-                first_year=2030,
+                years="2030-",
             )
         assert empty.value.details["reason"] == "no_values_in_period"
 

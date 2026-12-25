@@ -22,10 +22,9 @@ from szkarpawa.nogat_formulas import (
     assert_within,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
-from szkarpawa.testing.formulas import ERRORS
+from szkarpawa.testing.formulas import ERRORS, strategies
 
 from statystyk import run_command
 from statystyk.directions import (
@@ -334,7 +333,7 @@ def test_a_rose_of_calms_has_no_prevailing_sector():
         ({"bounds": [0.0], "sectors": 3}, "sectors", "out_of_range"),
         ({"bounds": [0.0], "sectors": 361}, "sectors", "out_of_range"),
         ({"bounds": [0.0], "calm": -0.1}, "calm", "out_of_range"),
-        ({"bounds": [0.0], "convention": "towards"}, "convention", "choice"),
+        ({"bounds": [0.0], "convention": "towards"}, "convention", "not_allowed"),
     ],
 )
 def test_the_rose_refuses_bad_options(arguments, option, reason):
@@ -373,7 +372,7 @@ def test_directions_in_tens_fill_sixteen_sectors_unevenly():
 def test_the_rose_tells_of_directions_in_tens():
     """The direction of a calm is not read, so its code does not hide the tens."""
     options = {
-        "directions": [10.0, 20.0, 350.0, 7.0],
+        "directions_deg": [10.0, 20.0, 350.0, 7.0],
         "magnitudes": [2.0, 2.0, 2.0, 0.1],
         "bounds": [0.5],
         "calm": 0.5,

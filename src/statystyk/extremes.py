@@ -68,6 +68,11 @@ from statystyk.intervals import (
 
 _DEFAULT_RETURN_PERIODS = np.array([2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 500.0, 1000.0])
 _DELTA_MIN_YEARS: Final = 60  # below it the delta method's coverage falls (ADR-004)
+_REGULAR_SKEWNESS: Final = math.sqrt(2.0)
+"""The skewness of Pearson III below which its likelihood is regular in the bound too
+(gamma shape 4 / G**2 above 2, Smith 1985): the variance of the estimated bound, which
+KZGW's eq. 3.27 leaves out, is then of the order of 1/N like the others, and the
+interval stays too narrow in any sample."""
 _MIN_RELIABLE_YEARS = 10  # below it the estimates may be unreliable
 # KZGW (2017): the minimum record for flood frequency analysis (one table of ranges)
 _KZGW_MIN_YEARS = int(cast(float, typical_range("flood_frequency", "years").minimum))
@@ -573,7 +578,7 @@ class FrequencyAnalysis:
                 f"Unknown distribution: {distribution!r}. Use {allowed}.",
                 details={
                     "option": "distribution",
-                    "reason": "choice",
+                    "reason": "not_allowed",
                     "allowed": ["all", *_DISTRIBUTIONS],
                     "value": str(distribution),
                 },
@@ -651,7 +656,7 @@ class FrequencyAnalysis:
                 f"Unknown fit method: {fit_method!r}. Use {allowed}.",
                 details={
                     "option": "fit_method",
-                    "reason": "choice",
+                    "reason": "not_allowed",
                     "allowed": list(FIT_METHODS),
                     "value": str(fit_method),
                 },
@@ -813,7 +818,10 @@ class FrequencyAnalysis:
                     self._variable,
                     "maxima",
                 )
-                if name != "log_normal" and self._data.size < _DELTA_MIN_YEARS:
+                if name != "log_normal" and (
+                    self._data.size < _DELTA_MIN_YEARS
+                    or (name == "pearson3" and abs(parameters[0]) < _REGULAR_SKEWNESS)
+                ):
                     warnings.warn(
                         NarrowIntervals(
                             distribution=name,

@@ -1,6 +1,6 @@
 {
   "command": "series seasonality",
-  "computation_version": 4,
+  "computation_version": 5,
   "cases": [
     {
       "name": "example-1",
@@ -497,8 +497,7 @@
         "half_year_file": "tests/fixtures/station_half_years_15y.csv",
         "parameter": "Q",
         "statistic": "min",
-        "first_year": 2012,
-        "last_year": 2020
+        "years": "2012-2020"
       },
       "canonical": {
         "status": "ok",
@@ -1337,8 +1336,7 @@
         "value_column": "Q",
         "date_column": "date",
         "statistic": "min",
-        "first_year": 2020,
-        "last_year": 2022
+        "years": "2020-2022"
       },
       "canonical": {
         "status": "ok",

@@ -141,7 +141,7 @@ class TestReadTableCsv:
         path = tmp_path / "nope.csv"
         error = failure(lambda: read_table(path), NotFoundError)
         assert error.code == "not_found"
-        assert error.details == {"path": str(path)}
+        assert error.details == {"path": str(path), "reason": "path_missing"}
 
     def test_directory_is_not_a_file(self, tmp_path):
         """A directory is a data error, not a crash."""
@@ -467,7 +467,7 @@ class TestLoadSeriesInline:
             lambda: load_series(values=[1, 2], require_dates=True),
             InvalidParameterError,
         )
-        assert error.details == {"option": "dates", "reason": "required"}
+        assert error.details == {"option": "dates", "reason": "missing_option"}
 
     def test_none_is_a_missing_value_and_can_be_dropped(self):
         """``None`` becomes NaN; ``without_missing`` keeps dates aligned."""
@@ -561,7 +561,7 @@ class TestLoadSeriesInline:
                 lambda values=values: load_series(values=values), InvalidParameterError
             )
             assert error.details["option"] == "values"
-            assert error.details["reason"] == "type"
+            assert error.details["reason"] == "wrong_type"
 
 
 class TestLoadSeriesFile:
@@ -688,9 +688,10 @@ class TestLoadSeriesFile:
             ),
             InvalidParameterError,
         )
-        assert error.details == {"option": "date_column", "reason": "required"} | {
-            k: v for k, v in error.details.items() if k not in ("option", "reason")
-        }
+        assert error.details == {
+            "option": "date_column",
+            "reason": "missing_option",
+        } | {k: v for k, v in error.details.items() if k not in ("option", "reason")}
 
     def test_file_dates_must_strictly_increase(self, tmp_path):
         """Unsorted files are rejected with the offending row."""
@@ -759,7 +760,7 @@ class TestLoadSeriesArguments:
         error = failure(
             lambda: load_series(dates=["2020-01-01"]), InvalidParameterError
         )
-        assert error.details == {"option": "values", "reason": "required"}
+        assert error.details == {"option": "values", "reason": "missing_option"}
 
     def test_file_options_conflict_with_inline_values(self):
         """``value_column`` makes no sense without a file."""
@@ -786,8 +787,8 @@ class TestLoadSeriesYears:
     @pytest.mark.parametrize(
         ("years", "reason"),
         [
-            ([2001, 2001.5, 2003], "type"),
-            ([2001, None, 2003], "type"),
+            ([2001, 2001.5, 2003], "wrong_type"),
+            ([2001, None, 2003], "wrong_type"),
             ([2001, 2003, 2003], "years_not_increasing"),
             ([2001, 2002], "length_mismatch"),
         ],
@@ -796,7 +797,10 @@ class TestLoadSeriesYears:
         error = failure(
             lambda: load_series(values=[1, 2, 3], years=years), InvalidParameterError
         )
-        assert (error.details["option"], error.details["reason"]) == ("years", reason)
+        assert (error.details["option"], error.details["reason"]) == (
+            "value_years",
+            reason,
+        )
 
     def test_a_year_column_gives_the_years_of_the_rows(self, tmp_path):
         path = write(tmp_path, "maxima.csv", "year,Q\n2001,10\n2002,\n2004,12\n")
@@ -836,7 +840,7 @@ class TestLoadSeriesYears:
             ),
             InvalidParameterError,
         )
-        assert inline.details == {"option": "years", "reason": "conflict"}
+        assert inline.details == {"option": "value_years", "reason": "conflict"}
         assert from_file.details == {"option": "year_column", "reason": "conflict"}
 
 
@@ -928,13 +932,13 @@ class TestSeriesDocuments:
         [
             ({"step": "month"}, "invalid_value"),
             ({"years": [2001]}, "unknown_field"),
-            ({"dates": None}, "type"),
-            ({"values": [1.0, "2", 3.0]}, "type"),
-            ({"values": [1.0, True, 3.0]}, "type"),
+            ({"dates": None}, "wrong_type"),
+            ({"values": [1.0, "2", 3.0]}, "wrong_type"),
+            ({"values": [1.0, True, 3.0]}, "wrong_type"),
             ({"values": [1.0, 2.0]}, "length_mismatch"),
             ({"variable": "Q [m3/s]"}, "invalid_value"),
             ({"variable": "date"}, "duplicate_column"),
-            ({"name": ""}, "type"),
+            ({"name": ""}, "wrong_type"),
         ],
     )
     def test_a_series_that_breaks_its_schema_is_a_data_error(
@@ -965,102 +969,111 @@ class TestSeriesDocuments:
 # --- several columns: load_columns ----------------------------------------------------
 
 _PAIRS = {
-    "directions": ("direction_column", None),
+    "directions_deg": ("direction_column", None),
     "magnitudes": ("magnitude_column", None),
 }
 
 
 def test_columns_inline_keep_their_options_and_missing_values():
     loaded = load_columns(
-        inline={"directions": [10, None], "magnitudes": [1.5, 2.0]},
+        inline={"directions_deg": [10, None], "magnitudes": [1.5, 2.0]},
         input_file=None,
         columns=_PAIRS,
     )
 
     assert loaded.source == "inline"
     assert loaded.columns == {}
-    assert loaded.values["directions"][0] == 10.0
-    assert np.isnan(loaded.values["directions"][1])
+    assert loaded.values["directions_deg"][0] == 10.0
+    assert np.isnan(loaded.values["directions_deg"][1])
 
 
 def test_columns_from_a_file_by_their_names_without_units(tmp_path):
     path = tmp_path / "wind.csv"
     path.write_text("dir [deg],speed [m/s]\n350,3.5\n,0.0\n", encoding="utf-8")
     loaded = load_columns(
-        inline={"directions": None, "magnitudes": None},
+        inline={"directions_deg": None, "magnitudes": None},
         input_file=path,
         columns={
-            "directions": ("direction_column", "dir"),
+            "directions_deg": ("direction_column", "dir"),
             "magnitudes": ("magnitude_column", "speed"),
         },
     )
 
-    assert loaded.columns == {"directions": "dir [deg]", "magnitudes": "speed [m/s]"}
+    assert loaded.columns == {
+        "directions_deg": "dir [deg]",
+        "magnitudes": "speed [m/s]",
+    }
     assert loaded.values["magnitudes"].tolist() == [3.5, 0.0]
-    assert np.isnan(loaded.values["directions"][1])
+    assert np.isnan(loaded.values["directions_deg"][1])
 
 
 def test_an_optional_column_may_be_left_out(tmp_path):
     path = tmp_path / "wind.csv"
     path.write_text("dir\n350\n", encoding="utf-8")
     loaded = load_columns(
-        inline={"directions": None, "magnitudes": None},
+        inline={"directions_deg": None, "magnitudes": None},
         input_file=path,
         columns={
-            "directions": ("direction_column", "dir"),
+            "directions_deg": ("direction_column", "dir"),
             "magnitudes": ("magnitude_column", None),
         },
         optional=("magnitudes",),
     )
 
-    assert list(loaded.values) == ["directions"]
+    assert list(loaded.values) == ["directions_deg"]
 
 
 @pytest.mark.parametrize(
     ("inline", "input_file", "columns", "option", "reason"),
     [
         (
-            {"directions": None, "magnitudes": None},
+            {"directions_deg": None, "magnitudes": None},
             None,
             _PAIRS,
-            "directions",
+            "directions_deg",
             "one_of",
         ),
         (
-            {"directions": [1.0], "magnitudes": [1.0]},
+            {"directions_deg": [1.0], "magnitudes": [1.0]},
             "x.csv",
             _PAIRS,
             "input_file",
             "one_of",
         ),
         (
-            {"directions": [1.0], "magnitudes": [1.0]},
+            {"directions_deg": [1.0], "magnitudes": [1.0]},
             None,
-            {**_PAIRS, "directions": ("direction_column", "dir")},
+            {**_PAIRS, "directions_deg": ("direction_column", "dir")},
             "direction_column",
             "conflict",
         ),
         (
-            {"directions": [1.0], "magnitudes": None},
+            {"directions_deg": [1.0], "magnitudes": None},
             None,
             _PAIRS,
             "magnitudes",
-            "required",
+            "missing_option",
         ),
         (
-            {"directions": [1.0, 2.0], "magnitudes": [1.0]},
+            {"directions_deg": [1.0, 2.0], "magnitudes": [1.0]},
             None,
             _PAIRS,
             "magnitudes",
             "length_mismatch",
         ),
-        ({"directions": [], "magnitudes": []}, None, _PAIRS, "directions", "empty"),
         (
-            {"directions": ["n"], "magnitudes": [1.0]},
+            {"directions_deg": [], "magnitudes": []},
             None,
             _PAIRS,
-            "directions",
-            "type",
+            "directions_deg",
+            "empty",
+        ),
+        (
+            {"directions_deg": ["n"], "magnitudes": [1.0]},
+            None,
+            _PAIRS,
+            "directions_deg",
+            "wrong_type",
         ),
     ],
 )
@@ -1081,13 +1094,36 @@ def test_a_file_column_option_is_required(tmp_path):
     path.write_text("dir,speed\n350,3.5\n", encoding="utf-8")
     with pytest.raises(InvalidParameterError) as error:
         load_columns(
-            inline={"directions": None, "magnitudes": None},
+            inline={"directions_deg": None, "magnitudes": None},
             input_file=path,
             columns={
-                "directions": ("direction_column", "dir"),
+                "directions_deg": ("direction_column", "dir"),
                 "magnitudes": ("magnitude_column", None),
             },
         )
 
     assert error.value.details["option"] == "magnitude_column"
     assert error.value.details["available"] == ["dir", "speed"]
+
+
+def test_the_json_export_of_obserwator_is_read_as_its_csv(tmp_path):
+    line = "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej"
+    line += " – Państwowy Instytut Badawczy"
+    export = {
+        "schema": "obserwator-series-export/1",
+        "variables": {"Q": {"unit": "m3/s", "note": "Daily mean"}},
+        "attribution": [line],
+        "terms_notice": [],
+        "columns": {
+            "date": ["2023-11-01", "2023-11-02"],
+            "Q": [1.5, None],
+            "Q_flag": ["value", "missing"],
+        },
+    }
+    path = write(tmp_path, "q.json", json.dumps(export, ensure_ascii=False))
+
+    table = read_table(path)
+
+    assert table.columns == ("date", "Q [m3/s]", "Q_flag")
+    assert table.data["Q [m3/s]"] == [1.5, None]
+    assert line in table.attribution.to_dict()["attribution"]

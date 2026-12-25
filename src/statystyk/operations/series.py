@@ -13,9 +13,9 @@ their own warnings (short series, ...) become the notices of the returned
 :mod:`statystyk.operations`.
 
 Years are hydrological years (1 November - 31 October, named after the calendar year
-in which they end, :mod:`statystyk._hydrological_year`). ``first_year`` and
-``last_year`` choose the years of a daily series (by default the whole record); a
-result that describes the period as a whole carries the notice
+in which they end, :mod:`statystyk._hydrological_year`). ``years`` (``first_year`` and
+``last_year`` of ``series homogeneity``) choose the years of a daily series (by default
+the whole record); a result that describes the period as a whole carries the notice
 ``short_reference_period`` when it has fewer than 30 years with values.
 
 The annual maxima that ``series frequency`` and ``series homogeneity`` take from a daily
@@ -47,8 +47,10 @@ from szkarpawa import (
     SzkarpawaError,
     capture_warnings,
     cite,
+    year_bounds,
 )
 
+from statystyk._former_names import takes_former_names
 from statystyk._hydrological_year import (
     MIN_YEAR_DAYS,
     AnnualExtremes,
@@ -119,6 +121,7 @@ from statystyk.operations._analysis import (
     require_count,
     require_values,
     select_years,
+    unnamed_time_notices,
 )
 from statystyk.operations._common import forbid_options
 from statystyk.seasonality import (
@@ -261,15 +264,15 @@ class HomogeneityAnalysis(HomogeneityResult):
 # --- helpers --------------------------------------------------------------------------
 
 
-def _return_periods(return_periods: Sequence[float]) -> NDArray[np.float64]:
+def _return_periods(return_periods_years: Sequence[float]) -> NDArray[np.float64]:
     """Return periods as an array; each must be a finite number above 1 year."""
     problem = {
-        "option": "return_periods",
-        "reason": "range",
-        "value": str(return_periods),
+        "option": "return_periods_years",
+        "reason": "out_of_range",
+        "value": str(return_periods_years),
     }
     try:
-        periods = np.asarray(return_periods, dtype=np.float64)
+        periods = np.asarray(return_periods_years, dtype=np.float64)
     except (TypeError, ValueError):
         periods = np.array([np.nan])
     if (
@@ -279,8 +282,8 @@ def _return_periods(return_periods: Sequence[float]) -> NDArray[np.float64]:
         or np.any(periods <= 1.0)
     ):
         raise InvalidParameterError(
-            "Option 'return_periods': must be a non-empty list of finite numbers "
-            "greater than 1 (years)",
+            "Option 'return_periods_years': must be a non-empty list of finite "
+            "numbers greater than 1",
             details=problem,
         )
     return periods
@@ -441,16 +444,16 @@ def _half_year_extremes(
     return annual_extremes_from_half_years(half, kind)
 
 
-def _refuse_period_of_values(first_year: int | None, last_year: int | None) -> None:
+def _refuse_period_of_values(**period: object) -> None:
     """Refuse a period for values without dates: they have no hydrological years.
 
     Raises
     ------
     InvalidParameterError
-        If ``first_year`` or ``last_year`` is given (``details.reason``
+        If one of the options of the ``period`` is given (``details.reason``
         ``not_applicable``).
     """
-    for name, value in (("first_year", first_year), ("last_year", last_year)):
+    for name, value in period.items():
         if value is not None:
             raise InvalidParameterError(
                 f"Option {name!r} chooses the hydrological years of a daily series or "
@@ -463,9 +466,21 @@ def _refuse_period_of_values(first_year: int | None, last_year: int | None) -> N
             )
 
 
+def _refuse_annual_minima(series: Series) -> None:
+    """Refuse annual values that their file calls minima, where maxima are fitted."""
+    if series.statistic == "min":
+        raise InputDataError(
+            f"{series.source}: the series holds annual minima (statistic 'min'); this "
+            "command fits annual maxima",
+            details={"path": series.source, "reason": "annual_minima"},
+            hint="Hand off the annual maxima; low flows: 'hydrolog stats low-flow'.",
+        )
+
+
 # --- flood frequency ------------------------------------------------------------------
 
 
+@takes_former_names("series frequency")
 def series_frequency(
     *,
     values: Sequence[float] | None = None,
@@ -477,10 +492,9 @@ def series_frequency(
     half_years: Sequence[Mapping[str, Any]] | None = None,
     parameter: Literal["Q", "H"] = "Q",
     distribution: Distribution = "all",
-    return_periods: Sequence[float] = DEFAULT_RETURN_PERIODS,
+    return_periods_years: Sequence[float] = DEFAULT_RETURN_PERIODS,
     fit_method: FitMethod | Literal["all"] = "l_moments",
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     min_year_days: int = MIN_YEAR_DAYS,
     confidence_level: float | Sequence[float] = 0.95,
     attribution: list[str] | None = None,
@@ -518,15 +532,16 @@ def series_frequency(
     distribution : {"all", "log_normal", "gev", "pearson3", "weibull"}, optional
         Distribution to fit; ``"all"`` fits the four, by default ``"all"``. The fits
         are sorted by AIC.
-    return_periods : sequence of float, optional
+    return_periods_years : sequence of float, optional
         Return periods [years], each greater than 1, by default
         ``DEFAULT_RETURN_PERIODS``.
     fit_method : {"mle", "moments", "l_moments", "least_squares", "all"}, optional
         Method that estimates the parameters (ADR-0021), by default ``"l_moments"``;
         ``"all"`` fits each distribution by each of the four methods.
-    first_year, last_year : int, optional
-        First and last hydrological year of a daily series or of ``half_year_file``,
-        by default those of the record; not for annual maxima without dates.
+    years : str, optional
+        The hydrological years of a daily series or of ``half_year_file``
+        (``"1991-2020"``, ``"1991-"``, ``"2024"``), by default those of the record; not
+        for annual maxima without dates.
     min_year_days : int, optional
         The least number of days with a value of a hydrological year of a daily series
         that has an annual value, 1 to 366, by default 300, which is wider than the
@@ -571,10 +586,10 @@ def series_frequency(
     InvalidParameterError
         If the series options are inconsistent, ``distribution``, ``fit_method`` or
         ``parameter`` is not allowed, a return period is not greater than 1,
-        ``first_year`` is after ``last_year``, a period is given for values
+        ``years`` are not one period, a period is given for values
         without dates, or ``confidence_level`` is not a level in (0, 1) or a list
-        of distinct levels (``details.reason`` ``type``, ``empty``, ``range``,
-        ``duplicate_level``).
+        of distinct levels (``details.reason`` ``wrong_type``, ``empty``,
+        ``out_of_range``, ``duplicate_level``).
     NotFoundError, InputDataError
         If a file does not exist or cannot be read.
     CalculationError
@@ -583,11 +598,11 @@ def series_frequency(
         requested (of none of the four for ``"all"``).
     """
     cite(attribution)
+    first_year, last_year = year_bounds(years)
     check_choice("distribution", distribution, _DISTRIBUTIONS)
     check_choice("fit_method", fit_method, _FIT_METHOD_CHOICES)
     check_choice("parameter", parameter, _FREQUENCY_PARAMETERS)
-    check_years(first_year, last_year)
-    periods = _return_periods(return_periods)
+    periods = _return_periods(return_periods_years)
     levels = confidence_levels(confidence_level)
     notices: list[Notice] = []
     hydrological_years: list[int] | None = None
@@ -628,7 +643,14 @@ def series_frequency(
             date_column=date_column,
         )
         if series.dates is None:
-            _refuse_period_of_values(first_year, last_year)
+            _refuse_period_of_values(years=years)
+            _refuse_annual_minima(series)
+            # the order of the maxima changes no fit
+            notices.extend(
+                item
+                for item in unnamed_time_notices(series, annual=True)
+                if item.code == "several_values_a_year"
+            )
             maxima = series.values
             require_count(
                 len(maxima),
@@ -695,7 +717,7 @@ def _check_percent(option: str, value: float) -> float:
         raise InvalidParameterError(
             f"Option {option!r}: must be a percentage in the open interval (0, 100), "
             f"got {value!r}",
-            details={"option": option, "reason": "range", "value": str(value)},
+            details={"option": option, "reason": "out_of_range", "value": str(value)},
         )
     return float(value)
 
@@ -711,7 +733,7 @@ def _check_days(min_duration_days: int, max_gap_days: int) -> None:
                 f"Option {option!r}: must be at least {minimum}, got {value}",
                 details={
                     "option": option,
-                    "reason": "minimum",
+                    "reason": "out_of_range",
                     "minimum": minimum,
                     "value": str(value),
                 },
@@ -732,8 +754,7 @@ def series_threshold_events(
     direction: Literal["above", "below"] = "above",
     min_duration_days: int = 1,
     max_gap_days: int = 0,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Events and days beyond a threshold (``series threshold-events``).
@@ -765,9 +786,9 @@ def series_threshold_events(
         Shortest event reported [days], at least 1, by default 1.
     max_gap_days : int, optional
         Events parted by fewer days merge, at least 0, by default 0.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
+    years : str, optional
+        The hydrological years of the period, ``"1991-2020"``, ``"1991-"``, ``"-2020"``
+        or ``"2024"``, by default those of the record.
     attribution : list of str, optional
         Lines of the providers of the series (ADR-0028); the envelope carries them,
         with those of ``input_file``.
@@ -782,18 +803,23 @@ def series_threshold_events(
     InvalidParameterError
         If the series options are inconsistent, ``threshold`` is not finite,
         ``direction`` is not allowed, ``min_duration_days`` is below 1,
-        ``max_gap_days`` below 0 or ``first_year`` after ``last_year``.
+        ``max_gap_days`` below 0 or ``years`` that are not one period.
     NotFoundError, InputDataError
         If the file does not exist or cannot be read.
     CalculationError
         If every value is missing or the period has no value.
     """
     cite(attribution)
+    first_year, last_year = year_bounds(years)
     check_choice("direction", direction, ("above", "below"))
     if not math.isfinite(threshold):
         raise InvalidParameterError(
             f"Option 'threshold': must be a finite number, got {threshold!r}",
-            details={"option": "threshold", "reason": "type", "value": str(threshold)},
+            details={
+                "option": "threshold",
+                "reason": "wrong_type",
+                "value": str(threshold),
+            },
         )
     _check_days(min_duration_days, max_gap_days)
     series = require_values(
@@ -825,10 +851,9 @@ def series_duration_curve(
     input_file: str | os.PathLike[str] | None = None,
     value_column: str | None = None,
     date_column: str | None = None,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     month: int | None = None,
-    exceedance_percents: Sequence[float] = DEFAULT_PERCENTS,
+    exceedances_percent: Sequence[float] = DEFAULT_PERCENTS,
     bin_method: Literal["width", "log"] = "width",
     bin_width: float | None = None,
     bin_count: int | None = None,
@@ -856,12 +881,12 @@ def series_duration_curve(
         Column of ``input_file`` with the values.
     date_column : str, optional
         Column of ``input_file`` with the dates.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
+    years : str, optional
+        The hydrological years of the period, ``"1991-2020"``, ``"1991-"``, ``"-2020"``
+        or ``"2024"``, by default those of the record.
     month : int, optional
         Only the days of this calendar month (1-12).
-    exceedance_percents : sequence of float, optional
+    exceedances_percent : sequence of float, optional
         Exceedance percentages of the table [%], each in (0, 100), by default 1, 5,
         10, 30, 50, 70, 90, 95, 99.
     bin_method : {"width", "log"}, optional
@@ -895,22 +920,23 @@ def series_duration_curve(
         If the series options are inconsistent, an option is out of its range,
         ``bin_width`` (``bin_count``) is given for logarithmic (equal-width) classes
         (``details.reason`` ``not_applicable``), or ``confidence_level`` is not a
-        level in (0, 1) or a list of distinct levels (``details.reason`` ``type``,
-        ``empty``, ``range``, ``duplicate_level``).
+        level in (0, 1) or a list of distinct levels (``details.reason`` ``wrong_type``,
+        ``empty``, ``out_of_range``, ``duplicate_level``).
     NotFoundError, InputDataError
         If the file does not exist or cannot be read.
     CalculationError
         If every value is missing or the period (its ``month``) has no value.
     """
     cite(attribution)
+    first_year, last_year = year_bounds(years)
     check_choice("bin_method", bin_method, ("width", "log"))
-    for percent in exceedance_percents:
-        _check_percent("exceedance_percents", percent)
+    for percent in exceedances_percent:
+        _check_percent("exceedances_percent", percent)
     levels = confidence_levels(confidence_level)
-    if not exceedance_percents:
+    if not exceedances_percent:
         raise InvalidParameterError(
-            "Option 'exceedance_percents': must not be an empty list",
-            details={"option": "exceedance_percents", "reason": "empty"},
+            "Option 'exceedances_percent': must not be an empty list",
+            details={"option": "exceedances_percent", "reason": "empty"},
         )
     if bin_method == "width":
         forbid_options({"bin_count": bin_count}, context="bin_method is 'width'")
@@ -925,19 +951,19 @@ def series_duration_curve(
             f"Option 'bin_width': must be a positive number, got {bin_width!r}",
             details={
                 "option": "bin_width",
-                "reason": "exclusive_minimum",
+                "reason": "out_of_range",
                 "value": str(bin_width),
             },
         )
     if bin_count < 2:
         raise InvalidParameterError(
             f"Option 'bin_count': must be at least 2, got {bin_count}",
-            details={"option": "bin_count", "reason": "minimum", "minimum": 2},
+            details={"option": "bin_count", "reason": "out_of_range", "minimum": 2},
         )
     if month is not None and not 1 <= month <= 12:
         raise InvalidParameterError(
             f"Option 'month': must be a month 1 to 12, got {month}",
-            details={"option": "month", "reason": "range", "value": str(month)},
+            details={"option": "month", "reason": "out_of_range", "value": str(month)},
         )
     series, notices = load_valid_series(
         values=values,
@@ -962,7 +988,7 @@ def series_duration_curve(
             series.values,
             dates_array,
             month=month,
-            exceedance_percents=exceedance_percents,
+            exceedance_percents=exceedances_percent,
             bin_method=bin_method,
             bin_width=bin_width,
             bin_count=bin_count,
@@ -1035,8 +1061,7 @@ def series_seasonality(
     half_years: Sequence[Mapping[str, Any]] | None = None,
     parameter: Literal["Q", "H", "T"] = "Q",
     statistic: Literal["max", "min"] = "max",
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     min_year_days: int = MIN_YEAR_DAYS,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
@@ -1071,9 +1096,9 @@ def series_seasonality(
         The variable, by default ``"Q"``; it picks the columns of the half-years.
     statistic : {"max", "min"}, optional
         The annual maxima (default) or minima.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
+    years : str, optional
+        The hydrological years of the period, ``"1991-2020"``, ``"1991-"``, ``"-2020"``
+        or ``"2024"``, by default those of the record.
     min_year_days : int, optional
         The least number of days with a value of a hydrological year of a daily series
         that has an annual value, 1 to 366, by default 300, which is wider than the
@@ -1100,7 +1125,7 @@ def series_seasonality(
     InvalidParameterError
         If the series options are inconsistent (a daily series with
         ``half_year_file`` or ``half_years``), an option is not allowed or
-        ``first_year`` is after ``last_year``.
+        ``years`` are not one period.
     NotFoundError, InputDataError
         If a file does not exist or cannot be read.
     CalculationError
@@ -1108,9 +1133,9 @@ def series_seasonality(
         extreme (``details.reason`` ``no_complete_years``, ``no_dated_extremes``).
     """
     cite(attribution)
+    first_year, last_year = year_bounds(years)
     check_choice("parameter", parameter, _PARAMETERS)
     check_choice("statistic", statistic, ("max", "min"))
-    check_years(first_year, last_year)
     notices: list[Notice]
     extremes: list[DatedExtreme]
     left_out: list[int] | None = None
@@ -1205,8 +1230,7 @@ def series_harmonics(
     value_column: str | None = None,
     date_column: str | None = None,
     harmonics: int = 2,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Harmonics of the annual cycle of a daily series (``series harmonics``).
@@ -1231,9 +1255,9 @@ def series_harmonics(
         Column of ``input_file`` with the dates.
     harmonics : int, optional
         Number of harmonics, 1 to 4, by default 2.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
+    years : str, optional
+        The hydrological years of the period, ``"1991-2020"``, ``"1991-"``, ``"-2020"``
+        or ``"2024"``, by default those of the record.
     attribution : list of str, optional
         Lines of the providers of the series (ADR-0028); the envelope carries them,
         with those of ``input_file``.
@@ -1251,7 +1275,7 @@ def series_harmonics(
     ------
     InvalidParameterError
         If the series options are inconsistent, ``harmonics`` is not 1 to 4,
-        ``first_year`` is after ``last_year``, or the spec ``harmonic_fit`` refuses the
+        ``years`` are not one period, or the spec ``harmonic_fit`` refuses the
         period (``details.reason`` ``precondition_failed``: a gap of ``365.25 / (2
         harmonics)`` days or more between the days with a value, ``year_covered``, or
         values all equal, ``values_not_all_equal``).
@@ -1262,12 +1286,13 @@ def series_harmonics(
         ``4 harmonics + 2`` values (``details.reason`` ``too_few_values``).
     """
     cite(attribution)
+    first_year, last_year = year_bounds(years)
     if isinstance(harmonics, bool) or not 1 <= harmonics <= MAX_HARMONICS:
         raise InvalidParameterError(
             f"Option 'harmonics': must be 1 to {MAX_HARMONICS}, got {harmonics!r}",
             details={
                 "option": "harmonics",
-                "reason": "range",
+                "reason": "out_of_range",
                 "minimum": 1,
                 "maximum": MAX_HARMONICS,
                 "value": str(harmonics),
@@ -1334,7 +1359,7 @@ def _dependence(
 def series_trend(
     *,
     values: Sequence[float] | None = None,
-    years: Sequence[int] | None = None,
+    value_years: Sequence[int] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     value_column: str | None = None,
     year_column: str | None = None,
@@ -1363,7 +1388,7 @@ def series_trend(
     ----------
     values : sequence of float, optional
         Inline series in time order, e.g. annual maxima.
-    years : sequence of int, optional
+    value_years : sequence of int, optional
         Years of the inline ``values`` (whole numbers, strictly increasing, gaps
         allowed).
     input_file : str or os.PathLike, optional
@@ -1403,7 +1428,7 @@ def series_trend(
     level = check_open_unit_interval("alpha", alpha)
     series = load_series(
         values=values,
-        years=years,
+        years=value_years,
         input_file=input_file,
         value_column=value_column,
         year_column=year_column,
@@ -1416,6 +1441,7 @@ def series_trend(
         series.values, alpha=level, times=times
     )
     line = (result.sen_slope or 0.0) * (times - times[0])
+    notices.extend(unnamed_time_notices(series, annual=False))
     return OperationOutput(result, [*notices, *_dependence(series.values, line)])
 
 
@@ -1428,7 +1454,7 @@ def series_homogeneity(
     *,
     values: Sequence[float] | None = None,
     dates: Sequence[str] | None = None,
-    years: Sequence[int] | None = None,
+    value_years: Sequence[int] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     value_column: str | None = None,
     date_column: str | None = None,
@@ -1461,7 +1487,7 @@ def series_homogeneity(
         Inline series: annual maxima, or daily values when ``dates`` is given.
     dates : sequence of str, optional
         ISO dates of daily ``values``; omit when ``values`` are annual maxima.
-    years : sequence of int, optional
+    value_years : sequence of int, optional
         Years of the annual maxima in ``values`` (whole numbers, strictly
         increasing); not with ``dates``.
     input_file : str or os.PathLike, optional
@@ -1481,8 +1507,8 @@ def series_homogeneity(
     parameter : {"Q", "H"}, optional
         The variable of the half-years (their columns), by default ``"Q"``.
     split_year : int, optional
-        First year of the second part; needs years (``years``, ``year_column``, the
-        dates of a daily series or the half-years). By default the first half of
+        First year of the second part; needs years (``value_years``, ``year_column``,
+        the dates of a daily series or the half-years). By default the first half of
         the values, ``n // 2``, is the first part.
     alpha : float, optional
         Significance level of the tests, in (0, 1), by default 0.05.
@@ -1546,7 +1572,7 @@ def series_homogeneity(
             "max",
             values=values,
             dates=dates,
-            years=years,
+            value_years=value_years,
             input_file=input_file,
             value_column=value_column,
             date_column=date_column,
@@ -1564,14 +1590,15 @@ def series_homogeneity(
         series, notices = load_valid_series(
             values=values,
             dates=dates,
-            years=years,
+            years=value_years,
             input_file=input_file,
             value_column=value_column,
             date_column=date_column,
             year_column=year_column,
         )
         if series.dates is None:
-            _refuse_period_of_values(first_year, last_year)
+            _refuse_period_of_values(first_year=first_year, last_year=last_year)
+            notices.extend(unnamed_time_notices(series, annual=True))
             maxima, labels = series.values, series.years
             require_count(
                 len(maxima),
@@ -1602,13 +1629,13 @@ def series_homogeneity(
         raise InvalidParameterError(
             "Option 'split_year' needs the years of the annual maxima",
             details={
-                "option": "years" if input_file is None else "year_column",
-                "reason": "required",
+                "option": "value_years" if input_file is None else "year_column",
+                "reason": "missing_option",
             },
             hint=(
-                "Give the years of the annual maxima (years, or year_column of the "
-                "file) or a daily series with dates, or leave out split_year to split "
-                "the series into halves."
+                "Give the years of the annual maxima (value_years, or year_column of "
+                "the file) or a daily series with dates, or leave out split_year to "
+                "split the series into halves."
             ),
         )
     with capture_warnings(_NUMERIC_WARNINGS) as numeric:
@@ -1647,9 +1674,16 @@ def series_homogeneity(
 # --- directions and joint classes -----------------------------------------------------
 
 
-def _from_file(error: InvalidParameterError, loaded: Columns) -> SzkarpawaError:
-    """Return the error of a value read from a file as the file's, with its row."""
+def _of_input(error: InvalidParameterError, loaded: Columns) -> SzkarpawaError:
+    """Return the error of a value as its input's: the option, or the file's row."""
     option = error.details.get("option")
+    if option == "directions":  # the parameter of the statistics
+        option = "directions_deg"
+        error = InvalidParameterError(
+            str(error).replace("'directions'", f"'{option}'"),
+            details={**error.details, "option": option},
+            hint=error.hint,
+        )
     index = error.details.get("index")
     if not isinstance(option, str) or option not in loaded.columns or index is None:
         return error
@@ -1678,7 +1712,7 @@ def _missing_pairs(missing: int, total: int) -> list[Notice]:
 
 
 def _direction_columns(
-    directions: Sequence[float] | None,
+    directions_deg: Sequence[float] | None,
     magnitudes: Sequence[float] | None,
     input_file: str | os.PathLike[str] | None,
     direction_column: str | None,
@@ -1687,20 +1721,21 @@ def _direction_columns(
     magnitudes_optional: bool,
 ) -> Columns:
     return load_columns(
-        inline={"directions": directions, "magnitudes": magnitudes},
+        inline={"directions_deg": directions_deg, "magnitudes": magnitudes},
         input_file=input_file,
         columns={
-            "directions": ("direction_column", direction_column),
+            "directions_deg": ("direction_column", direction_column),
             "magnitudes": ("magnitude_column", magnitude_column),
         },
         optional=("magnitudes",) if magnitudes_optional else (),
-        codes_kept=("directions",),
+        codes_kept=("directions_deg",),
+        in_degrees=("directions_deg",),
     )
 
 
 def series_rose(
     *,
-    directions: Sequence[float] | None = None,
+    directions_deg: Sequence[float] | None = None,
     magnitudes: Sequence[float] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     direction_column: str | None = None,
@@ -1723,7 +1758,7 @@ def series_rose(
 
     Parameters
     ----------
-    directions : sequence of float, optional
+    directions_deg : sequence of float, optional
         Inline bearings from 0 to 360 degrees, clockwise from north.
     magnitudes : sequence of float, optional
         Inline magnitudes (speeds, heights), one per direction, at least 0.
@@ -1763,7 +1798,7 @@ def series_rose(
     """
     cite(attribution)
     loaded = _direction_columns(
-        directions,
+        directions_deg,
         magnitudes,
         input_file,
         direction_column,
@@ -1772,7 +1807,7 @@ def series_rose(
     )
     try:
         result: Rose = rose(
-            loaded.values["directions"],
+            loaded.values["directions_deg"],
             loaded.values["magnitudes"],
             sectors=sectors,
             bounds=bounds,
@@ -1780,11 +1815,11 @@ def series_rose(
             convention=convention,
         )
     except InvalidParameterError as error:
-        raise _from_file(error, loaded) from None
-    size = len(loaded.values["directions"])
+        raise _of_input(error, loaded) from None
+    size = len(loaded.values["directions_deg"])
     notices = _missing_pairs(result.missing, size)
     calms = is_calm(loaded.values["magnitudes"], calm)
-    tens = tens_in_sectors(loaded.values["directions"][~calms], sectors)
+    tens = tens_in_sectors(loaded.values["directions_deg"][~calms], sectors)
     if tens is not None:
         notices.append(
             notice(
@@ -1799,7 +1834,7 @@ def series_rose(
 
 def series_mean_vector(
     *,
-    directions: Sequence[float] | None = None,
+    directions_deg: Sequence[float] | None = None,
     magnitudes: Sequence[float] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     direction_column: str | None = None,
@@ -1819,7 +1854,7 @@ def series_mean_vector(
 
     Parameters
     ----------
-    directions : sequence of float, optional
+    directions_deg : sequence of float, optional
         Inline bearings from 0 to 360 degrees, clockwise from north.
     magnitudes : sequence of float, optional
         Inline magnitudes, one per direction, at least 0; by default unit vectors.
@@ -1854,7 +1889,7 @@ def series_mean_vector(
     """
     cite(attribution)
     loaded = _direction_columns(
-        directions,
+        directions_deg,
         magnitudes,
         input_file,
         direction_column,
@@ -1863,14 +1898,14 @@ def series_mean_vector(
     )
     try:
         result: MeanVector = mean_vector(
-            loaded.values["directions"],
+            loaded.values["directions_deg"],
             loaded.values.get("magnitudes"),
             calm=calm,
             convention=convention,
         )
     except InvalidParameterError as error:
-        raise _from_file(error, loaded) from None
-    size = len(loaded.values["directions"])
+        raise _of_input(error, loaded) from None
+    size = len(loaded.values["directions_deg"])
     return OperationOutput(result, _missing_pairs(result.missing, size))
 
 
@@ -1939,6 +1974,6 @@ def series_joint_frequency(
             y_bounds=y_bounds,
         )
     except InvalidParameterError as error:
-        raise _from_file(error, loaded) from None
+        raise _of_input(error, loaded) from None
     size = len(loaded.values["x_values"])
     return OperationOutput(result, _missing_pairs(result.missing, size))

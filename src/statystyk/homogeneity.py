@@ -1013,10 +1013,10 @@ def homogeneity_tests(
     InvalidParameterError
         If a value is not a finite number (``details.reason`` ``not_finite``);
         if ``years`` are not integers, not one per value or not strictly
-        increasing (``type``, ``length_mismatch``, ``not_increasing``); if
+        increasing (``wrong_type``, ``length_mismatch``, ``not_increasing``); if
         ``split_year`` is given without ``years`` (``option`` ``years``,
-        ``required``) or leaves a part empty (``option`` ``split_year``,
-        ``range``, with ``minimum`` and ``maximum``).
+        ``missing_option``) or leaves a part empty (``option`` ``split_year``,
+        ``out_of_range``, with ``minimum`` and ``maximum``).
     CalculationError
         If there are fewer than 3 values (``too_few_values``, with ``count`` and
         ``minimum``) or all values are equal (``constant_values``).
@@ -1114,7 +1114,7 @@ def _checked_years(
     if not np.issubdtype(labels.dtype, np.integer):
         raise InvalidParameterError(
             f"years must be integers, got {labels.dtype} values",
-            details={"option": "years", "reason": "type", "expected": "integer"},
+            details={"option": "years", "reason": "wrong_type", "expected": "integer"},
         )
     if labels.shape != (n,):
         raise InvalidParameterError(
@@ -1146,7 +1146,7 @@ def _split_index(
     if labels is None:
         raise InvalidParameterError(
             "split_year needs the years of the values",
-            details={"option": "years", "reason": "required"},
+            details={"option": "years", "reason": "missing_option"},
             hint=(
                 "Give the years, or leave out split_year to split the series into "
                 "halves."
@@ -1162,7 +1162,7 @@ def _split_index(
         f"{first} to {last}",
         details={
             "option": "split_year",
-            "reason": "range",
+            "reason": "out_of_range",
             "value": str(split_year),
             "minimum": first + 1,
             "maximum": last,

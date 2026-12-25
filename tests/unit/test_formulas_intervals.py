@@ -30,10 +30,9 @@ from szkarpawa.nogat_formulas import (
     assert_within,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
 from statystyk._warnings import IntervalNotComputed
 from statystyk.extremes import FrequencyAnalysis, _ad_critical_values
@@ -269,7 +268,12 @@ def test_levels_come_in_the_order_asked_from_one_computation():
 
 @pytest.mark.parametrize(
     ("value", "reason"),
-    [(1.0, "range"), ([0.95, 0.95], "duplicate_level"), ([], "empty"), (True, "type")],
+    [
+        (1.0, "out_of_range"),
+        ([0.95, 0.95], "duplicate_level"),
+        ([], "empty"),
+        (True, "wrong_type"),
+    ],
 )
 def test_a_level_outside_the_open_unit_interval_or_twice_is_refused(value, reason):
     with pytest.raises(InvalidParameterError) as refused:

@@ -76,12 +76,12 @@ def numbers(option: str, values: Sequence[float] | NDArray[Any]) -> NDArray[np.f
     except (TypeError, ValueError):
         raise InvalidParameterError(
             f"Option {option!r}: must be a list of numbers",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         ) from None
     if array.ndim != 1:
         raise InvalidParameterError(
             f"Option {option!r}: must be a one-dimensional list of numbers",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         )
     infinite = np.flatnonzero(np.isinf(array))
     if infinite.size:

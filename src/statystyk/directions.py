@@ -133,7 +133,7 @@ def _convention(convention: str) -> Convention:
             f"Option 'convention': {convention!r} is not one of: from, to",
             details={
                 "option": "convention",
-                "reason": "choice",
+                "reason": "not_allowed",
                 "allowed": list(CONVENTIONS),
                 "value": convention,
             },

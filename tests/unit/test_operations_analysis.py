@@ -397,7 +397,7 @@ class TestFrequency:
             "series frequency",
             input_file=str(ANNUAL_MAXIMA),
             value_column="Qmax",
-            return_periods=[10, 50, 100],
+            return_periods_years=[10, 50, 100],
             fit_method="mle",
         ).result
         assert [d.distribution_name for d in result.distributions] == list(expected)
@@ -532,8 +532,8 @@ class TestFrequency:
     @pytest.mark.parametrize("periods", [[1], [0.5, 10], [0, 10], [10, float("nan")]])
     def test_return_periods_must_exceed_one_year(self, periods):
         with pytest.raises(InvalidParameterError) as caught:
-            series_frequency(values=[1.0, 2.0, 3.0, 4.0], return_periods=periods)
-        assert caught.value.details["option"] == "return_periods"
+            series_frequency(values=[1.0, 2.0, 3.0, 4.0], return_periods_years=periods)
+        assert caught.value.details["option"] == "return_periods_years"
 
     def test_fewer_than_three_maxima_are_a_calculation_error(self):
         with pytest.raises(CalculationError) as caught:
@@ -876,7 +876,7 @@ class TestConfidenceLevels:
             input_file=str(ANNUAL_MAXIMA),
             value_column="Qmax",
             distribution="gev",
-            return_periods=[10, 100],
+            return_periods_years=[10, 100],
             confidence_level=[0.68, 0.95],
         ).result
         (fit,) = result.distributions
@@ -931,7 +931,7 @@ class TestConfidenceLevels:
 
     @pytest.mark.parametrize(
         ("value", "reason"),
-        [(1.0, "exclusive_maximum"), ([0.9, 0], "exclusive_minimum")],
+        [(1.0, "out_of_range"), ([0.9, 0], "out_of_range")],
     )
     def test_the_catalog_refuses_a_level_outside_0_1(self, value, reason):
         with pytest.raises(InvalidParameterError) as caught:
@@ -940,7 +940,12 @@ class TestConfidenceLevels:
 
     @pytest.mark.parametrize(
         ("value", "reason"),
-        [(1.5, "range"), ([0.9, 0.0], "range"), ([], "empty"), ("0.9", "type")],
+        [
+            (1.5, "out_of_range"),
+            ([0.9, 0.0], "out_of_range"),
+            ([], "empty"),
+            ("0.9", "wrong_type"),
+        ],
     )
     def test_the_operations_refuse_what_is_no_list_of_levels(self, value, reason):
         """A Python caller passes no catalog: the operation checks the levels."""
@@ -1099,23 +1104,23 @@ class TestHomogeneity:
     @pytest.mark.parametrize(
         ("series", "option"),
         [
-            ({"values": STEP}, "years"),
+            ({"values": STEP}, "value_years"),
             ({"input_file": str(ANNUAL_MAXIMA), "value_column": "Qmax"}, "year_column"),
         ],
     )
     def test_split_year_needs_the_years(self, series, option):
         with pytest.raises(InvalidParameterError) as caught:
             series_homogeneity(**series, split_year=2005)
-        assert caught.value.details == {"option": option, "reason": "required"}
+        assert caught.value.details == {"option": option, "reason": "missing_option"}
 
     def test_a_split_year_that_leaves_a_part_empty_is_refused(self):
         with pytest.raises(InvalidParameterError) as caught:
             series_homogeneity(
-                values=self.STEP, years=list(range(2001, 2011)), split_year=2011
+                values=self.STEP, value_years=list(range(2001, 2011)), split_year=2011
             )
         assert (caught.value.details["option"], caught.value.details["reason"]) == (
             "split_year",
-            "range",
+            "out_of_range",
         )
 
     @pytest.mark.parametrize("alpha", [0.0, 1.0])

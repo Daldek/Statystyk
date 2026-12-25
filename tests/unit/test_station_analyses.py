@@ -116,8 +116,8 @@ class TestDurationCurve:
     [
         (
             "series duration-curve",
-            {"exceedance_percents": [50, 100]},
-            "exceedance_percents",
+            {"exceedances_percent": [50, 100]},
+            "exceedances_percent",
             1,
         ),
     ],
@@ -141,7 +141,7 @@ def test_an_exceedance_percentage_of_100_is_refused_by_the_catalog(
     details = caught.value.details
     assert (details["option"], details["reason"], details["exclusive_maximum"]) == (
         option,
-        "exclusive_maximum",
+        "out_of_range",
         100,
     )
     assert details.get("index") == index

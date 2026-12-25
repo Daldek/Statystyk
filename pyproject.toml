@@ -39,24 +39,25 @@ classifiers = [
     "Typing :: Typed",
 ]
 # Szkarpawa is pinned by its release tag until the members publish to PyPI (Nogat
-# REL-5.1, ECO-106); a release set pins one version for every tool (REL-6.6).
+# REL-5.1, ECO-106); a release set pins one version for every tool (REL-6.6). While its
+# release is pending: its commit in Nogat's candidate-33 (REL-5.3).
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@23a2eec70ca2d88092d506695e1d23740f0c0790",
 ]
 
 [project.optional-dependencies]
 # The MCP server (`statystyk mcp`, MCP SDK v2) and the REST server (`statystyk server`)
 # are Szkarpawa's extras; "all" repeats both.
 mcp = [
-    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
+    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@23a2eec70ca2d88092d506695e1d23740f0c0790",
 ]
 server = [
-    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
+    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@23a2eec70ca2d88092d506695e1d23740f0c0790",
 ]
 all = [
-    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
+    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@23a2eec70ca2d88092d506695e1d23740f0c0790",
 ]
 
 [project.scripts]

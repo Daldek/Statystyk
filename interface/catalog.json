@@ -2,7 +2,7 @@
   "commands": [
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Maximum, mean, median, minimum and count for each day of the hydrological year (1 = 1 Nov, up to 366) over all years. Days are counted: from 1 Mar a leap year's day is one higher, so a later day pools two dates and day 366 holds leap years only. Use for daily regime curves; for monthly values use `aggregate monthly`. Needs dates; NaN is skipped. Results are arrays of equal length.",
       "effects": {
         "destructive": false,
@@ -147,10 +147,10 @@
           "type": "string"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
             }
           },
           "items": "string",
@@ -177,7 +177,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "For months 1–12: maximum, mean, median, minimum, standard deviation, variation coefficient, skewness and the confidence interval of the long-term mean from the yearly means of the month. The variation coefficient is null for a month with a value below 0 or all 0. Use for monthly regime tables; for daily values use `aggregate daily`.",
       "effects": {
         "destructive": false,
@@ -335,10 +335,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
             }
           },
           "items": "string",
@@ -365,7 +365,7 @@
     },
     {
       "check": "commands batch",
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Runs each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.",
       "effects": {
         "destructive": true,
@@ -775,7 +775,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Returns the `statystyk-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -785,8 +785,7 @@
         "writes": "none"
       },
       "errors": [
-        "validation_error",
-        "not_found"
+        "validation_error"
       ],
       "examples": [
         {
@@ -878,8 +877,8 @@
     },
     {
       "check": null,
-      "computation_version": 2,
-      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
+      "computation_version": 3,
+      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store: its root, whether it exists and its size. Use it to explain a setting.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -902,8 +901,7 @@
               {
                 "name": "STATYSTYK_API_KEY"
               }
-            ],
-            "store": null
+            ]
           }
         }
       ],
@@ -913,10 +911,10 @@
       "function": "szkarpawa.catalog.config.config_show",
       "i18n": {
         "pl": {
-          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
+          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i magazyn: jego katalog, czy istnieje i ile zajmuje. Wyjaśnia ustawienie; niczego nie zmienia.",
           "rules": [
             "Z `settings[].source` odczytasz, skąd wynika wartość.",
-            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
+            "`store` to null, gdy narzędzie nie ma magazynu. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
           ],
           "summary": "Pokaż obowiązujące ustawienia narzędzia i źródło każdego."
         }
@@ -935,13 +933,13 @@
       },
       "rules": [
         "Read `settings[].source` to see why a value applies.",
-        "The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value."
+        "`store` is null for a tool without a store. A credential shows its `state` and `files`, the two places it is read from, never its value."
       ],
       "summary": "Show the effective settings of the tool and the source of each."
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "The value equalled or exceeded on p % of the days (Weibull positions m/(n+1)) over the period or one month, and the days of each class (equal width or logarithmic) with the cumulative days including higher and lower, split by hydrological month, and the median annual curve with its `intervals`. For Rybczyński zones use `hydrometrics water-level-zones`.",
       "effects": {
         "destructive": false,
@@ -990,7 +988,7 @@
           }
         },
         {
-          "call": "statystyk series duration-curve --input-file tests/fixtures/station_daily.csv --value-column Q --date-column date --month 9 --exceedance-percents 50,70,90 --bin-method log --bin-count 20",
+          "call": "statystyk series duration-curve --input-file tests/fixtures/station_daily.csv --value-column Q --date-column date --month 9 --exceedances-percent 50,70,90 --bin-method log --bin-count 20",
           "result": {
             "bin_method": "log",
             "modal_class": {
@@ -1127,28 +1125,16 @@
           "type": "string"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "description": "Only the days of this calendar month (1–12, 11 = November); by default every day.",
@@ -1194,7 +1180,7 @@
             }
           },
           "items": "number",
-          "name": "exceedance_percents",
+          "name": "exceedances_percent",
           "required": false,
           "type": "array",
           "unit": "%"
@@ -1279,10 +1265,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
             }
           },
           "items": "string",
@@ -1308,7 +1294,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Fits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.",
       "effects": {
         "destructive": false,
@@ -1326,7 +1312,7 @@
       ],
       "examples": [
         {
-          "call": "statystyk series frequency --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --distribution all --return-periods 10,50,100",
+          "call": "statystyk series frequency --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --distribution all --return-periods-years 10,50,100",
           "result": {
             "best_distribution": "log_normal",
             "n_years": 35,
@@ -1352,7 +1338,7 @@
           }
         },
         {
-          "call": "statystyk series frequency --half-year-file tests/fixtures/station_half_years.csv --return-periods 10,100 --confidence-level 0.95,0.68",
+          "call": "statystyk series frequency --half-year-file tests/fixtures/station_half_years.csv --return-periods-years 10,100 --confidence-level 0.95,0.68",
           "result": {
             "annual_maxima": [
               72.18,
@@ -1667,33 +1653,22 @@
             }
           },
           "items": "number",
-          "name": "return_periods",
+          "name": "return_periods_years",
           "required": false,
-          "type": "array"
+          "type": "array",
+          "unit": "a"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "default": 300,
@@ -1730,10 +1705,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
             }
           },
           "items": "string",
@@ -1779,7 +1754,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Least squares fit of the mean and 1–4 harmonics of period 365.25 d on the day of the hydrological year (1 = 1 Nov), over the period and each year of 300+ values: each harmonic's amplitude, day of its first maximum and share of the variance. Needs no gap of 365.25/(2·harmonics) days and values not all equal. For the annual cycle of water or air temperature or flow; daily means: `aggregate daily`.",
       "effects": {
         "destructive": false,
@@ -1946,34 +1921,22 @@
           "type": "integer"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
-          "i18n": {
-            "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
             }
           },
           "items": "string",
@@ -1999,7 +1962,7 @@
     },
     {
       "check": null,
-      "computation_version": 5,
+      "computation_version": 6,
       "description": "Compares the annual maxima before and after `split_year` (default: the halves) by the two-sided Mann-Whitney U and two-sample Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change point. Use before `series frequency`.",
       "effects": {
         "destructive": false,
@@ -2104,7 +2067,7 @@
         "pl": {
           "description": "Porównuje maksima roczne sprzed i od roku `split_year` (domyślnie połowy ciągu) dwustronnymi testami Manna-Whitneya U i Kołmogorowa-Smirnowa dla dwóch prób; test Pettitta wskazuje najbardziej prawdopodobny punkt zmiany. Do sprawdzenia ciągu przed `series frequency`. Lata z mniej niż `min_year_days` dniami są pomijane.",
           "rules": [
-            "Podaj maksima roczne (z `years` albo `year_column`, by użyć `split_year`), szereg dobowy z datami albo `half_year_file`.",
+            "Podaj maksima roczne (z `value_years` albo `year_column`, by użyć `split_year`), szereg dobowy z datami albo `half_year_file`.",
             "Test odrzuca jednorodność, gdy `homogeneous` jest fałszem (`p_value` mniejsze niż `alpha`).",
             "Ustal `split_year` według znanego zdarzenia, a nie `change_point_year` testu Pettitta."
           ],
@@ -2176,7 +2139,7 @@
             }
           },
           "items": "number",
-          "name": "years",
+          "name": "value_years",
           "required": false,
           "type": "array"
         },
@@ -2300,13 +2263,13 @@
           "type": "string"
         },
         {
-          "description": "First year of the second part: the annual maxima of earlier years form the first part. Needs years (`years`, `year_column` or dates); by default the first half of the values (n // 2) is the first part.",
+          "description": "First year of the second part: the annual maxima of earlier years form the first part. Needs years (`value_years`, `year_column` or dates); by default the first half of the values (n // 2) is the first part.",
           "examples": [
             2000
           ],
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok drugiej części: maksima wcześniejszych lat tworzą pierwszą część. Wymaga lat (`years`, `year_column` albo dat); domyślnie pierwszą część tworzy pierwsza połowa wartości (n // 2)."
+              "description": "Pierwszy rok drugiej części: maksima wcześniejszych lat tworzą pierwszą część. Wymaga lat (`value_years`, `year_column` albo dat); domyślnie pierwszą część tworzy pierwsza połowa wartości (n // 2)."
             }
           },
           "name": "split_year",
@@ -2366,10 +2329,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
             }
           },
           "items": "string",
@@ -2388,7 +2351,7 @@
         "schema": "statystyk-series-homogeneity/1"
       },
       "rules": [
-        "Pass annual maxima (`years`/`year_column` for `split_year`), a daily series with dates or `half_year_file`.",
+        "Pass annual maxima (`value_years`/`year_column` for `split_year`), a daily series with dates or `half_year_file`.",
         "A test rejects homogeneity when `homogeneous` is false (`p_value` below `alpha`).",
         "Set `split_year` by a known event, not by Pettitt's `change_point_year`."
       ],
@@ -2396,7 +2359,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Pairs in the classes of the first (rows) and the second magnitude (columns), their shares and the margins: the scatter table, e.g. of the wave height Hm0 and the peak period Tp (WMO-No. 702, 9.3.3). Classes [b_k, b_k+1), the last open.",
       "effects": {
         "destructive": false,
@@ -2624,10 +2587,10 @@
           "type": "array"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
             }
           },
           "items": "string",
@@ -2653,7 +2616,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "The vectors' mean components, the direction and length of the resultant, the mean magnitude and the steadiness (persistence): 1 when the vectors point one way, 0 when they cancel (EPA 2000). Without `magnitudes` they are unit vectors. The resultant direction is in the directions' convention.",
       "effects": {
         "destructive": false,
@@ -2693,7 +2656,7 @@
           }
         },
         {
-          "call": "statystyk series mean-vector --directions 10,45,80,190,200,215,30,20 --magnitudes 0.12,0.35,0.08,0.22,0.41,0.18,0.05,0.27 --convention to",
+          "call": "statystyk series mean-vector --directions-deg 10,45,80,190,200,215,30,20 --magnitudes 0.12,0.35,0.08,0.22,0.41,0.18,0.05,0.27 --convention to",
           "result": {
             "convention": "to",
             "mean_magnitude": 0.21,
@@ -2720,7 +2683,7 @@
       "name": "series mean-vector",
       "one_of": [
         [
-          "directions"
+          "directions_deg"
         ],
         [
           "input_file",
@@ -2749,14 +2712,14 @@
             }
           },
           "items": "number",
-          "name": "directions",
+          "name": "directions_deg",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
-          "unit": "degree"
+          "unit": "deg"
         },
         {
-          "description": "The magnitude of each direction, at least 0: the speed of the wind or a current, a wave height; as many as `directions`.",
+          "description": "The magnitude of each direction, at least 0: the speed of the wind or a current, a wave height; as many as `directions_deg`.",
           "examples": [
             [
               0.12,
@@ -2771,7 +2734,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Wielkość dla każdego kierunku, co najmniej 0: prędkość wiatru lub prądu, wysokość fali; tyle samo co `directions`."
+              "description": "Wielkość dla każdego kierunku, co najmniej 0: prędkość wiatru lub prądu, wysokość fali; tyle samo co `directions_deg`."
             }
           },
           "items": "number",
@@ -2869,10 +2832,10 @@
           "type": "string"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
             }
           },
           "items": "string",
@@ -2899,7 +2862,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Shares of pairs (wind, current, waves) in equal direction sectors (sector 0 on north) and magnitude classes [b_k, b_k+1), the last open. A magnitude below `calm` is a calm, counted apart whatever its direction. Shares are fractions of all pairs, calms included. The caller picks the period.",
       "effects": {
         "destructive": false,
@@ -2954,7 +2917,7 @@
           }
         },
         {
-          "call": "statystyk series rose --directions 10,45,80,190,200,215,30,20 --magnitudes 0.12,0.35,0.08,0.22,0.41,0.18,0.05,0.27 --bounds 0,0.1,0.2,0.3 --sectors 8 --convention to",
+          "call": "statystyk series rose --directions-deg 10,45,80,190,200,215,30,20 --magnitudes 0.12,0.35,0.08,0.22,0.41,0.18,0.05,0.27 --bounds 0,0.1,0.2,0.3 --sectors 8 --convention to",
           "result": {
             "convention": "to",
             "prevailing_direction": 0.0,
@@ -2990,7 +2953,7 @@
       "name": "series rose",
       "one_of": [
         [
-          "directions",
+          "directions_deg",
           "magnitudes"
         ],
         [
@@ -3021,14 +2984,14 @@
             }
           },
           "items": "number",
-          "name": "directions",
+          "name": "directions_deg",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
-          "unit": "degree"
+          "unit": "deg"
         },
         {
-          "description": "The magnitude of each direction, at least 0: the speed of the wind or a current, a wave height; as many as `directions`.",
+          "description": "The magnitude of each direction, at least 0: the speed of the wind or a current, a wave height; as many as `directions_deg`.",
           "examples": [
             [
               0.12,
@@ -3043,7 +3006,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Wielkość dla każdego kierunku, co najmniej 0: prędkość wiatru lub prądu, wysokość fali; tyle samo co `directions`."
+              "description": "Wielkość dla każdego kierunku, co najmniej 0: prędkość wiatru lub prądu, wysokość fali; tyle samo co `directions_deg`."
             }
           },
           "items": "number",
@@ -3198,10 +3161,10 @@
           "type": "string"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
             }
           },
           "items": "string",
@@ -3229,7 +3192,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Dates of the annual maximum (or minimum) of each hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.",
       "effects": {
         "destructive": false,
@@ -3483,28 +3446,16 @@
           "type": "string"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "default": 300,
@@ -3521,10 +3472,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
             }
           },
           "items": "string",
@@ -3551,7 +3502,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Runs of days with a value at or above `threshold` (or below it) with start, end, duration and peak, and the days beyond the threshold in each hydrological year (Nov–Oct). Use for warning and characteristic levels; for low-flow deficits use `hydrolog stats low-flow-sequences`. A day without a value ends an event unless `max_gap_days` bridges it.",
       "effects": {
         "destructive": false,
@@ -3593,7 +3544,7 @@
           }
         },
         {
-          "call": "statystyk series threshold-events --input-file tests/fixtures/station_daily.csv --value-column T --date-column date --threshold 1 --direction below --first-year 2021 --last-year 2022",
+          "call": "statystyk series threshold-events --input-file tests/fixtures/station_daily.csv --value-column T --date-column date --threshold 1 --direction below --years 2021-2022",
           "result": {
             "days_beyond": 59,
             "direction": "below",
@@ -3779,40 +3730,25 @@
           "unit": "d"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "examples": [
-            2021
+            "2021-2022"
           ],
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
-          "examples": [
-            2022
-          ],
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
-          "i18n": {
-            "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
             }
           },
           "items": "string",
@@ -3839,7 +3775,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Non-parametric Mann–Kendall test (S, Z, two-sided p-value, exact below 10 values; trend direction) with Sen's slope, Conover's intercept and Gilbert's 1 − alpha slope interval (from 10 values). For trends of independent, e.g. annual, values and before `series frequency`. NaN is skipped. Var(S) is corrected for ties.",
       "effects": {
         "destructive": false,
@@ -3888,7 +3824,7 @@
           }
         },
         {
-          "call": "statystyk series trend --values 3,4.5,4,6.2 --years 2021,2022,2023,2024",
+          "call": "statystyk series trend --values 3,4.5,4,6.2 --value-years 2021,2022,2023,2024",
           "result": {
             "s_statistic": 4.0,
             "sen_slope": 0.958333,
@@ -3905,7 +3841,7 @@
         "pl": {
           "description": "Nieparametryczny test Manna–Kendalla (S, Z, dwustronne p-value: dokładne poniżej 10 wartości, z rozkładu normalnego od 10; kierunek trendu) z nachyleniem Sena, wyrazem wolnym Conovera i przedziałem ufności nachylenia 1 − alpha wg Gilberta (od 10 wartości). Do trendów wartości rocznych i oceny stacjonarności przed `series frequency`. NaN jest pomijane. Wariancja S z poprawką na powtórzenia wartości (Kendall 1975).",
           "rules": [
-            "Podaj od 3 do 5000 wartości w kolejności czasowej; z `years` nachylenie jest na rok.",
+            "Podaj od 3 do 5000 wartości w kolejności czasowej; z `value_years` nachylenie jest na rok.",
             "Trend jest wykryty, gdy `p_value` jest mniejsze niż `alpha`.",
             "Uwaga `serial_correlation`: trend wykrywa się zbyt często."
           ],
@@ -3973,7 +3909,7 @@
             }
           },
           "items": "number",
-          "name": "years",
+          "name": "value_years",
           "required": false,
           "type": "array"
         },
@@ -4061,10 +3997,10 @@
           "type": "string"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the hand-off or the export a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` przekazania albo eksportu, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Statystyk czyta sam."
             }
           },
           "items": "string",
@@ -4083,7 +4019,7 @@
         "schema": "statystyk-series-trend/1"
       },
       "rules": [
-        "Pass 3 to 5,000 values in time order; `years` make the slope per year.",
+        "Pass 3 to 5,000 values in time order; `value_years` make the slope per year.",
         "A trend is detected when `p_value` is below `alpha`.",
         "Notice `serial_correlation`: too many trends are found."
       ],
@@ -4092,5 +4028,5 @@
   ],
   "schema": "statystyk-commands/1",
   "tool": "statystyk",
-  "version": "0.4.0"
+  "version": "0.5.0.dev0"
 }
