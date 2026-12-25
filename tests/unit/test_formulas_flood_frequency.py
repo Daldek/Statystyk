@@ -642,3 +642,15 @@ def test_a_large_mean_shifts_the_fits(fit, rel, distribution):
         "to 1.2e-7; a search settles within 1e-9 of its objective, so its parameters "
         "within about 1e-4",
     )
+
+
+def test_a_shifted_log_normal_has_three_parameters():
+    """WMO-No. 168, eq. 5.31: AIC = 2 k - 2 ln L; ln L = -8.8297 of these four values
+    by the density of the three-parameter log-normal, k = 3 with its lower bound."""
+    sample = [1.5, 2.5, 4.5, 8.5]
+    shifted = akaike_information_criterion(sample, "log_normal", 0.8, 0.5, 3.0)
+    assert shifted == pytest.approx(23.6593, abs=1e-4)
+    # the same values above a bound of 0 have the same likelihood and two parameters
+    above = [value - 0.5 for value in sample]
+    at_zero = akaike_information_criterion(above, "log_normal", 0.8, 0.0, 3.0)
+    assert at_zero == pytest.approx(shifted - 2.0, abs=1e-12)
