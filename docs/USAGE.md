@@ -182,6 +182,9 @@ What the goodness of fit does not say:
   `narrow_intervals`, fewer than 60 values): at 30 values a 0.95 interval of a GEV,
   Pearson III or Weibull fit held the true quantile in 82 to 93 % of the simulated samples,
   at 15 values in 68 to 93 %. The default `l_moments` held it in 88 to 94 % at 30 values.
+  Pearson III of a skewness between -1.41 and 1.41 has the notice in a sample of any length:
+  KZGW's formula leaves out the variance of the estimated bound, and at a skewness of 0 the
+  0.95 interval holds the 100-year value in 85 % of the samples, the 1000-year one in 73 %.
 
 ### Trend: `series trend`
 

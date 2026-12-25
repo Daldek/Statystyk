@@ -41,6 +41,13 @@ All notable changes to Statystyk. The format follows
 
 ### Fixed
 
+- **`series frequency` says that the intervals of a Pearson III fit by `mle` are too
+  narrow in a long sample too** (`narrow_intervals`) when its skewness lies between -1.41
+  and 1.41. The formula of KZGW (2017, eq. 3.27) holds the bound of the distribution at
+  its estimate; at a skewness of 0 the 0.95 interval holds the 100-year value in 85 % of
+  the samples and the 1000-year one in 73 %, however long they are. The notice came below
+  60 values only. The numbers do not change; releases up to 0.4.0 are affected. The
+  bootstrap intervals of `l_moments`, the default, are not.
 - The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
   as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
   that export, but its JSON was refused (`data_error`, `shape`).
