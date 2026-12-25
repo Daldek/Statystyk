@@ -57,6 +57,12 @@ All notable changes to Statystyk. The format follows
     (`thousands_separator`); it was read as 1.234.
 - `computation_version` rises by one for every command; no other number changes.
 
+### Changed
+
+- The code between two releases carries the development version `0.5.0.dev0` (Nogat REL-1.1); it
+  called itself 0.4.0, a release it is not. The install commands of the documents name the
+  last release until the next one.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added
