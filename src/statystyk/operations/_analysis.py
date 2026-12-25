@@ -456,6 +456,50 @@ def extremes_of_years(
     return extremes, year_notices(extremes, statistic, days, min_year_days)
 
 
+def unnamed_time_notices(series: Series, *, annual: bool) -> list[Notice]:
+    """Return what a time that no option names says against the use of a file's rows.
+
+    Parameters
+    ----------
+    series : Series
+        A series without dates and years.
+    annual : bool
+        Whether each value is taken as the one of its year.
+
+    Returns
+    -------
+    list of Notice
+        ``several_values_a_year`` when ``annual`` values repeat their year, or have
+        dates and are more than two a year (the maxima of calendar years may fall twice
+        in a hydrological one); ``rows_not_in_time_order`` when a row is earlier than
+        the one before.
+    """
+    time = series.unnamed_time
+    if time is None:
+        return []
+    labels = time.labels
+    dated = labels.dtype.kind == "M"
+    years = np.unique(hydrological_year(labels) if dated else labels).size
+    notices: list[Notice] = []
+    if annual and labels.size > (2 * years if dated else years):
+        notices.append(
+            notice(
+                "several_values_a_year",
+                column=time.column,
+                rows=int(labels.size),
+                years=int(years),
+            )
+        )
+    earlier = np.flatnonzero(labels[1:] < labels[:-1])
+    if earlier.size:
+        notices.append(
+            notice(
+                "rows_not_in_time_order", column=time.column, row=int(earlier[0]) + 2
+            )
+        )
+    return notices
+
+
 def year_notices(
     extremes: AnnualExtremes,
     statistic: Literal["max", "min"],

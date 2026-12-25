@@ -33,7 +33,15 @@ Archiwista's hand-off ``nogat-handoff/1``, is read as two columns (ADR-0068): ``
 out, so daily values keep their dates and annual values their years; a hand-off's
 ``attribution`` and ``terms_notice`` are its lines. A hand-off with another payload is
 refused (``details.reason`` ``handoff_payload``), and so are annual values where a
-command needs dates (``annual_series``).
+command needs dates (``annual_series``) or annual minima where it needs maxima
+(``annual_minima``, by the operation).
+
+A file whose rows have a time that no option names (a column ``date``, ``time`` or
+``year``) keeps it in :attr:`Series.unnamed_time`, from which the operations that take
+annual values say when the rows are not one a year or not in order.
+
+A column of directions is in degrees: one whose header declares another unit
+(``[rad]``) is refused (``unit_mismatch``).
 
 Attribution
 -----------
@@ -75,7 +83,7 @@ import numbers
 import os
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import (
     TYPE_CHECKING,
@@ -117,6 +125,11 @@ _DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})(?:[T ]00:00(?::00(?:\.0+)?)?)?")
 _UNIT_SUFFIX = re.compile(r"\s*\[[^\]]*\]\s*$")
 _MISSING_TOKENS = frozenset({"", "nan", "na", "n/a", "null", "none"})
 _UNIT = re.compile(r"\[([^\]]*)\]\s*$")
+_DEGREES = re.compile(r"°|º|deg|st\.|stop", re.IGNORECASE)
+"""How the texts of a header that mean degrees begin (``deg``, ``°``, ``stopnie``)."""
+_OTHER_ANGLE = re.compile(r"\((m?rad|radians|gon|grad)\)\s*$", re.IGNORECASE)
+_TIME_COLUMNS: Final = ("date", "time", "year")
+_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 _MAX_LISTED = 20
 _SHOWN_CHARS = 60
 
@@ -669,12 +682,15 @@ class SeriesColumns:
         ``"year"`` for annual values (``step`` ``year``), else ``None``.
     unit : str
         The unit of the values, the document's ``unit``.
+    statistic : str or None
+        ``"max"`` or ``"min"`` of annual values, else ``None``.
     """
 
     value: str
     date: str | None
     year: str | None
     unit: str
+    statistic: str | None = None
 
 
 def _series_payload(document: Mapping[str, Any], source: _Source) -> object:
@@ -820,6 +836,7 @@ def _table_from_series(path: Path, payload: object, attribution: Attribution) ->
             date=key if step == "day" else None,
             year=key if step == "year" else None,
             unit=unit,
+            statistic=payload["statistic"] if step == "year" else None,
         ),
     )
 
@@ -1057,6 +1074,41 @@ def _inline_years(
 # --- series ---------------------------------------------------------------------------
 
 
+class UnnamedTime(NamedTuple):
+    """The time of a file's rows in a column that no option names.
+
+    Attributes
+    ----------
+    column : str
+        The name of the column: ``date``, ``time`` or ``year``.
+    labels : numpy.ndarray
+        The date (``datetime64[D]``) or the year (integer) of each row.
+    """
+
+    column: str
+    labels: NDArray[Any]
+
+
+def _unnamed_time(table: Table) -> UnnamedTime | None:
+    """Return the time of a table's rows, ``None`` without a column that gives it."""
+    for name in _TIME_COLUMNS:
+        cells = table.data.get(name)
+        if cells is None:
+            continue
+        if name == "year":
+            years = [_to_year(cell) for cell in cells]
+            if None not in years:
+                return UnnamedTime(name, np.array(years, dtype=np.int64))
+            continue
+        days = [str(cell).strip()[:10] for cell in cells]
+        if all(map(_DAY.fullmatch, days)):
+            try:
+                return UnnamedTime(name, np.array(days, dtype="datetime64[D]"))
+            except ValueError:  # no such day
+                continue
+    return None
+
+
 @dataclass(frozen=True, eq=False)
 class Series:
     """A series of values with optional dates or years.
@@ -1072,12 +1124,19 @@ class Series:
     years : numpy.ndarray or None
         ``int64`` years of annual values without dates (strictly increasing), same
         length as ``values``; ``None`` when not given.
+    statistic : str or None
+        ``"max"`` or ``"min"`` of the annual values of a ``hydrolog-series/1``.
+    unnamed_time : UnnamedTime or None
+        The time of the file's rows, as many as the file has, when ``dates`` and
+        ``years`` are ``None`` and a column gives it all the same.
     """
 
     values: NDArray[np.float64]
     dates: NDArray[np.datetime64] | None
     source: str
     years: NDArray[np.int64] | None = None
+    statistic: str | None = None
+    unnamed_time: UnnamedTime | None = None
 
     def __len__(self) -> int:
         """Return the number of values."""
@@ -1093,9 +1152,7 @@ class Series:
         keep = ~np.isnan(self.values)
         dates = None if self.dates is None else self.dates[keep]
         years = None if self.years is None else self.years[keep]
-        return Series(
-            values=self.values[keep], dates=dates, source=self.source, years=years
-        )
+        return replace(self, values=self.values[keep], dates=dates, years=years)
 
 
 def _inline_numbers(
@@ -1181,7 +1238,14 @@ def _series_from_table(
     refuse_gap_codes(
         values, option="value_column", name=name, path=table.source, dates=dates
     )
-    return Series(values=values, dates=dates, source=str(table.source), years=years)
+    return Series(
+        values=values,
+        dates=dates,
+        source=str(table.source),
+        years=years,
+        statistic=None if document is None else document.statistic,
+        unnamed_time=_unnamed_time(table) if dates is None and years is None else None,
+    )
 
 
 def load_series(
@@ -1317,6 +1381,27 @@ def load_series(
     )
 
 
+def _require_degrees(column: str, option: str, path: Path) -> None:
+    """Refuse a column of directions whose name declares a unit that is no degree."""
+    found = _UNIT.search(column) or _OTHER_ANGLE.search(column)
+    unit = "" if found is None else found[1].strip()
+    if not unit or _DEGREES.match(unit):
+        return
+    raise InvalidParameterError(
+        f"{path}: the column {column!r} is in {unit}; the command needs degrees",
+        details={
+            "option": option,
+            "reason": "unit_mismatch",
+            "unit": unit,
+            "expected": "deg",
+            "path": str(path),
+            "column": column,
+        },
+        hint="Give the directions in degrees, and correct the unit in the column's "
+        "name.",
+    )
+
+
 @dataclass(frozen=True, eq=False)
 class Columns:
     """Numeric columns of one table: inline lists or the columns of a file.
@@ -1346,6 +1431,7 @@ def load_columns(
     columns: Mapping[str, tuple[str, str | None]],
     optional: Sequence[str] = (),
     codes_kept: Sequence[str] = (),
+    in_degrees: Sequence[str] = (),
 ) -> Columns:
     """Load several numeric columns from inline lists or from one file.
 
@@ -1367,6 +1453,8 @@ def load_columns(
     codes_kept : sequence of str, optional
         The keys whose codes of a gap are not refused here (directions, for which
         :mod:`statystyk.directions` has its own rule).
+    in_degrees : sequence of str, optional
+        The keys whose column must be in degrees, when its name declares a unit.
 
     Returns
     -------
@@ -1378,7 +1466,8 @@ def load_columns(
     InvalidParameterError
         If both sources or neither are given, a required list or column option is
         missing, a column option is given with inline lists, an inline item is not a
-        number, or the inline lists are empty or of different lengths.
+        number, the inline lists are empty or of different lengths, or a column of
+        ``in_degrees`` declares another unit (``unit_mismatch``).
     NotFoundError
         If ``input_file`` does not exist.
     InputDataError
@@ -1415,6 +1504,8 @@ def load_columns(
                     hint=f"Available columns: {_listed(table.columns)}.",
                 )
             names[key] = table.resolve_column(name, option=option)
+            if key in in_degrees:
+                _require_degrees(names[key], option, table.source)
             out[key] = table.numbers(name, option=option)
         if table.n_rows == 0:
             _Source(path=table.source).fail("the file has no data rows", reason="empty")

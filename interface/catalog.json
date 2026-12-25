@@ -1294,7 +1294,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Fits log-normal, GEV, Pearson III and Weibull distributions to annual maxima (L-moments by default; maximum likelihood, moments, least squares or all at once) and gives quantiles with `intervals` and goodness-of-fit (KS, A², AIC). Use for design discharges; low flows are Hydrolog's.",
       "effects": {
         "destructive": false,
@@ -1962,7 +1962,7 @@
     },
     {
       "check": null,
-      "computation_version": 5,
+      "computation_version": 6,
       "description": "Compares the annual maxima before and after `split_year` (default: the halves) by the two-sided Mann-Whitney U and two-sample Kolmogorov-Smirnov tests; Pettitt's test finds the most probable change point. Use before `series frequency`.",
       "effects": {
         "destructive": false,
@@ -2616,7 +2616,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "The vectors' mean components, the direction and length of the resultant, the mean magnitude and the steadiness (persistence): 1 when the vectors point one way, 0 when they cancel (EPA 2000). Without `magnitudes` they are unit vectors. The resultant direction is in the directions' convention.",
       "effects": {
         "destructive": false,
@@ -2862,7 +2862,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Shares of pairs (wind, current, waves) in equal direction sectors (sector 0 on north) and magnitude classes [b_k, b_k+1), the last open. A magnitude below `calm` is a calm, counted apart whatever its direction. Shares are fractions of all pairs, calms included. The caller picks the period.",
       "effects": {
         "destructive": false,
@@ -3775,7 +3775,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Non-parametric Mann–Kendall test (S, Z, two-sided p-value, exact below 10 values; trend direction) with Sen's slope, Conover's intercept and Gilbert's 1 − alpha slope interval (from 10 values). For trends of independent, e.g. annual, values and before `series frequency`. NaN is skipped. Var(S) is corrected for ties.",
       "effects": {
         "destructive": false,

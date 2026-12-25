@@ -99,8 +99,8 @@ three commands and the hydrological year (1 November to 31 October) of dated ser
 
 ## 4. Commands
 
-Every command has `computation_version` 2, but `series frequency`, `series seasonality`,
-`series trend`, `series rose` and `series mean-vector` 3 and `series homogeneity` 4 ([ADR-003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md),
+Every command has `computation_version` 2, but `series seasonality`, `series trend`,
+`series rose` and `series mean-vector` 4, `series frequency` 5 and `series homogeneity` 6 ([ADR-003](decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md),
 [ADR-004](decisions/004-codes-of-a-gap-and-what-a-fit-may-claim.md), [ADR-005](decisions/005-how-complete-a-year-must-be-to-count.md)), refuses a provider's code of a gap (`gap_code`), and has a route
 `/api/v1/<group>/<verb>` (`POST` for the analyses) and the errors `validation_error`,
 `not_found`, `data_error`, `calculation_error` and `forbidden`. Every analysis takes the
@@ -266,7 +266,8 @@ values, or a file with its columns, or IMGW-PIB's half-years.
   north; a direction outside [0, 360] of a pair that is not a calm is refused; class
   `[b_k, b_k+1)`, the last open, a non-calm magnitude below `b_0` refused; a magnitude
   below `calm` is a calm whatever its direction; shares of all pairs counted, calms
-  included. **Notices:** `missing_values_removed`, `directions_in_tens` (every
+  included. A column in another unit than degrees is refused (`unit_mismatch`).
+  **Notices:** `missing_values_removed`, `directions_in_tens` (every
   direction in a sector is a multiple of 10 degrees, the sectors' width is not).
 
 ### 4.11 `series mean-vector` (new in `0.2.0`, ADR-002)
