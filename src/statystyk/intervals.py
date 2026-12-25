@@ -1235,8 +1235,9 @@ QUANTILE_INTERVAL_DELTA: Final = FormulaSpec(
             "for the others",
             source=Source(
                 citation=_SMITH_1985,
-                locator="n values fit n parameters exactly, where the likelihood has "
-                "no maximum",
+                locator="the likelihood of a three-parameter distribution has no "
+                "maximum where the bound of its support can lie on a value; a value "
+                "more than the parameters is Statystyk's rule, for the log-normal too",
                 access="author-provided",
             ),
             satisfied={"values": [1.0, 2.0, 4.0, 8.0, 16.0]},

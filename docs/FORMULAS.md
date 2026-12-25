@@ -17,7 +17,7 @@
 | [Parameters of a distribution of annual maxima by maximum likelihood](#fit_maximum_likelihood) | `statystyk.frequency.fit_maximum_likelihood` | referenced | 1 | not measured |
 | [Parameters of a distribution of annual maxima by least squares on the plotting positions](#fit_least_squares) | `statystyk.frequency.fit_least_squares` | oracle only | 1 | not measured |
 | [Anderson-Darling statistic A² of a sample against a fitted distribution](#anderson_darling) | `statystyk.frequency.anderson_darling` | oracle only | 1 | not measured |
-| [Akaike information criterion of a distribution fitted to a sample](#akaike_information_criterion) | `statystyk.frequency.akaike_information_criterion` | referenced | 1 | not measured |
+| [Akaike information criterion of a distribution fitted to a sample](#akaike_information_criterion) | `statystyk.frequency.akaike_information_criterion` | referenced | 2 | not measured |
 | [Interval of the quantiles of an L-moments fit by a parametric bootstrap (percentile interval)](#quantile_interval_bootstrap) | `statystyk.intervals.quantile_interval_bootstrap` | oracle only | 1 | not measured |
 | [Interval of the quantiles of a maximum-likelihood fit by the delta method (KZGW 2017)](#quantile_interval_delta) | `statystyk.intervals.quantile_interval_delta` | referenced | 1 | not measured |
 | [Plotting positions of annual maxima: exceedance probabilities and return periods](#plotting_positions) | `statystyk._types.compute_plotting_positions` | referenced | 1 | not measured |
@@ -500,7 +500,7 @@ Plain text: `the distribution whose L-moments are the sample's l1, l2 and t3: lo
 **Sources**
 
 - Hosking, J.R.M. lmom: L-moments, R package version 3.3, CRAN (the Fortran routines of Hosking and Wallis 1997), lmoments.f, routines PELGEV (the GEV of the L-moments), PELPE3 (Pearson III: alpha from |t3| by rational approximations, relative accuracy better than 3e-5) and PELLN3 (the log-normal of a given bound); R pelwei, the GEV of the negated L-moments (open) <https://cran.r-project.org/package=lmom>
-- Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press, appendix A.5 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from |t3|) (author-provided)
+- Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press, appendix A.6 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from |t3|) (author-provided)
 - Hosking, J.R.M. (1990). L-moments: analysis and estimation of distributions using linear combinations of order statistics. Journal of the Royal Statistical Society, Series B 52(1), 105-124, sect. 2: probability-weighted moments and the sample L-moments of their unbiased estimators (author-provided)
 
 **Variables**
@@ -695,7 +695,7 @@ Plain text: `the parameters that maximise the log-likelihood sum_i ln f(x_i; sha
 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
-| `enough_values` | precondition | n > p, the number of parameters: n >= 3 for the log-normal, n >= 4 for the others | Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, n values fit n parameters exactly, where the likelihood has no maximum |
+| `enough_values` | precondition | n > p, the number of parameters: n >= 3 for the log-normal, n >= 4 for the others | Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, the likelihood of a three-parameter distribution has no maximum where the bound of its support can lie on a value; a value more than the parameters is Statystyk's rule, for the log-normal too |
 | `values_not_all_equal` | precondition | min(x) < max(x) | WMO (2009). Guide to Hydrological Practices, 6th ed., Volume II: Management of Water Resources and Application of Hydrological Practices, WMO-No. 168, sect. 5.5: the likelihood of values all equal grows without limit as the scale falls to 0 |
 | `positive_values` | precondition | min(x) > 0 for the log-normal (location 0) | Hosking, J.R.M. lmom: L-moments, R package version 3.3, CRAN (the Fortran routines of Hosking and Wallis 1997), pelln3 with bound 0: the distribution of ln(x - 0), defined for x > 0 |
 | `likelihood_has_a_maximum` | precondition | the likelihood has a maximum inside the shapes searched: the search ends neither within 1e-3 of the shapes whose density is infinite at a bound of the support (GEV c >= 1, Pearson III \|G\| >= 2, Weibull shape <= 1), nor of GEV c = -1 (no mean) or Weibull shape 50, nor at a scale of a millionth of the standard deviation; a GEV has at most half the values tied at the smallest; and the search settles | Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, the bound placed at the closest value makes the likelihood grow without limit |
@@ -917,7 +917,7 @@ None.
 <a id="akaike_information_criterion"></a>
 ### Akaike information criterion of a distribution fitted to a sample
 
-`statystyk.frequency.akaike_information_criterion` · family `statistic` · formula_version 1 · status **referenced** · mutation score not measured
+`statystyk.frequency.akaike_information_criterion` · family `statistic` · formula_version 2 · status **referenced** · mutation score not measured
 
 $$
 \mathrm{AIC} = 2k - 2\sum_{i=1}^{n} \ln f(x_i; k, \xi, \alpha)
@@ -956,7 +956,7 @@ Plain text: `AIC = 2 k - 2 sum_i ln f(x_i; shape, loc, scale), f the density at 
 **Conventions (CMP-2.3)**
 
 - the likelihood at the parameters of the method that fitted them, the maximum only for maximum likelihood (ADR-0021, point 7): a ranking by AIC compares the likelihood of each fit's parameters
-- k counts the parameters fitted: 2 for the log-normal, whose location is fixed at 0, 3 for the others
+- k counts the parameters fitted: 2 for the log-normal of location 0, the one Statystyk fits, 3 for one of another location and for the others
 - a fit that leaves a value outside its support has no finite AIC: FrequencyAnalysis gives it an infinite AIC without the formula, with the notice outside_support, and ranks it last
 - ln f of scipy.stats at the parameters of its lognorm, genextreme, pearson3 or weibull_min, summed exactly rounded (math.fsum)
 - the natural logarithm; the AIC depends on the unit of the sample
@@ -1006,7 +1006,7 @@ Plain text: `B samples of n values drawn from the fitted distribution F(shape, l
 **Sources**
 
 - Efron, B. and Tibshirani, R.J. (1993). An Introduction to the Bootstrap. Chapman and Hall, ch. 6 (the parametric bootstrap), ch. 13 (the percentile interval, the empirical (B + 1) alpha-th value of the B replications) (author-provided)
-- Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press, appendix A.5 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from |t3|) (author-provided)
+- Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press, appendix A.6 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from |t3|) (author-provided)
 - Kyselý, J. (2008). A cautionary note on the use of nonparametric bootstrap for estimating uncertainties in extreme-value models. Journal of Applied Meteorology and Climatology 47, 3236-3251, the parametric bootstrap before the nonparametric one for short samples of extremes (author-provided) <https://doi.org/10.1175/2008JAMC1763.1>
 - R Core Team. R: A Language and Environment for Statistical Computing, stats::quantile, Sample Quantiles (Hyndman and Fan 1996, types 1 to 9), type 6: m = p, p_k = k / (n + 1), the plotting position of Weibull (open) <https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html>
 - Hydrolog (2026). ADR-0048: Anderson-Darling critical values by a parametric bootstrap, decision 1: 999 samples of n values drawn from the fitted distribution, each refitted by the same method, seed 20261118; a sample the method cannot fit is left out (open) <https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md>
@@ -1029,7 +1029,7 @@ Plain text: `B samples of n values drawn from the fitted distribution F(shape, l
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
 | `shape_of_the_distribution` | physical | shape > 0 for the log-normal (s) and Weibull (k) | Virtanen, P. et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17, 261-272, scipy.stats.lognorm, shape s > 0, and scipy.stats.weibull_min, shape c > 0 |
-| `enough_values` | precondition | n >= 3: the L-skewness of a sample needs 3 values | Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press, appendix A.5 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from \|t3\|) |
+| `enough_values` | precondition | n >= 3: the L-skewness of a sample needs 3 values | Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press, appendix A.6 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from \|t3\|) |
 | `distinct_levels` | precondition | the confidence levels are distinct | Nogat (2026). Decisions of the ecosystem, ECO-091: Intervals beside point estimates, computed by Hydrolog, shown by Obserwator, two-sided and central at each confidence_level asked; Obserwator stores 0.95 and 0.68 |
 | `enough_refits` | precondition | at least K_min = 990 of the B = 999 samples are refitted by L-moments | Hydrolog (2026). ADR-0074: Intervals of the quantiles and of the median annual flow-duration curve, decisions 1 and 2: the refits of ADR-0048 give the percentile interval, fewer than 990 kept give none; the delta method of KZGW for maximum likelihood |
 
@@ -1145,7 +1145,7 @@ Plain text: `z = Phi^-1((1 + c) / 2), p = 1/T, N values; log-normal: loc + (Q_T 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
 | `shape_of_the_distribution` | physical | shape > 0 for the log-normal (s) and Weibull (k) | Virtanen, P. et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17, 261-272, scipy.stats.lognorm, shape s > 0, and scipy.stats.weibull_min, shape c > 0 |
-| `enough_values` | precondition | N > p, the parameters of the fit: N >= 3 for the log-normal, N >= 4 for the others | Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, n values fit n parameters exactly, where the likelihood has no maximum |
+| `enough_values` | precondition | N > p, the parameters of the fit: N >= 3 for the log-normal, N >= 4 for the others | Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, the likelihood of a three-parameter distribution has no maximum where the bound of its support can lie on a value; a value more than the parameters is Statystyk's rule, for the log-normal too |
 | `values_not_all_equal` | precondition | min(x) < max(x) | WMO (2009). Guide to Hydrological Practices, 6th ed., Volume II: Management of Water Resources and Application of Hydrological Practices, WMO-No. 168, sect. 5.5: the likelihood of values all equal grows without limit as the scale falls to 0 |
 | `shape_of_a_likelihood_maximum` | precondition | the shapes where the search of fit_maximum_likelihood finds a maximum: GEV -1 < c < 1, Pearson III \|G\| < 2, Weibull 1 < k < 50 | Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, the density infinite at the bound of the support (GEV c >= 1, Pearson III \|G\| >= 2, Weibull k <= 1) leaves the likelihood without a maximum |
 | `minima_of_the_gev` | precondition | minima only by the GEV of the negated minima | WMO (2008). Manual on Low-flow Estimation and Prediction, Operational Hydrology Report No. 50, WMO-No. 1029, sect. 7.5: the GEV of minima, min(x) = -max(-x) |

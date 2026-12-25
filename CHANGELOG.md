@@ -59,6 +59,18 @@ All notable changes to Statystyk. The format follows
 
 ### Fixed
 
+- **`series frequency` says that the intervals of a Pearson III fit by `mle` are too
+  narrow in a long sample too** (`narrow_intervals`) when its skewness lies between -1.41
+  and 1.41. The formula of KZGW (2017, eq. 3.27) holds the bound of the distribution at
+  its estimate; at a skewness of 0 the 0.95 interval holds the 100-year value in 85 % of
+  the samples and the 1000-year one in 73 %, however long they are. The notice came below
+  60 values only. The numbers do not change; releases up to 0.4.0 are affected. The
+  bootstrap intervals of `l_moments`, the default, are not.
+- `statystyk.frequency.akaike_information_criterion` counts three parameters for a
+  log-normal of a location other than 0 (`formula_version` 2); it was 2 too small.
+  Statystyk's own fits have the location 0: no command changes.
+- The appendix of Hosking and Wallis (1997) with the GEV is A.6.
+
 - What a file says against its use is no longer passed over
   ([ADR-006](docs/decisions/006-what-a-file-says-against-its-use.md)); every release so far
   did:
