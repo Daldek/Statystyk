@@ -19,10 +19,9 @@ from szkarpawa.nogat_formulas import (
     assert_within,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
 from statystyk import run_command
 from statystyk.autocorrelation import (
