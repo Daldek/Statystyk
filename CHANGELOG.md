@@ -8,6 +8,10 @@ All notable changes to Statystyk. The format follows
 
 ### Fixed
 
+- A `nogat.toml` that is not valid TOML, not UTF-8 or cannot be read is told: the notice
+  `settings_file_ignored` with the `problem`. The defaults hold, as before; nothing said so.
+- In `commands schema` `--output`, `--force`, `--check`, `--limit`, `--cursor` and the options of `commands` have a `label`, their name for a person, in English and in
+  Polish (Nogat AGI-2.3), which a form shows.
 - `homogeneity_tests` in Python refuses an `alpha` outside (0, 1), as the command does: 5, meant as 5 %, called every series not homogeneous.
 - `series rose`: a direction whose magnitude is missing no longer keeps the notice `directions_in_tens` away.
 - The refusal of open years without a value reads `from 2025`, not `2025 to None`, and `exceedances_percent` of `series_duration_curve`
