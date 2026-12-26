@@ -2,23 +2,50 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-from statystyk import InvalidParameterError
-from statystyk._hydrological_year import (
+from statystyk import (
+    InvalidParameterError,
     YearDays,
     annual_extremes,
     days_in_hydrological_year,
-    describe_years_left_out,
+    hydrological_year,
+    hydrological_year_start,
     record_cut_years,
     usable_years,
 )
+from statystyk._hydrological_year import describe_years_left_out
+
+CASES = json.loads(
+    (Path(__file__).parents[1] / "data" / "hydrological_year.json").read_text("utf-8")
+)
+"""Nogat's reference cases of DAT-3.4, a copy of ``standards/reference/``."""
 
 
 def _days(first: str, last: str) -> np.ndarray:
     """Every day from ``first`` to ``last`` inclusive (ISO dates)."""
     return np.arange(np.datetime64(first), np.datetime64(last) + np.timedelta64(1, "D"))
+
+
+class TestNogatsReferenceCases:
+    """DAT-3.4: year N runs from 1 November N-1 to 31 October N."""
+
+    @pytest.mark.parametrize("case", CASES["days"], ids=lambda case: case["date"])
+    def test_the_year_of_a_day(self, case):
+        day = np.array([case["date"]], dtype="datetime64[D]")
+        assert hydrological_year(day).tolist() == [case["hydro_year"]]
+
+    @pytest.mark.parametrize("case", CASES["years"], ids=lambda c: str(c["hydro_year"]))
+    def test_the_ends_and_the_days_of_a_year(self, case):
+        year = case["hydro_year"]
+        end = hydrological_year_start(year + 1) - np.timedelta64(1, "D")
+        assert str(hydrological_year_start(year)) == case["start"]
+        assert str(end) == case["end"]
+        assert days_in_hydrological_year(np.array([year])).tolist() == [case["days"]]
 
 
 class TestDaysInHydrologicalYear:

@@ -1,7 +1,7 @@
 """The public library API (Nogat AGI-7.1): the names other tools import.
 
 Hydrolog, Meteorolog and Oceanolog compute with Statystyk's functions on their own
-arrays; the 33 names they take are public in ``statystyk.__all__``, imported from
+arrays; the 36 names they take are public in ``statystyk.__all__``, imported from
 ``statystyk`` itself, and each keeps the behaviour below. The modules behind them may
 change without notice. That every name imports, that importing the package stays cheap
 (AGI-7.3) and that a consumer type-checks is ``test_tool_contract.py``.
@@ -78,8 +78,11 @@ LIBRARY = {
     "annual_extremes",
     "record_cut_years",
     "usable_years",
+    "days_in_hydrological_year",
     # Meteorolog (with threshold_runs)
     "check_bounds",
+    "hydrological_year",
+    "hydrological_year_start",
     "mean_vector",
     "rose",
     "tens_in_sectors",
@@ -105,7 +108,7 @@ def _quiet():
 
 class TestAll:
     def test_the_library_is_public(self):
-        assert len(LIBRARY) == 33
+        assert len(LIBRARY) == 36
         assert set(statystyk.__all__) >= LIBRARY
 
     def test_tool_is_the_catalog_that_a_server_imports_by_its_ref(self):
