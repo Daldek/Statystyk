@@ -3,7 +3,7 @@ name = "circular_mean"
 title = "Mean direction and concentration of times on the circles of their years (Bayliss and Jones)"
 function = "statystyk.seasonality.circular_mean"
 family = "statistic"
-formula_version = 1
+formula_version = 2
 status = "oracle only"
 equation = "theta_i = 2 pi t_i / L_i; xbar = sum(cos theta_i) / n, ybar = sum(sin theta_i) / n; f = (atan2(ybar, xbar) mod 2 pi) / (2 pi); r = sqrt(xbar^2 + ybar^2)"
 latex = "\\theta_i = \\frac{2\\pi t_i}{L_i},\\quad \\bar{x} = \\frac{1}{n}\\sum_i \\cos\\theta_i,\\quad \\bar{y} = \\frac{1}{n}\\sum_i \\sin\\theta_i,\\quad f = \\frac{\\operatorname{atan2}(\\bar{y}, \\bar{x}) \\bmod 2\\pi}{2\\pi},\\quad r = \\sqrt{\\bar{x}^2 + \\bar{y}^2}"
