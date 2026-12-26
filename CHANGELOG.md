@@ -51,6 +51,8 @@ All notable changes to Statystyk. The format follows
   unit, and the provider, station, dataset and version a hand-off names (DAT-7.1).
 - No number of a result changed.
 
+## [0.5.2] - 2026-12-26
+
 ### The data model: both names are read (Nogat DAT)
 
 - `hydrological_year`, `hydrological_year_start` and `days_in_hydrological_year` are
