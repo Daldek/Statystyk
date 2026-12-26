@@ -475,3 +475,20 @@ def test_the_formulas_record_their_versions():
         harmonic_fit(day, np.cos(2 * np.pi * t / PERIOD), 1)
 
     assert used == {spec.name: spec.formula_version for spec, _ in FORMULAS}
+
+
+def test_the_mean_of_the_last_and_the_first_day_is_the_start_of_the_year():
+    """The two midnights are the same: 0, not the full circle a rounding gave."""
+    found = circular_mean_date(["2001-12-31", "2002-01-01"])
+    assert (found.mean_date, found.mean_day) == ("01-01", 0.5)
+
+
+def test_a_harmonic_that_peaks_on_the_first_day_has_its_phase_there():
+    """A rounding below 0 gave the full circle, day 366.25 (and 183.6 of the second)."""
+    day = np.arange(1, 366)
+    angle = 2.0 * np.pi * (day - 1) / 365.25
+    for amplitude in np.arange(1, 60) * 0.37:
+        values = 10.0 + amplitude * (np.cos(angle) + np.cos(2.0 * angle))
+        fit = harmonic_fit(day, values, 2)
+        for harmonic, period in zip(fit.harmonics, (365.25, 182.625), strict=True):
+            assert 1.0 <= harmonic.phase_day < 1.0 + period

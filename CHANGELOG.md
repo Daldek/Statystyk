@@ -4,6 +4,22 @@ All notable changes to Statystyk. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.5.1] - 2026-12-26
+
+A patch for dates at the turn of the year. **After the upgrade, compute again** each
+`series seasonality` whose `mean_day` is 365.75, and each `series harmonics` with a
+`phase_day` of 366.25 (of the second harmonic 183.625, of the third 122.75, of the fourth
+92.3125). Every other result stays as it is.
+
+### Fixed
+
+- **`series seasonality` and `series harmonics`: a mean date or a maximum at the very start
+  of the year is that day, not the end of the year.** A rounding put it at 366.25 instead of
+  1: 31 December and 1 January had the mean date 12-31 and `mean_day` 365.75, now 01-01 and
+  0.5. Real maxima are rarely there. `formula_version` 2 of `circular_mean` and
+  `harmonic_fit`; `computation_version` 6 of `series seasonality` and 4 of
+  `series harmonics`.
+
 ## [0.5.0] - 2026-12-26
 
 ### Documentation

@@ -1754,7 +1754,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Least squares fit of the mean and 1–4 harmonics of period 365.25 d on the day of the hydrological year (1 = 1 Nov), over the period and each year of 300+ values: each harmonic's amplitude, day of its first maximum and share of the variance. Needs no gap of 365.25/(2·harmonics) days and values not all equal. For the annual cycle of water or air temperature or flow; daily means: `aggregate daily`.",
       "effects": {
         "destructive": false,
@@ -3192,7 +3192,7 @@
     },
     {
       "check": null,
-      "computation_version": 5,
+      "computation_version": 6,
       "description": "Dates of the annual maximum (or minimum) of each hydrological year (Nov–Oct) or of IMGW-PIB's half-year file as angles on the year: their mean date, concentration r (0 spread, 1 one day; Bayliss and Jones 1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer (May–Oct) half-years. For the values use `hydrolog stats characteristic`.",
       "effects": {
         "destructive": false,
@@ -4028,5 +4028,5 @@
   ],
   "schema": "statystyk-commands/1",
   "tool": "statystyk",
-  "version": "0.5.0"
+  "version": "0.5.1"
 }

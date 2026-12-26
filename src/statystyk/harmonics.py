@@ -355,6 +355,8 @@ def _fit(x: Values) -> dict[str, object]:
         a, b = float(coefficients[2 * k - 1]), float(coefficients[2 * k])
         amplitudes.append(math.ldexp(math.hypot(a, b), exponent))
         phase = math.atan2(b, a) % (2.0 * math.pi)
+        if phase == 2.0 * math.pi:  # a tiny negative angle rounds up to the full circle
+            phase = 0.0
         phases.append(phase * PERIOD_DAYS / (2.0 * math.pi * k) + 1.0)
         nested = design[:, : 2 * k + 1]
         part = coefficients if k == count else np.linalg.lstsq(nested, y, rcond=None)[0]
@@ -663,7 +665,7 @@ HARMONIC_FIT: Final[FormulaSpec] = FormulaSpec(
     ),
     validation="none: a description of the mean annual cycle; Wilks (2011) gives no "
     "measure of its agreement with observations",
-    formula_version=1,
+    formula_version=2,
     status="oracle only",
     conventions=(
         "t is the day of the hydrological year minus one (1 November = 0), P = 365.25 "
