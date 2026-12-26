@@ -930,7 +930,7 @@ def series_duration_curve(
     for percent in exceedances_percent:
         _check_percent("exceedances_percent", percent)
     levels = confidence_levels(confidence_level)
-    if not exceedances_percent:
+    if len(exceedances_percent) == 0:
         raise InvalidParameterError(
             "Option 'exceedances_percent': must not be an empty list",
             details={"option": "exceedances_percent", "reason": "empty"},
@@ -1814,8 +1814,9 @@ def series_rose(
         raise _of_input(error, loaded) from None
     size = len(loaded.values["directions_deg"])
     notices = _missing_pairs(result.missing, size)
-    calms = is_calm(loaded.values["magnitudes"], calm)
-    tens = tens_in_sectors(loaded.values["directions_deg"][~calms], sectors)
+    speeds = loaded.values["magnitudes"]
+    counted = ~(is_calm(speeds, calm) | np.isnan(speeds))
+    tens = tens_in_sectors(loaded.values["directions_deg"][counted], sectors)
     if tens is not None:
         notices.append(
             notice(
