@@ -43,20 +43,20 @@ classifiers = [
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@a337ce103c8f8646e68803cb2b5cca0c9ce4eb56",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@f51760df81902b0b04323cb828467aa0f0a1c38a",
 ]
 
 [project.optional-dependencies]
 # The MCP server (`statystyk mcp`, MCP SDK v2) and the REST server (`statystyk server`)
 # are Szkarpawa's extras; "all" repeats both.
 mcp = [
-    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@a337ce103c8f8646e68803cb2b5cca0c9ce4eb56",
+    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@f51760df81902b0b04323cb828467aa0f0a1c38a",
 ]
 server = [
-    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@a337ce103c8f8646e68803cb2b5cca0c9ce4eb56",
+    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@f51760df81902b0b04323cb828467aa0f0a1c38a",
 ]
 all = [
-    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@a337ce103c8f8646e68803cb2b5cca0c9ce4eb56",
+    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@f51760df81902b0b04323cb828467aa0f0a1c38a",
 ]
 
 [project.scripts]
