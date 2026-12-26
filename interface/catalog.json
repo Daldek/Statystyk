@@ -4028,5 +4028,5 @@
   ],
   "schema": "statystyk-commands/1",
   "tool": "statystyk",
-  "version": "0.5.1"
+  "version": "0.5.2.dev0"
 }

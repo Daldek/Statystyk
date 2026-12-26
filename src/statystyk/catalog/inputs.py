@@ -35,7 +35,9 @@ out, so daily values keep their dates and annual values their years; a hand-off'
 ``attribution`` and ``terms_notice`` are its lines. A hand-off with another payload is
 refused (``details.reason`` ``handoff_payload``), and so are annual values where a
 command needs dates (``annual_series``) or annual minima where it needs maxima
-(``annual_minima``, by the operation).
+(``annual_minima``, by the operation). A series may name its ``provider``,
+``station_code`` (or ``station``), ``dataset`` and ``interval`` (Nogat DAT); a field the
+reader does not know is passed over.
 
 A file whose rows have a time that no option names (a column ``date``, ``time`` or
 ``year``) keeps it in :attr:`Series.unnamed_time`, from which the operations that take
@@ -98,7 +100,15 @@ from typing import (
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import InputDataError, InvalidParameterError, NotFoundError, cite
+from szkarpawa import (
+    InputDataError,
+    InvalidParameterError,
+    NotFoundError,
+    UnknownField,
+    cite,
+    notify,
+    unknown_fields,
+)
 
 from statystyk._attribution import (
     CSV_COLUMNS,
@@ -677,6 +687,12 @@ SERIES_SCHEMA = "hydrolog-series/1"
 """The ``schema`` of a station's series (ADR-0020), read as a table (ADR-0068)."""
 HANDOFF_SCHEMA = "nogat-handoff/1"
 """The ``schema`` of Nogat's hand-off, read when its payload is a series (ADR-0068)."""
+_SERIES_OPTIONAL: Final = frozenset(
+    {"provider", "station_code", "interval", "dataset", "provider_year"}
+)
+"""What a series may say beside its required fields (DAT-2.1, DAT-3.3): read by their
+present or old names, kept out of the statistics, which take the dates as they are and
+the years of ``years``; ``provider_year`` stays beside them as a column (DAT-3.4)."""
 EXPORT_SCHEMA: Final = "obserwator-series-export/1"
 """The ``schema`` of Obserwator's ``series export --format json``, read as its CSV."""
 _SERIES_FIELDS: Final[Mapping[str, tuple[str, ...]]] = {
@@ -796,11 +812,15 @@ def _series_list(
     return cells
 
 
-def _table_from_series(path: Path, payload: object, attribution: Attribution) -> Table:
+def _table_from_series(
+    path: Path, payload: object, attribution: Attribution, *, handed_off: bool
+) -> Table:
     """Read a ``hydrolog-series/1`` as the column ``date`` or ``year`` and its variable.
 
     The document is checked as its schema (``hydrolog-series-1.schema.json``) checks
-    it, with the lengths of its lists, since the run needs it whole.
+    it, with the lengths of its lists, since the run needs it whole. A field the reader
+    does not know is passed over (DAT-6.1), with the notice ``unknown_field`` when the
+    series is a file of its own, which a person may have written, not a hand-off.
     """
     source = _Source(path=path)
     if not isinstance(payload, Mapping):
@@ -814,13 +834,9 @@ def _table_from_series(path: Path, payload: object, attribution: Attribution) ->
             value=_shown(step),
         )
     allowed = _SERIES_FIELDS[step]
-    unknown = [str(name) for name in payload if name not in allowed]
-    if unknown:
-        source.fail(
-            f"the series of step {step!r} has unknown fields: {_listed(unknown)}",
-            reason="unknown_field",
-            fields=unknown,
-        )
+    unknown = unknown_fields(payload, {*allowed, *_SERIES_OPTIONAL})
+    if unknown and not handed_off:
+        notify(UnknownField(fields=unknown))
     missing = [name for name in allowed if name not in payload]
     if missing:
         source.fail(
@@ -852,16 +868,28 @@ def _table_from_series(path: Path, payload: object, attribution: Attribution) ->
         source.fail(
             message, reason="length_mismatch", years=len(keys), values=len(values)
         )
-    if variable == key:
+    beside: dict[str, list[Any]] = {}
+    if "provider_year" in payload:
+        beside["provider_year"] = _series_list(
+            payload, "provider_year", (int, type(None)), source
+        )
+        if len(beside["provider_year"]) != len(keys):
+            source.fail(
+                f"the series has {len(keys)} {key}s and "
+                f"{len(beside['provider_year'])} provider years",
+                reason="length_mismatch",
+                field="provider_year",
+            )
+    if variable in (key, *beside):
         source.fail(
-            f"the series' variable {variable!r} is the name of its {key} column",
+            f"the series' variable {variable!r} is the name of another of its columns",
             reason="duplicate_column",
-            columns=[key],
+            columns=[variable],
         )
     return Table(
         source=path,
-        columns=(key, variable),
-        data={key: list(keys), variable: list(values)},
+        columns=(key, variable, *beside),
+        data={key: list(keys), variable: list(values), **beside},
         attribution=attribution,
         series=SeriesColumns(
             value=variable,
@@ -916,7 +944,9 @@ def _table_from_json(path: Path, document: Any) -> Table:
         attribution = lines_of_document(document)
         payload = _series_payload(document, source)
         if payload is not None:
-            return _table_from_series(path, payload, attribution)
+            return _table_from_series(
+                path, payload, attribution, handed_off=payload is not document
+            )
         if document.get("schema") == EXPORT_SCHEMA:
             document = _export_columns(document, source)
         document = {

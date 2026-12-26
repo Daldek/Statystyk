@@ -121,6 +121,10 @@
       "signature": "(confidence_level: float | collections.abc.Sequence[float] | NDArray[numpy.float64], option: str = 'confidence_level') -> tuple[float, ...]"
     },
     {
+      "name": "days_in_hydrological_year",
+      "signature": "(years: NDArray[numpy.int64]) -> NDArray[numpy.int64]"
+    },
+    {
       "name": "exceedance_values",
       "signature": "(values: NDArray[numpy.float64] | collections.abc.Sequence[float], exceedance_percent: NDArray[numpy.float64] | collections.abc.Sequence[float]) -> NDArray[numpy.float64]"
     },
@@ -139,6 +143,14 @@
     {
       "name": "gev_quantiles",
       "signature": "(shape: float, loc: float, scale: float, return_periods_years: NDArray[numpy.float64] | list[float] | tuple[float, ...]) -> NDArray[numpy.float64]"
+    },
+    {
+      "name": "hydrological_year",
+      "signature": "(dates: NDArray[numpy.datetime64]) -> NDArray[numpy.int64]"
+    },
+    {
+      "name": "hydrological_year_start",
+      "signature": "(year: int) -> numpy.datetime64"
     },
     {
       "name": "interval_entries",
