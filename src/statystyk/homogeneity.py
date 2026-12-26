@@ -1014,7 +1014,8 @@ def homogeneity_tests(
         increasing (``wrong_type``, ``length_mismatch``, ``not_increasing``); if
         ``split_year`` is given without ``years`` (``option`` ``years``,
         ``missing_option``) or leaves a part empty (``option`` ``split_year``,
-        ``out_of_range``, with ``minimum`` and ``maximum``).
+        ``out_of_range``, with ``minimum`` and ``maximum``); if ``alpha`` is not in
+        (0, 1) (``out_of_range``).
     CalculationError
         If there are fewer than 3 values (``too_few_values``, with ``count`` and
         ``minimum``) or all values are equal (``constant_values``).
@@ -1038,6 +1039,15 @@ def homogeneity_tests(
     ``p_value >= alpha`` (Tier B ``homogeneity_decision``); the module's examples
     test a series with a step.
     """
+    if not 0.0 < alpha < 1.0:
+        raise InvalidParameterError(
+            f"alpha must lie in the open interval (0, 1), got {alpha!r}",
+            details={
+                "option": "alpha",
+                "reason": "out_of_range",
+                "value": str(alpha),
+            },
+        )
     values = np.asarray(series, dtype=float)
     broken = ~np.isfinite(values)
     if broken.any():

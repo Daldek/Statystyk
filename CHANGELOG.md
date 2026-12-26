@@ -8,6 +8,7 @@ All notable changes to Statystyk. The format follows
 
 ### Fixed
 
+- `homogeneity_tests` in Python refuses an `alpha` outside (0, 1), as the command does: 5, meant as 5 %, called every series not homogeneous.
 - `series rose`: a direction whose magnitude is missing no longer keeps the notice `directions_in_tens` away.
 - The refusal of open years without a value reads `from 2025`, not `2025 to None`, and `exceedances_percent` of `series_duration_curve`
   may be a NumPy array.
