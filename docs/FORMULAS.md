@@ -30,8 +30,8 @@
 | [Lag-one serial correlation coefficient and its upper limit for independent values](#lag_one_correlation) | `statystyk.autocorrelation.lag_one_correlation` | oracle only | 1 | not measured |
 | [Values of the duration curve equalled or exceeded on p % of the days (Weibull positions, linear interpolation)](#exceedance_values) | `statystyk.duration.exceedance_values` | referenced | 1 | not measured |
 | [Median annual flow-duration curve and its confidence interval by order statistics (binomial coverage, the years independent)](#duration_curve_annual_median_interval) | `statystyk.duration.annual_median_interval` | referenced | 1 | not measured |
-| [Mean direction and concentration of times on the circles of their years (Bayliss and Jones)](#circular_mean) | `statystyk.seasonality.circular_mean` | oracle only | 1 | not measured |
-| [Least squares fit of the mean and the harmonics of the annual cycle](#harmonic_fit) | `statystyk.harmonics.harmonic_fit` | oracle only | 1 | not measured |
+| [Mean direction and concentration of times on the circles of their years (Bayliss and Jones)](#circular_mean) | `statystyk.seasonality.circular_mean` | oracle only | 2 | not measured |
+| [Least squares fit of the mean and the harmonics of the annual cycle](#harmonic_fit) | `statystyk.harmonics.harmonic_fit` | oracle only | 2 | not measured |
 | [Resultant vector of directions with magnitudes and its steadiness](#resultant_vector) | `statystyk.directions.resultant_vector` | oracle only | 1 | not measured |
 | [Standard deviation of a sample, with the divisor n - 1](#sample_standard_deviation) | `statystyk.aggregates.sample_standard_deviation` | referenced | 1 | not measured |
 | [Coefficient of variation of a sample of a quantity with a true zero](#coefficient_of_variation) | `statystyk.aggregates.coefficient_of_variation` | oracle only | 1 | not measured |
@@ -2082,7 +2082,7 @@ Plain text: `Q_p(1) <= ... <= Q_p(N) the N annual values of a percentage p in or
 <a id="circular_mean"></a>
 ### Mean direction and concentration of times on the circles of their years (Bayliss and Jones)
 
-`statystyk.seasonality.circular_mean` · family `statistic` · formula_version 1 · status **oracle only** · mutation score not measured
+`statystyk.seasonality.circular_mean` · family `statistic` · formula_version 2 · status **oracle only** · mutation score not measured
 
 $$
 \theta_i = \frac{2\pi t_i}{L_i},\quad \bar{x} = \frac{1}{n}\sum_i \cos\theta_i,\quad \bar{y} = \frac{1}{n}\sum_i \sin\theta_i,\quad f = \frac{\operatorname{atan2}(\bar{y}, \bar{x}) \bmod 2\pi}{2\pi},\quad r = \sqrt{\bar{x}^2 + \bar{y}^2}
@@ -2162,7 +2162,7 @@ None.
 <a id="harmonic_fit"></a>
 ### Least squares fit of the mean and the harmonics of the annual cycle
 
-`statystyk.harmonics.harmonic_fit` · family `statistic` · formula_version 1 · status **oracle only** · mutation score not measured
+`statystyk.harmonics.harmonic_fit` · family `statistic` · formula_version 2 · status **oracle only** · mutation score not measured
 
 $$
 x(t) = A_0 + \sum_{k=1}^{K}\left(a_k \cos\frac{2\pi k t}{P} + b_k \sin\frac{2\pi k t}{P}\right),\quad C_k = \sqrt{a_k^2 + b_k^2},\quad d_k = \frac{(\operatorname{atan2}(b_k, a_k) \bmod 2\pi)\,P}{2\pi k} + 1

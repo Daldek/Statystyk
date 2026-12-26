@@ -285,6 +285,8 @@ def _circular(
     x = float(np.mean(np.cos(angles)))
     y = float(np.mean(np.sin(angles)))
     direction = math.atan2(y, x) % (2.0 * math.pi)
+    if direction == 2.0 * math.pi:  # a tiny negative angle rounds up to the full circle
+        direction = 0.0
     return direction / (2.0 * math.pi), math.hypot(x, y)
 
 
@@ -502,7 +504,7 @@ CIRCULAR_MEAN: Final[FormulaSpec] = FormulaSpec(
     ),
     validation="none: a description of the timing of floods; Bayliss and Jones "
     "(1992) and the FEH map it for British rivers, Hall and Blöschl (2018) for Europe",
-    formula_version=1,
+    formula_version=2,
     status="oracle only",
     conventions=(
         "the times and the lengths of their years in one unit of time, days for "
