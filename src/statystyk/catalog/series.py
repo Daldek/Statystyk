@@ -852,7 +852,7 @@ COMMANDS: tuple[Command, ...] = (
             "values not all equal. For the annual cycle of water or air temperature "
             "or flow; daily means: `aggregate daily`."
         ),
-        computation_version=3,
+        computation_version=4,
         result_schema="statystyk-series-harmonics/1",
         cardinality="bounded",
         rules=(
@@ -938,7 +938,7 @@ COMMANDS: tuple[Command, ...] = (
             "1993, Burn 1997) and the shares of the winter (Nov–Apr) and summer "
             "(May–Oct) half-years. For the values use `hydrolog stats characteristic`."
         ),
-        computation_version=5,
+        computation_version=6,
         result_schema="statystyk-series-seasonality/1",
         cardinality="bounded",
         rules=(

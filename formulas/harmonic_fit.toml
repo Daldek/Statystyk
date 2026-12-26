@@ -3,7 +3,7 @@ name = "harmonic_fit"
 title = "Least squares fit of the mean and the harmonics of the annual cycle"
 function = "statystyk.harmonics.harmonic_fit"
 family = "statistic"
-formula_version = 1
+formula_version = 2
 status = "oracle only"
 equation = "x(t) = A0 + sum_k (a_k cos(2 pi k t / P) + b_k sin(2 pi k t / P)), k = 1 ... K, by least squares with t = day - 1; C_k = sqrt(a_k^2 + b_k^2); phase day = (atan2(b_k, a_k) mod 2 pi) P / (2 pi k) + 1; share_k = R2(1..k) - R2(1..k-1) of the nested fits"
 latex = "x(t) = A_0 + \\sum_{k=1}^{K}\\left(a_k \\cos\\frac{2\\pi k t}{P} + b_k \\sin\\frac{2\\pi k t}{P}\\right),\\quad C_k = \\sqrt{a_k^2 + b_k^2},\\quad d_k = \\frac{(\\operatorname{atan2}(b_k, a_k) \\bmod 2\\pi)\\,P}{2\\pi k} + 1"

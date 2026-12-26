@@ -21,6 +21,24 @@ All notable changes to Statystyk. The format follows
   `curve_exceedance_percents`, which are `deprecated` in it and still written (Nogat
   AGI-4.1).
 
+## [0.5.1] - 2026-12-26
+
+A patch for dates at the turn of the year. **After the upgrade, compute again** each
+`series seasonality` whose `mean_day` is 365.75, and each `series harmonics` with a
+`phase_day` of 366.25 (of the second harmonic 183.625, of the third 122.75, of the fourth
+92.3125). Every other result stays as it is.
+
+### Fixed
+
+- **`series seasonality` and `series harmonics`: a mean date or a maximum at the very start
+  of the year is that day, not the end of the year.** A rounding put it at 366.25 instead of
+  1: 31 December and 1 January had the mean date 12-31 and `mean_day` 365.75, now 01-01 and
+  0.5. Real maxima are rarely there. `formula_version` 2 of `circular_mean` and
+  `harmonic_fit`; `computation_version` 6 of `series seasonality` and 4 of
+  `series harmonics`.
+
+## [0.5.0] - 2026-12-26
+
 ### Documentation
 
 - USAGE and SPEC of 0.4.0 gave three `computation_version`s one too low: in 0.4.0 `series
@@ -53,6 +71,13 @@ All notable changes to Statystyk. The format follows
 - A person at the command line reads the notices and the errors in Polish or English
   (`--lang`); the notices go to stderr.
 - No result changes.
+- **From the framework, Szkarpawa 0.8, in every interface:**
+  - an option of one value given twice is refused (`repeated_option`, exit 2); the last value won
+    without a word. Give it once;
+  - `config show --json`: a setting has `name` in place of `detail`, its source is `env` in place of
+    `environment`, and a credential has no `present`. Read `name` and the credential's `state`;
+  - an unknown group or command is `validation_error`, `unknown_command`, exit 2; it was `not_found`,
+    exit 3. Branch on the reason, not on the exit code.
 
 ### Fixed
 
