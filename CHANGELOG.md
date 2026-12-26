@@ -8,6 +8,9 @@ All notable changes to Statystyk. The format follows
 
 ### Fixed
 
+- `series rose`: a direction whose magnitude is missing no longer keeps the notice `directions_in_tens` away.
+- The refusal of open years without a value reads `from 2025`, not `2025 to None`, and `exceedances_percent` of `series_duration_curve`
+  may be a NumPy array.
 - **`series seasonality` and `series harmonics`: a mean date or a maximum at the very start
   of the year is that day, not the end of the year.** A rounding put it at 366.25 instead of
   1: 31 December and 1 January had the mean date 12-31 and `mean_day` 365.75, now 01-01 and

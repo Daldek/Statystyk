@@ -36,6 +36,7 @@ from statystyk.directions import (
     tens_in_sectors,
 )
 from statystyk.joint import joint_frequency
+from statystyk.operations.series import series_rose
 
 pytestmark = pytest.mark.formula
 
@@ -423,3 +424,14 @@ def test_the_joint_table_refuses_a_value_below_its_first_bound():
         "index": 1,
         "value": 3.0,
     }
+
+
+def test_a_direction_without_a_magnitude_says_nothing_of_the_tens():
+    directions = [10.0, 20.0, 30.0, 15.0]
+    output = series_rose(
+        directions_deg=directions,
+        magnitudes=[5.0, 6.0, 7.0, float("nan")],
+        bounds=[0.0, 5.0],
+        sectors=16,
+    )
+    assert "directions_in_tens" in [item.code for item in output.notices]
