@@ -1486,9 +1486,9 @@ class MannKendallResult(JsonResultMixin):
         Two-sided p-value for the null hypothesis of no trend: from the exact
         distribution of S below 10 values, else from the normal distribution of Z.
     p_value_method : str
-        ``"exact"`` below 10 values (Gilbert, 1987, section 16.4.1: every distinct
-        ordering of the values equally likely under no trend, ties included),
-        ``"normal"`` from 10 values (section 16.4.2).
+        ``"exact"`` below 10 values (Gilbert, 1987, section 16.4.1, whose table holds
+        values without ties; with ties every distinct ordering of the values equally
+        likely, MacMahon, 1916), ``"normal"`` from 10 values (section 16.4.2).
     trend_detected : bool
         True when p_value < significance_level.
     trend_direction : str

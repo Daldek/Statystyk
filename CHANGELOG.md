@@ -8,6 +8,15 @@ All notable changes to Statystyk. The format follows
 
 ### Fixed
 
+- **`series seasonality` and `series harmonics`: a mean date or a maximum at the very start
+  of the year is that day, not the end of the year.** A rounding put it at 366.25 instead of
+  1: 31 December and 1 January had the mean date 12-31 and `mean_day` 365.75, now 01-01 and
+  0.5. Real maxima are rarely there. `formula_version` 2 of `circular_mean` and
+  `harmonic_fit`; `computation_version` of both commands rises. Releases up to 0.5.0 are
+  affected.
+- The components `mean_east` and `mean_north` of `series mean-vector` are minus u and v for
+  a wind given from where it blows: the texts said that EPA's (2000) equations have the same
+  sign. The direction, the length and the steadiness are EPA's.
 - **`aggregate monthly`: the confidence interval of a month's mean leaves out the years
   whose month lacks 11 or more days, or 5 or more in a row** (WMO-No. 1203, 4.4.1), with
   the notice `short_months_left_out`. One day of a January weighed as much as a whole one:
