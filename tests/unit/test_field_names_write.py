@@ -23,7 +23,7 @@ def test_the_duration_curve_writes_the_present_names_alone():
 
     result = TOOL.run_command("series duration-curve", options).to_dict()
 
-    assert result["computation_version"] == 3
+    assert result["computation_version"] == 4
     assert result["result"]["exceedances_percent"] == [10.0, 50.0]
     assert len(result["result"]["curve_exceedances_percent"]) == len(
         result["result"]["curve_values"]
