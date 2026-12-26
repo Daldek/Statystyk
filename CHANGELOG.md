@@ -12,12 +12,6 @@ All notable changes to Statystyk. The format follows
 - `series rose`: a direction whose magnitude is missing no longer keeps the notice `directions_in_tens` away.
 - The refusal of open years without a value reads `from 2025`, not `2025 to None`, and `exceedances_percent` of `series_duration_curve`
   may be a NumPy array.
-- **`series seasonality` and `series harmonics`: a mean date or a maximum at the very start
-  of the year is that day, not the end of the year.** A rounding put it at 366.25 instead of
-  1: 31 December and 1 January had the mean date 12-31 and `mean_day` 365.75, now 01-01 and
-  0.5. Real maxima are rarely there. `formula_version` 2 of `circular_mean` and
-  `harmonic_fit`; `computation_version` of both commands rises. Releases up to 0.5.0 are
-  affected.
 - The components `mean_east` and `mean_north` of `series mean-vector` are minus u and v for
   a wind given from where it blows: the texts said that EPA's (2000) equations have the same
   sign. The direction, the length and the steadiness are EPA's.
@@ -49,7 +43,6 @@ All notable changes to Statystyk. The format follows
 | `series duration-curve`: `exceedance_percents`, `curve_exceedance_percents` | `exceedances_percent`, `curve_exceedances_percent` | read the new fields; `computation_version` is 4 |
 | the options replaced by the convention of the command line | gone; `--years` of `series trend` and `homogeneity` no longer takes the years of the values | use the names of the table below |
 | `first_year`, `last_year` of `series homogeneity` | `years` | the old ones work until 0.7.0 |
-
 - The envelope has `provenance.inputs`: the SHA-256 of the input file, its variable and
   unit, and the provider, station, dataset and version a hand-off names (DAT-7.1).
 - No number of a result changed.
@@ -68,6 +61,24 @@ All notable changes to Statystyk. The format follows
   `curve_exceedances_percent` beside `exceedance_percents` and
   `curve_exceedance_percents`, which are `deprecated` in it and still written (Nogat
   AGI-4.1).
+
+## [0.5.1] - 2026-12-26
+
+A patch for dates at the turn of the year. **After the upgrade, compute again** each
+`series seasonality` whose `mean_day` is 365.75, and each `series harmonics` with a
+`phase_day` of 366.25 (of the second harmonic 183.625, of the third 122.75, of the fourth
+92.3125). Every other result stays as it is.
+
+### Fixed
+
+- **`series seasonality` and `series harmonics`: a mean date or a maximum at the very start
+  of the year is that day, not the end of the year.** A rounding put it at 366.25 instead of
+  1: 31 December and 1 January had the mean date 12-31 and `mean_day` 365.75, now 01-01 and
+  0.5. Real maxima are rarely there. `formula_version` 2 of `circular_mean` and
+  `harmonic_fit`; `computation_version` 6 of `series seasonality` and 4 of
+  `series harmonics`.
+
+## [0.5.0] - 2026-12-26
 
 ### Documentation
 
@@ -101,6 +112,13 @@ All notable changes to Statystyk. The format follows
 - A person at the command line reads the notices and the errors in Polish or English
   (`--lang`); the notices go to stderr.
 - No result changes.
+- **From the framework, Szkarpawa 0.8, in every interface:**
+  - an option of one value given twice is refused (`repeated_option`, exit 2); the last value won
+    without a word. Give it once;
+  - `config show --json`: a setting has `name` in place of `detail`, its source is `env` in place of
+    `environment`, and a credential has no `present`. Read `name` and the credential's `state`;
+  - an unknown group or command is `validation_error`, `unknown_command`, exit 2; it was `not_found`,
+    exit 3. Branch on the reason, not on the exit code.
 
 ### Fixed
 
@@ -120,7 +138,7 @@ All notable changes to Statystyk. The format follows
   - `series frequency` refuses a `hydrolog-series/1` of annual minima (`annual_minima`),
     which it fitted as maxima.
   - `series rose` and `series mean-vector` refuse directions in another unit than degrees
-    (`wind_direction [rad]`, `dir_rad`, `unit_mismatch`), which they read as degrees.
+    (`wind_direction [rad]`, `unit_mismatch`), which they read as degrees.
   - The notice `several_values_a_year` of `series frequency` and `series homogeneity`: a
     daily file without `date_column`, whose every day was taken as an annual maximum.
   - The notice `rows_not_in_time_order` of `series trend` and `series homogeneity`: a file
