@@ -8,7 +8,7 @@ status = "oracle only"
 equation = "A² = -n - sum_i (2 i - 1) / n [ln F(x_(i)) + ln(1 - F(x_(n+1-i)))] over the ascending sample x_(1) <= ... <= x_(n), F the distribution function at the parameters, clipped to [cdf_clip, 1 - cdf_clip]"
 latex = "A^2 = -n - \\sum_{i=1}^{n} \\frac{2i - 1}{n}\\left[\\ln F(x_{(i)}) + \\ln\\left(1 - F(x_{(n+1-i)})\\right)\\right]"
 validation = "none: a distance between the sample and the fitted distribution"
-conventions = ["the statistic of a distribution given in advance (case 0 of Stephens 1974), here at the parameters estimated from the same sample: its critical values are not case 0's", "the critical values FrequencyAnalysis gives a fit by L-moments are those of a parametric bootstrap of that fit (ADR-0048): 999 samples of n values drawn from it with the seed 20261118, each refitted by L-moments; a fit by another method has none", "F clipped to [cdf_clip, 1 - cdf_clip], so a value outside the support of the distribution adds a large finite term instead of an infinite one", "F of scipy.stats at the parameters of its lognorm, genextreme, pearson3 or weibull_min", "the sample in any unit, with loc and scale in it: A² has none"]
+conventions = ["the statistic of a distribution given in advance (case 0 of Stephens 1974), here at the parameters estimated from the same sample: its critical values are not case 0's", "the critical values FrequencyAnalysis gives a fit by L-moments are those of a parametric bootstrap of that fit: 999 samples of n values drawn from it with the seed 20261118, each refitted by L-moments; a fit by another method has none", "F clipped to [cdf_clip, 1 - cdf_clip], so a value outside the support of the distribution adds a large finite term instead of an infinite one", "F of scipy.stats at the parameters of its lognorm, genextreme, pearson3 or weibull_min", "the sample in any unit, with loc and scale in it: A² has none"]
 assumptions = []
 notices = []
 reference_cases = []
@@ -192,7 +192,7 @@ unit = "-"
 symbol = "\\epsilon"
 
 [constants.source]
-citation = "Hydrolog (2026). ADR-0048: Anderson-Darling critical values by a parametric bootstrap"
+citation = "Hydrolog (2026). Anderson-Darling critical values by a parametric bootstrap"
 access = "open"
 locator = "decision 1: A² keeps its form, F clipped to [1e-10, 1 - 1e-10]"
 url = "https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md"

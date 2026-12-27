@@ -162,23 +162,61 @@ class TestMonthlyStatistics:
             assert np.all(np.isnan(field))
 
     def test_a_single_value_month_does_not_disturb_the_other_months(self):
-        """Two values 100 and 102: mean 101, s = sqrt(2), so the half-width of the
-        interval is t(0.975, 1 d.o.f.) * s / sqrt(2) = 12.7062 exactly."""
+        """Yearly means 100 and 102: s = sqrt(2), so the half-width of the interval is
+        t(0.975, 1 d.o.f.) * s / sqrt(2) = 12.7062 exactly."""
         from statystyk.aggregates import calculate_monthly_statistics
 
-        dates = np.array(
-            [np.datetime64(f"2020-{month:02d}-15") for month in range(1, 13)]
-            + [np.datetime64(f"2021-{month:02d}-15") for month in range(1, 12)]
+        dates = np.arange(
+            np.datetime64("2021-01-01"),
+            np.datetime64("2022-12-01"),
+            dtype="datetime64[D]",
         )
-        values = np.array([100.0] * 12 + [102.0] * 11)
+        december = dates.astype("datetime64[M]") == np.datetime64("2021-12")
+        dates = dates[~december | (dates == np.datetime64("2021-12-15"))]
+        values = np.where(dates < np.datetime64("2022-01-01"), 100.0, 102.0)
         result = calculate_monthly_statistics(values, dates)
         np.testing.assert_allclose(result.mean_values[:11], 101.0)
-        np.testing.assert_allclose(result.std_values[:11], np.sqrt(2.0))
         np.testing.assert_allclose(result.ci_upper[:11], 101.0 + 12.706204736)
         np.testing.assert_allclose(result.ci_lower[:11], 101.0 - 12.706204736)
-        assert np.isnan(result.std_values[11])  # December: 2020 only
+        assert np.isnan(result.std_values[11])  # December: one day
         assert np.isnan(result.ci_lower[11]) and np.isnan(result.ci_upper[11])
         assert result.mean_values[11] == 100.0
+
+    def test_a_year_with_a_few_days_of_a_month_is_left_out_of_its_interval(self):
+        """Nine Januaries of 10 and one day of 100: the single day is no January."""
+        from statystyk.aggregates import calculate_monthly_statistics
+
+        dates = np.arange(
+            np.datetime64("2011-01-01"),
+            np.datetime64("2020-01-02"),
+            dtype="datetime64[D]",
+        )
+        values = np.full(dates.size, 10.0)
+        values[-1] = 100.0
+        result = calculate_monthly_statistics(values, dates)
+        assert result.ci_lower[0] == result.ci_upper[0] == result.mean_values[0]
+        assert result.max_values[0] == 100.0
+
+    @pytest.mark.parametrize(
+        ("missing", "has_a_mean"),
+        [
+            ([1, 2, 3, 4], True),
+            ([1, 2, 3, 4, 5], False),
+            ([10, 11, 12, 13, 14], False),
+            ([27, 28, 29, 30, 31], False),
+            ([1, 2, 3, 4, 10, 11, 12, 20, 21, 22], True),
+            ([1, 2, 3, 4, 10, 11, 12, 20, 21, 22, 31], False),
+        ],
+    )
+    def test_the_days_a_month_may_lack(self, missing, has_a_mean):
+        """WMO-No. 1203, 4.4.1: not from 11 missing days, nor from 5 in a row."""
+        from statystyk.aggregates import months_with_a_mean
+
+        dates = np.arange(np.datetime64("2020-05-01"), np.datetime64("2020-07-01"))
+        gaps = np.array([f"2020-05-{day:02d}" for day in missing], "datetime64[D]")
+        months, enough = months_with_a_mean(dates[~np.isin(dates, gaps)][::-1])
+        assert months.astype(str).tolist() == ["2020-05", "2020-06"]
+        assert enough.tolist() == [has_a_mean, True]
 
     def test_the_interval_is_built_on_the_yearly_means_of_the_month(self):
         """Five years, each month constant within a year (fully autocorrelated days):

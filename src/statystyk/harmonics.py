@@ -96,8 +96,8 @@ __all__ = [
 ]
 
 _ADR_0031 = (
-    "Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and "
-    "baseflow (docs/decisions/), restated in ADR-0063"
+    "Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and "
+    "baseflow (docs/decisions/)"
 )
 _PERIOD = Constant(
     name="period_days",
@@ -253,9 +253,10 @@ _FGS = Source(
     "423-440",
     locator="section 4, Propositions 1 and 2, pp. 429-430: a trigonometric polynomial "
     "of degree M on a period of 1 sampled with a largest gap delta < 1/(2M) (on the "
-    "circle) is a stable sampling set, its condition number at most ((1 + 2 delta M) / "
-    "(1 - 2 delta M))^2; for larger gaps no estimate is known (after Gröchenig 1992, "
-    "Math. Comp. 59, 181-194)",
+    "circle) is determined by its samples; with each weighted by half the distance "
+    "between its neighbours the condition number is at most ((1 + 2 delta M) / (1 - 2 "
+    "delta M))^2; for larger gaps no estimate is known (after Gröchenig 1992, Math. "
+    "Comp. 59, 181-194)",
     url="http://www.math.ucdavis.edu/~strohmer/papers/1995/fgs0195.ps.gz",
 )
 _DRAPER_SMITH = Source(
@@ -675,10 +676,11 @@ HARMONIC_FIT: Final[FormulaSpec] = FormulaSpec(
         "peaks at: a day's value sits at t = day - 1 and the phase day is t + 1",
         "a harmonic's share of the variance is the increase of R2 when it joins the "
         "least squares fit of the harmonics before it (nested fits, the extra sum of "
-        "squares of Draper and Smith); for a whole number of years of equally spaced "
-        "days the harmonics are orthogonal and the share is Wilks's (n/2) C_k^2 / "
-        "((n - 1) s^2); Hydrolog 0.8 cut the coefficients of the whole fit instead, "
-        "which gave negative shares on years with gaps",
+        "squares of Draper and Smith); for whole years of a value every day the "
+        "harmonics are orthogonal but for the 365.25 days of P, and the share is "
+        "Wilks's (n/2) C_k^2 / ((n - 1) s^2) to a few thousandths; Hydrolog 0.8 cut "
+        "the coefficients of the whole fit instead, which gave negative shares on "
+        "years with gaps",
         "R2 = 1 - SSR / SST with SST the sum of squared deviations from the mean of "
         "the values",
         "the values in any unit (degC in the documents): the mean and the amplitudes "
@@ -697,7 +699,7 @@ HARMONIC_FIT: Final[FormulaSpec] = FormulaSpec(
         "a finite phase in range (test_a_missing_harmonic_has_a_finite_phase)",
         "unbounded_iteration": "the least squares are LAPACK's divide and conquer "
         "singular value decomposition (numpy.linalg.lstsq, delegated), bounded by its "
-        "own count; the precondition year_covered keeps the design well conditioned "
+        "own count; the precondition year_covered keeps the design of full rank "
         "(test_a_season_of_values_is_refused)",
         "gap_propagation": "a NaN day is left out of the fit: type case "
         "values-nan_element and test_gaps_are_left_out_of_the_fit",

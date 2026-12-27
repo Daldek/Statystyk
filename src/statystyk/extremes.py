@@ -57,6 +57,7 @@ from statystyk.frequency import (
     weibull_quantiles,
 )
 from statystyk.intervals import (
+    LEAST_KEPT,
     ConfidenceInterval,
     _bootstrap_refits,
     confidence_levels,
@@ -142,7 +143,8 @@ class FrequencyAnalysisResult(JsonResultMixin):
         Critical values of ``ad_statistic`` at the levels ``"15%"`` … ``"1%"`` for
         the distribution fitted to this sample, from a parametric bootstrap
         (:func:`_ad_critical_values`); ``None`` for a method other than
-        ``"l_moments"``, whose refits are too slow to bootstrap.
+        ``"l_moments"``, whose refits are too slow to bootstrap, and for fewer than
+        990 refits (the warning ``interval_not_computed``, ``bootstrap_failures``).
     ad_inconclusive_levels : list of str or None
         Levels of ``ad_critical_values`` at which an A² below the critical value is no
         acceptance of the fit: all when an annual maximum lies outside the support of
@@ -197,14 +199,16 @@ def _ad_critical_values(
     Stute, González Manteiga and Presedo Quindimil 1993). The samples, their number,
     the seed and the refits are those of the spec ``quantile_interval_bootstrap``,
     which reads the interval of the quantiles from the same refits (ADR-0074). A
-    sample that the L-moments cannot fit is left out.
+    sample that the L-moments cannot fit is left out; fewer refits than that spec
+    needs (990) give no critical values, as they give no interval: the samples left
+    out are not a random part of them.
 
     Returns the values by level and the share of the samples to some value of which
     their refit gives no density: their A² holds the constant ``cdf_clip``, not a
     distance, and lies among the highest.
     """
     refits = _bootstrap_refits(name, *parameters, size)
-    if not refits.kept.size:
+    if refits.kept.size < LEAST_KEPT:
         return None
     shape, loc, scale = (refits.parameters[:, k, None] for k in range(3))
     samples = refits.samples[refits.kept]

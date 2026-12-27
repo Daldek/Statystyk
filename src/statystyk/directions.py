@@ -495,7 +495,7 @@ class ResultantVector(NamedTuple):
     ----------
     mean_east, mean_north : float
         The means of the east and north components of the vectors that point to the
-        directions as given.
+        directions as given: of a wind given from where it blows, minus its u, v.
     resultant_direction : float
         The bearing of the mean vector [degrees, 0 to under 360].
     resultant_magnitude : float
@@ -532,10 +532,11 @@ _EPA = Source(
     citation="U.S. EPA (2000). Meteorological Monitoring Guidance for Regulatory "
     "Modeling Applications, EPA-454/R-99-005. Office of Air Quality Planning and "
     "Standards, Research Triangle Park, NC",
-    locator="section 6.2.2, Vector computations: eqs. 6.2.13 and 6.2.14, Ve = (1/N) "
-    "sum u_i sin(theta_i) and Vn = (1/N) sum u_i cos(theta_i); eq. 6.2.15, U_RV = "
-    "(Ve^2 + Vn^2)^(1/2); eq. 6.2.16, the direction by ArcTan(Ve/Vn) or ATAN2(Ve, Vn) "
-    "over the full 360 degrees; eqs. 6.2.17 and 6.2.18, the unit vectors' components",
+    locator="section 6.2.2, Vector computations: eqs. 6.2.13 and 6.2.14, Ve = -(1/N) "
+    "sum u_i sin(theta_i) and Vn = -(1/N) sum u_i cos(theta_i), the components of the "
+    "flow of a wind given from where it blows; eq. 6.2.15, U_RV = (Ve^2 + Vn^2)^(1/2); "
+    "eq. 6.2.16, the direction by ArcTan(Ve/Vn) or ATAN2(Ve, Vn), turned by FLOW, 180 "
+    "degrees; eqs. 6.2.17 and 6.2.18, the unit vectors' components",
     url="https://www.epa.gov/sites/default/files/2020-10/documents/mmgrma_0.pdf",
 )
 _AMS_PERSISTENCE = Source(
@@ -798,8 +799,9 @@ RESULTANT_VECTOR: Final[FormulaSpec] = FormulaSpec(
             ),
             Limit(
                 name="exact_sums",
-                text="the components, length and direction equal EPA's eqs. 6.2.13 to "
-                "6.2.16 with sums by math.fsum",
+                text="the components, length and direction are those of EPA's eqs. "
+                "6.2.13 to 6.2.16, the signs of the components aside, with sums by "
+                "math.fsum",
                 check=_fsum_components,
             ),
         ),
@@ -813,9 +815,10 @@ RESULTANT_VECTOR: Final[FormulaSpec] = FormulaSpec(
         "components are those of vectors that point to the directions as given, so "
         "the resultant direction is in their convention, from or to (CF): for winds "
         "given from where they blow it is where the mean wind blows from",
-        "EPA's eq. 6.2.16 turns ArcTan(Ve/Vn) by 180 degrees (FLOW); atan2 over the "
-        "full circle, which EPA recommends, needs no turn for directions taken as they "
-        "are given",
+        "EPA's eqs. 6.2.13 and 6.2.14 have the opposite sign: the components of where "
+        "a wind given from its origin blows to (u and v), which eq. 6.2.16 turns back "
+        "by 180 degrees (FLOW); without the signs atan2 needs no turn, and the "
+        "direction, length and steadiness are the same",
         "the direction atan2(e, v) taken into [0, 360); at e = v = 0 it has none and "
         "the formula gives 0, as scipy.stats.circmean does",
         "near V = 0 the direction is ill-conditioned: a rounding moves it; read it "
@@ -928,7 +931,7 @@ class MeanVector(JsonResultMixin):
         and a calm is then a magnitude of 0.
     mean_east, mean_north : float
         The means of the east and north components of the vectors that point to the
-        directions as given.
+        directions as given: of a wind given from where it blows, minus its u, v.
     resultant_direction : float or None
         The bearing of the mean vector [degrees]; ``None`` when every magnitude is 0.
     resultant_magnitude : float

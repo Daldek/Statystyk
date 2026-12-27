@@ -1324,7 +1324,7 @@ SEN_INTERVAL: Final = FormulaSpec(
         "Gilbert's linear interpolation between ranks (his Example 16.5 and "
         "subroutine CONINT, appendix B); R's trend rounds the ranks (round(), half to "
         "even) and Helsel et al. (2020, eqs. 10.6-10.7) take whole ranks, which move "
-        "the limits by up to 5 % of a limit at n <= 34 (frozen oracle, ADR-0063)",
+        "the limits by up to 5 % of a limit at n <= 34 (compared with R's results)",
         "the Var(S) of the test of the same values, given by the caller; Gilbert's "
         "Exercise 16.3 builds it without the correction for ties on purpose",
         "z(1 - alpha/2) of the standard normal distribution (scipy's norm.ppf); an "
@@ -1486,9 +1486,9 @@ class MannKendallResult(JsonResultMixin):
         Two-sided p-value for the null hypothesis of no trend: from the exact
         distribution of S below 10 values, else from the normal distribution of Z.
     p_value_method : str
-        ``"exact"`` below 10 values (Gilbert, 1987, section 16.4.1: every distinct
-        ordering of the values equally likely under no trend, ties included),
-        ``"normal"`` from 10 values (section 16.4.2).
+        ``"exact"`` below 10 values (Gilbert, 1987, section 16.4.1, whose table holds
+        values without ties; with ties every distinct ordering of the values equally
+        likely, MacMahon, 1916), ``"normal"`` from 10 values (section 16.4.2).
     trend_detected : bool
         True when p_value < significance_level.
     trend_direction : str

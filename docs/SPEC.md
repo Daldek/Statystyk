@@ -1,11 +1,11 @@
 # Statystyk — specification
 
 **Date:** 2026-12-13
-**Status:** living specification of version `0.5.2` (tag `v0.5.2`, 2026-12-26): the
+**Status:** living specification of version `0.6.0` (tag `v0.6.0`, 2026-12-27): the
 general statistics cut from Hydrolog `0.12.0`;
 decisions: [DECISIONS.md](DECISIONS.md); usage: [USAGE.md](USAGE.md); formulas:
 [FORMULAS.md](FORMULAS.md) (generated from the specs).
-**Dependency:** Szkarpawa `v0.8.1` (git tag, Nogat REL-5.1): the `Tool` declaration,
+**Dependency:** Szkarpawa `v0.9.0` (git tag, Nogat REL-5.1): the `Tool` declaration,
 the catalog and dispatch, the envelope `statystyk-result/1`, the error registry, the
 CLI, the MCP and REST servers, the guides, the formula machinery and
 `szkarpawa.testing` (corpus, formulas). NumPy and SciPy for the computations.
@@ -160,7 +160,7 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 ### 4.3 `series homogeneity` (Hydrolog's `stats homogeneity`)
 
 - **Input:** as `series frequency`, and `value_years` or `year_column` for annual
-  values; its period is `first_year`, `last_year`.
+  values; its period is `years`.
 - **Options:** `split_year` (the first year of the second part; default: the first
   `n // 2` values form the first part), `alpha` (default 0.05), `min_year_days` (4.1).
 - **Result `statystyk-series-homogeneity/1`:** `n_years`, `split_index`, `split_year`,
@@ -225,7 +225,7 @@ values, or a file with its columns, or IMGW-PIB's half-years.
   `bin_count` (default 40), `confidence_level` (default 0.95).
 - **Result `statystyk-series-duration-curve/1`:** `first_year`, `last_year`,
   `period_years`, `month`, `n_values`, `min`, `max`, `mean`, `median`,
-  `exceedance_percents`, `values`, `curve_exceedance_percents`, `curve_values`,
+  `exceedances_percent`, `values`, `curve_exceedances_percent`, `curve_values`,
   `bin_method`, `bin_width`, `bin_count`, `classes[]` (`lower`, `upper`, `days`,
   `share_percent`, `days_with_higher`, `days_with_lower`, `months`), `modal_class`,
   `annual_median_values`, `intervals[]` (of the median annual curve: order statistics
@@ -246,9 +246,10 @@ values, or a file with its columns, or IMGW-PIB's half-years.
 - **Options:** `confidence_level` (default 0.95).
 - **Result `statystyk-aggregate-monthly/1`:** `months`, `min_values`, `mean_values`,
   `median_values`, `max_values`, `std_values`, `cv_values`, `skewness_values`,
-  `ci_lower`, `ci_upper` (Student's t on the yearly means of the month, ADR-0049),
+  `ci_lower`, `ci_upper` (Student's t on the yearly means of the month, ADR-0049; a year
+  whose month lacks 11 or more days or 5 in a row is left out, WMO-No. 1203, 4.4.1),
   `confidence_level`.
-- **Notices:** `single_value_month`, `single_year_month`.
+- **Notices:** `single_value_month`, `single_year_month`, `short_months_left_out`.
 
 ### 4.10 `series rose` (new in `0.2.0`, ADR-002)
 
@@ -400,7 +401,7 @@ the library that other tools import public; `0.4.0` (2026-12-24) counts a hydrol
 year from 300 days with a value; `0.5.0` (2026-12-26) gives the options the names of one
 convention; `0.5.1` (2026-12-26) puts a mean date or a maximum at the start of the year on
 that day, not on the last one; `0.5.2` (2026-12-26) reads a document under the former and
-the present names of its fields. Semantic versioning (REL-1.1):
+the present names of its fields; `0.6.0` (2026-12-27) writes the present names of the fields and takes the former names of options no more. Semantic versioning (REL-1.1):
 in 0.y a minor release may break the interface. A new command, option or optional
 result field is additive within a result schema's `/1` (AGI-4.1); a removed or renamed
 one is a new schema version and a minor release of 0.y.

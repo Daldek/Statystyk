@@ -7,8 +7,8 @@ formula_version = 1
 status = "oracle only"
 equation = "B samples of n values drawn from the fitted distribution F(shape, loc, scale) with numpy's default_rng(seed), each sorted and refitted by L-moments (fit_l_moments), a sample whose L-moments the distribution cannot take left out; the K kept refits give per return period T the quantiles Q*_b(T) = F^-1(1 - 1/T; refit b); lower = q6((1 - c) / 2), upper = q6((1 + c) / 2), q6(P) the empirical quantile of type 6: h = (K + 1) P, Q*(j) + (h - j) (Q*(j + 1) - Q*(j)) with j = floor(h) of the ascending Q*, Q*(1) for h < 1 and Q*(K) for h >= K; K < K_min is refused"
 latex = "\\hat{Q}^{*}_{b}(T) = F^{-1}\\left(1 - \\tfrac{1}{T};\\ \\hat\\theta^{*}_{b}\\right),\\ b = 1 \\dots K;\\qquad [L, U] = \\left[\\hat{Q}^{*}_{((K + 1)(1 - c)/2)},\\ \\hat{Q}^{*}_{((K + 1)(1 + c)/2)}\\right]"
-validation = "none: an interval of an estimator; its coverage, simulated from the distributions it fits at 30 and 60 values, is reported under the formula (CMP-6.11)"
-conventions = ["two-sided and central at each confidence level c, each tail (1 - c) / 2; the upper bound at c = 0.68 is KZGW's one-sided upper bound at beta = 84 % (c = 2 beta - 1); every level of one call from one computation", "a parametric bootstrap, the percentile interval of Efron and Tibshirani (1993, ch. 13): B = 999 samples of n values from the fitted distribution, numpy's default_rng with the seed 20261118, the same samples and refits as the critical values of A² of the fit (ADR-0048)", "the empirical quantile of type 6 of Hyndman and Fan (1996), positions i / (K + 1): numpy's method 'weibull', R's quantile type 6 (lmomco's empirical limits); with K = 999 the bounds at c = 0.95 are the 25th refit from each end and at 0.68 the 160th, Efron and Tibshirani's ((B + 1) alpha)th value; a level beyond the reach of K refits, (K + 1)(1 - c) / 2 < 1, takes the smallest and the largest", "a sample whose L-moments the distribution cannot take is left out, not drawn again (lmomco's qua2ci.simple draws again), and counted: samples is the K kept; fewer than 990 is refused (enough_refits)", "the refits of fit_l_moments, the quantiles by scipy's isf at the exceedance 1/T as the quantile specs; scipy's parameters (the GEV c is -xi of Coles)", "variable discharge (a discharge or another quantity never below 0, such as a precipitation depth): a bound below 0 is a gap, with the notice interval_not_computed (below_physical_range) naming its return periods and levels; stage: no such rule"]
+validation = "none: an interval of an estimator; its coverage, simulated from the distributions it fits at 30 and 60 values, is reported under the formula"
+conventions = ["two-sided and central at each confidence level c, each tail (1 - c) / 2; the upper bound at c = 0.68 is KZGW's one-sided upper bound at beta = 84 % (c = 2 beta - 1); every level of one call from one computation", "a parametric bootstrap, the percentile interval of Efron and Tibshirani (1993, ch. 13): B = 999 samples of n values from the fitted distribution, numpy's default_rng with the seed 20261118, the same samples and refits as the critical values of A² of the fit", "the empirical quantile of type 6 of Hyndman and Fan (1996), positions i / (K + 1): numpy's method 'weibull', R's quantile type 6 (lmomco's empirical limits); with K = 999 the bounds at c = 0.95 are the 25th refit from each end and at 0.68 the 160th, Efron and Tibshirani's ((B + 1) alpha)th value; a level beyond the reach of K refits, (K + 1)(1 - c) / 2 < 1, takes the smallest and the largest", "a sample whose L-moments the distribution cannot take is left out, not drawn again (lmomco's qua2ci.simple draws again), and counted: samples is the K kept; fewer than 990 is refused (enough_refits)", "the refits of fit_l_moments, the quantiles by scipy's isf at the exceedance 1/T as the quantile specs; scipy's parameters (the GEV c is -xi of Coles)", "variable discharge (a discharge or another quantity never below 0, such as a precipitation depth): a bound below 0 is a gap, with the notice interval_not_computed (below_physical_range) naming its return periods and levels; stage: no such rule"]
 assumptions = ["the fitted distribution stands for the parent: the interval is the spread of the L-moments estimator over samples of n values from it", "the annual extremes are independent and identically distributed"]
 notices = []
 reference_cases = []
@@ -53,7 +53,7 @@ locator = "ch. 6 (the parametric bootstrap), ch. 13 (the percentile interval, th
 [[sources]]
 citation = "Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press"
 access = "author-provided"
-locator = "appendix A.5 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from |t3|)"
+locator = "appendix A.6 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from |t3|)"
 
 [[sources]]
 citation = "Kyselý, J. (2008). A cautionary note on the use of nonparametric bootstrap for estimating uncertainties in extreme-value models. Journal of Applied Meteorology and Climatology 47, 3236-3251"
@@ -68,7 +68,7 @@ locator = "type 6: m = p, p_k = k / (n + 1), the plotting position of Weibull"
 url = "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html"
 
 [[sources]]
-citation = "Hydrolog (2026). ADR-0048: Anderson-Darling critical values by a parametric bootstrap"
+citation = "Hydrolog (2026). Anderson-Darling critical values by a parametric bootstrap"
 access = "open"
 locator = "decision 1: 999 samples of n values drawn from the fitted distribution, each refitted by the same method, seed 20261118; a sample the method cannot fit is left out"
 url = "https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md"
@@ -180,7 +180,7 @@ high_inclusive = true
 [variables.typical.source]
 citation = "Nogat (2026). Computations: formulas, their limits and their verification, standard 1.3"
 access = "open"
-locator = "CMP-6.11: the sample sizes of the ecosystem's use, 30 and 60 values for annual series"
+locator = "the sample sizes of the ecosystem's use, 30 and 60 values for annual series"
 url = "https://github.com/Daldek/Nogat/blob/main/standards/COMPUTATIONS.md"
 
 [[variables]]
@@ -236,7 +236,7 @@ high = 0.95
 high_inclusive = true
 
 [variables.typical.source]
-citation = "Nogat (2026). Decisions of the ecosystem, ECO-091: Intervals beside point estimates, computed by Hydrolog, shown by Obserwator"
+citation = "Nogat (2026). Decisions of the ecosystem: Intervals beside point estimates, computed by Hydrolog, shown by Obserwator"
 access = "open"
 locator = "two-sided and central at each confidence_level asked; Obserwator stores 0.95 and 0.68"
 url = "https://github.com/Daldek/Nogat/blob/main/standards/DECISIONS.md"
@@ -268,7 +268,7 @@ text = "n >= 3: the L-skewness of a sample needs 3 values"
 [constraints.source]
 citation = "Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press"
 access = "author-provided"
-locator = "appendix A.5 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from |t3|)"
+locator = "appendix A.6 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from |t3|)"
 
 [[constraints]]
 name = "distinct_levels"
@@ -276,7 +276,7 @@ class = "precondition"
 text = "the confidence levels are distinct"
 
 [constraints.source]
-citation = "Nogat (2026). Decisions of the ecosystem, ECO-091: Intervals beside point estimates, computed by Hydrolog, shown by Obserwator"
+citation = "Nogat (2026). Decisions of the ecosystem: Intervals beside point estimates, computed by Hydrolog, shown by Obserwator"
 access = "open"
 locator = "two-sided and central at each confidence_level asked; Obserwator stores 0.95 and 0.68"
 url = "https://github.com/Daldek/Nogat/blob/main/standards/DECISIONS.md"
@@ -287,9 +287,9 @@ class = "precondition"
 text = "at least K_min = 990 of the B = 999 samples are refitted by L-moments"
 
 [constraints.source]
-citation = "Hydrolog (2026). ADR-0074: Intervals of the quantiles and of the median annual flow-duration curve"
+citation = "Hydrolog (2026). Intervals of the quantiles and of the median annual flow-duration curve"
 access = "open"
-locator = "decisions 1 and 2: the refits of ADR-0048 give the percentile interval, fewer than 990 kept give none; the delta method of KZGW for maximum likelihood"
+locator = "decisions 1 and 2: the refits of the critical values of A² give the percentile interval, fewer than 990 kept give none; the delta method of KZGW for maximum likelihood"
 url = "https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0074-intervals-of-the-quantiles-and-of-the-median-annual-flow-duration-curve.md"
 
 [[constants]]
@@ -299,7 +299,7 @@ unit = "-"
 symbol = "B"
 
 [constants.source]
-citation = "Hydrolog (2026). ADR-0048: Anderson-Darling critical values by a parametric bootstrap"
+citation = "Hydrolog (2026). Anderson-Darling critical values by a parametric bootstrap"
 access = "open"
 locator = "decision 1: 999 samples of n values drawn from the fitted distribution, each refitted by the same method, seed 20261118; a sample the method cannot fit is left out"
 url = "https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md"
@@ -311,7 +311,7 @@ unit = "-"
 symbol = "s"
 
 [constants.source]
-citation = "Hydrolog (2026). ADR-0048: Anderson-Darling critical values by a parametric bootstrap"
+citation = "Hydrolog (2026). Anderson-Darling critical values by a parametric bootstrap"
 access = "open"
 locator = "decision 1: 999 samples of n values drawn from the fitted distribution, each refitted by the same method, seed 20261118; a sample the method cannot fit is left out"
 url = "https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md"
@@ -323,9 +323,9 @@ unit = "-"
 symbol = "K_{min}"
 
 [constants.source]
-citation = "Hydrolog (2026). ADR-0074: Intervals of the quantiles and of the median annual flow-duration curve"
+citation = "Hydrolog (2026). Intervals of the quantiles and of the median annual flow-duration curve"
 access = "open"
-locator = "decisions 1 and 2: the refits of ADR-0048 give the percentile interval, fewer than 990 kept give none; the delta method of KZGW for maximum likelihood"
+locator = "decisions 1 and 2: the refits of the critical values of A² give the percentile interval, fewer than 990 kept give none; the delta method of KZGW for maximum likelihood"
 url = "https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0074-intervals-of-the-quantiles-and-of-the-median-annual-flow-duration-curve.md"
 
 [[outputs]]

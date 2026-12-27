@@ -25,36 +25,16 @@ PROGRAM = Program(
     write=("commands", "guide", "--format", "llms", "--output", "llms.txt"),
     old_names=(
         OldName(
-            ("series", "harmonics", *DAILY, "--first-year", "2021"),
+            ("series", "homogeneity", *DAILY, "--first-year", "2021"),
             "--first-year",
             "--years",
-            ("series", "harmonics", *DAILY, "--years", "2021-"),
+            ("series", "homogeneity", *DAILY, "--years", "2021-"),
         ),
         OldName(
-            ("series", "harmonics", *DAILY, "--last-year", "2023"),
+            ("series", "homogeneity", *DAILY, "--last-year", "2024"),
             "--last-year",
             "--years",
-            ("series", "harmonics", *DAILY, "--years", "-2023"),
-        ),
-        OldName(
-            ("series", "trend", *VALUES, "--years", "2001,2002,2003,2004"),
-            "--years",
-            "--value-years",
-        ),
-        OldName(
-            ("series", "duration-curve", *DAILY, "--exceedance-percents", "50"),
-            "--exceedance-percents",
-            "--exceedances-percent",
-        ),
-        OldName(
-            ("series", "frequency", *VALUES, "--return-periods", "10,100"),
-            "--return-periods",
-            "--return-periods-years",
-        ),
-        OldName(
-            ("series", "mean-vector", "--directions", "10,20"),
-            "--directions",
-            "--directions-deg",
+            ("series", "homogeneity", *DAILY, "--years", "-2024"),
         ),
     ),
     waits={"box": "no command takes a box"},

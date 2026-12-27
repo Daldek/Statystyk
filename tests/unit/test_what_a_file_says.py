@@ -111,6 +111,8 @@ def test_annual_minima_are_not_fitted_as_maxima(tmp_path):
         ("dir", False),
         ("dir [rad]", True),
         ("dir (rad)", True),
+        ("dir_rad", True),
+        ("dir_deg", False),
         ("dir [10 deg]", True),
     ],
 )

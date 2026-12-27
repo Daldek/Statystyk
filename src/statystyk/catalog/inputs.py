@@ -106,7 +106,9 @@ from szkarpawa import (
     NotFoundError,
     UnknownField,
     cite,
+    describe_input,
     notify,
+    read_field,
     unknown_fields,
 )
 
@@ -140,7 +142,7 @@ _MISSING_TOKENS = frozenset({"", "nan", "na", "n/a", "null", "none"})
 _UNIT = re.compile(r"\[([^\]]*)\]\s*$")
 _DEGREES = re.compile(r"°|º|deg|st\.|stop", re.IGNORECASE)
 """How the texts of a header that mean degrees begin (``deg``, ``°``, ``stopnie``)."""
-_OTHER_ANGLE = re.compile(r"\((m?rad|radians|gon|grad)\)\s*$", re.IGNORECASE)
+_OTHER_ANGLE = re.compile(r"(?:\(|_)(m?rad|radians|gon|grad)\)?\s*$", re.IGNORECASE)
 _TIME_COLUMNS: Final = ("date", "time", "year")
 _THOUSANDS: Final = tuple(
     re.compile(rf"[+-]?[1-9]\d{{0,2}}[{mark}]\d{{3}}") for mark in ",."
@@ -768,6 +770,27 @@ def _series_payload(document: Mapping[str, Any], source: _Source) -> object:
     return payload
 
 
+def _origin(document: Mapping[str, Any], payload: object) -> dict[str, str]:
+    """Return what a series and its hand-off say of its origin (DAT-7.1).
+
+    The series itself comes first, then the hand-off's ``provenance``.
+    """
+    provenance = document.get("provenance")
+    said = provenance.get("series") if isinstance(provenance, Mapping) else None
+    known: dict[str, str] = {}
+    for source in (payload, said):
+        if not isinstance(source, Mapping):
+            continue
+        for name in ("provider", "station_code", "dataset"):
+            value = read_field(source, name)
+            if isinstance(value, str):
+                known.setdefault(name, value)
+        version = source.get("series_version")
+        if isinstance(version, str):
+            known.setdefault("version", version)
+    return known
+
+
 def _series_field(payload: Mapping[str, Any], name: str, source: _Source) -> str:
     """Return a text field of a series document, refusing anything else."""
     value = payload[name]
@@ -944,6 +967,7 @@ def _table_from_json(path: Path, document: Any) -> Table:
         attribution = lines_of_document(document)
         payload = _series_payload(document, source)
         if payload is not None:
+            describe_input(path, **_origin(document, payload))
             return _table_from_series(
                 path, payload, attribution, handed_off=payload is not document
             )
@@ -1318,6 +1342,12 @@ def _series_from_table(
     name = table.resolve_column(value_column)
     if document is not None:  # its column has no suffix, its unit a field
         name = f"{name} [{document.unit}]"
+    unit = _UNIT.search(name)
+    describe_input(
+        table.source,
+        variable=_UNIT_SUFFIX.sub("", name),
+        unit=None if unit is None else unit.group(1),
+    )
     refuse_gap_codes(
         values, option="value_column", name=name, path=table.source, dates=dates
     )

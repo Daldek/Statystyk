@@ -8,8 +8,8 @@ status = "referenced"
 equation = "h = t(1 - alpha/2, k - 1) s / sqrt(k) with alpha = 1 - c and s = sqrt(sum((m - mean(m))**2) / (k - 1)) of the k yearly means m"
 latex = "h = t_{1 - \\alpha/2,\\,k - 1}\\,\\frac{s}{\\sqrt{k}},\\quad \\alpha = 1 - c,\\quad s = \\sqrt{\\frac{\\sum_j (m_j - \\bar{m})^2}{k - 1}}"
 validation = "none: an interval estimate; the coverage holds for independent, about normal yearly means (Student 1908)"
-conventions = ["two-sided, the upper quantile of the tail (1 - c) / 2 by scipy.stats.t.isf, the tail kept exact up to the largest level below 1", "s with the divisor k - 1, of the yearly means centred twice on their values divided by a power of two", "the interval of the long-term mean of a month is its mean of all values +- h (calculate_monthly_statistics, ADR-0049), not clipped at zero"]
-assumptions = ["the yearly means of a month are independent and about normal; its daily values are not independent (ADR-0049)"]
+conventions = ["two-sided, the upper quantile of the tail (1 - c) / 2 by scipy.stats.t.isf, the tail kept exact up to the largest level below 1", "s with the divisor k - 1, of the yearly means centred twice on their values divided by a power of two", "the interval of the long-term mean of a month is its mean of all values +- h (calculate_monthly_statistics), not clipped at zero"]
+assumptions = ["the yearly means of a month are independent and about normal; its daily values are not independent"]
 notices = []
 reference_cases = ["tests/fixtures/formulas/characteristic-cases.json"]
 constants = []
@@ -69,7 +69,7 @@ access = "author-provided"
 locator = "the distribution of the deviation of a sample's mean in units of its standard deviation"
 
 [[sources]]
-citation = "Hydrolog, ADR-0049: exact small-sample p-values and intervals on independent values"
+citation = "Hydrolog (2026): exact small-sample p-values and intervals on independent values"
 access = "open"
 locator = "docs/decisions/0049-exact-small-sample-p-values-and-intervals-of-independent-values.md, decision 5: the interval on the means of the month in the separate years"
 

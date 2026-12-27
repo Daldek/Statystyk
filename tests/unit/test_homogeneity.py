@@ -295,3 +295,10 @@ class TestErrors:
             option,
             reason,
         )
+
+
+@pytest.mark.parametrize("alpha", [5, 0.0, -0.05, float("nan")])
+def test_a_level_outside_0_to_1_is_refused(alpha):
+    """5 for 5 % called every series not homogeneous, also at a p-value of 1."""
+    with pytest.raises(InvalidParameterError, match="alpha"):
+        homogeneity_tests([1.0, 2.0, 1.0, 2.0], alpha=alpha)

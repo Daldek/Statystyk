@@ -4,6 +4,53 @@ All notable changes to Statystyk. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.6.0] - 2026-12-27
+
+### Fixed
+
+- A `nogat.toml` that is not valid TOML, not UTF-8 or cannot be read is told: the notice
+  `settings_file_ignored` with the `problem`. The defaults hold, as before; nothing said so.
+- In `commands schema` `--output`, `--force`, `--check`, `--limit`, `--cursor` and the options of `commands` have a `label`, their name for a person, in English and in
+  Polish (Nogat AGI-2.3), which a form shows.
+- `homogeneity_tests` in Python refuses an `alpha` outside (0, 1), as the command does: 5, meant as 5 %, called every series not homogeneous.
+- `series rose`: a direction whose magnitude is missing no longer keeps the notice `directions_in_tens` away.
+- The refusal of open years without a value reads `from 2025`, not `2025 to None`, and `exceedances_percent` of `series_duration_curve`
+  may be a NumPy array.
+- The components `mean_east` and `mean_north` of `series mean-vector` are minus u and v for
+  a wind given from where it blows: the texts said that EPA's (2000) equations have the same
+  sign. The direction, the length and the steadiness are EPA's.
+- **`aggregate monthly`: the confidence interval of a month's mean leaves out the years
+  whose month lacks 11 or more days, or 5 or more in a row** (WMO-No. 1203, 4.4.1), with
+  the notice `short_months_left_out`. One day of a January weighed as much as a whole one:
+  nine Januaries of 10 m³/s and a single day of 100 gave -10 to 31. The maximum, mean and
+  the other statistics still count every value. A series that is not daily has no
+  interval any more. `computation_version` 4.
+- **`series frequency`: the critical values of A² need 990 of the 999 refits**, as the
+  intervals do; from fewer they are null (`interval_not_computed`, `bootstrap_failures`).
+  The samples that cannot be refitted are not a random part, so a handful of refits gave
+  critical values of no meaning. The `computation_version` is raised.
+- The intervals of a GEV fit by `mle` are computed for a sample with one value hundreds of
+  times the others: the step of the location in the information was not of the size of the
+  scale, and the fit was called not regular. Other intervals move by less than 1e-6.
+- `statystyk.frequency.akaike_information_criterion` counts three parameters for a
+  log-normal of a location other than 0 (`formula_version` 2); it was 2 too small.
+  Statystyk's own fits have the location 0: no command changes.
+- The appendix of Hosking and Wallis (1997) with the GEV is A.6.
+- The Polish errors read more plainly: a wrong period lists `winter`, `summer` and `annual` with what they mean, a repeated one says
+  „okres”, and a command is „polecenie”.
+- The cards of the formulas no longer name design decisions and rules of the Nogat standard by number; they say what the rule is.
+
+### The data model: the new names are written (Nogat DAT, AGI-4.1)
+
+| Before | Now | To do |
+|---|---|---|
+| `series duration-curve`: `exceedance_percents`, `curve_exceedance_percents` | `exceedances_percent`, `curve_exceedances_percent` | read the new fields; `computation_version` is 4 |
+| the options replaced by the convention of the command line | gone; `--years` of `series trend` and `homogeneity` no longer takes the years of the values | use the names of the table below |
+| `first_year`, `last_year` of `series homogeneity` | `years` | the old ones work until 0.7.0 |
+- The envelope has `provenance.inputs`: the SHA-256 of the input file, its variable and
+  unit, and the provider, station, dataset and version a hand-off names (DAT-7.1).
+- No number of a result changed.
+
 ## [0.5.2] - 2026-12-26
 
 ### The data model: both names are read (Nogat DAT)

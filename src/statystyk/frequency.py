@@ -2110,7 +2110,7 @@ def _fitted(
 _HOSKING_WALLIS: Final = Source(
     citation="Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: "
     "An Approach Based on L-Moments. Cambridge University Press",
-    locator="appendix A.5 (GEV), A.8 (log-normal), A.9 (Pearson type III, the "
+    locator="appendix A.6 (GEV), A.8 (log-normal), A.9 (Pearson type III, the "
     "rational approximations of alpha from |t3|)",
     access="author-provided",
 )
@@ -2730,8 +2730,9 @@ FIT_MAXIMUM_LIKELIHOOD: Final = FormulaSpec(
             "for the others",
             source=Source(
                 citation=_SMITH_1985,
-                locator="n values fit n parameters exactly, where the likelihood "
-                "has no maximum",
+                locator="the likelihood of a three-parameter distribution has no "
+                "maximum where the bound of its support can lie on a value; a value "
+                "more than the parameters is Statystyk's rule, for the log-normal too",
                 access="author-provided",
             ),
             satisfied={"annual_maxima": [1.0, 2.0, 4.0, 8.0, 16.0]},
@@ -3067,7 +3068,7 @@ def fit_least_squares(
 # --- goodness of fit -------------------------------------------------------------
 
 _ADR_0048: Final = Source(
-    citation="Hydrolog (2026). ADR-0048: Anderson-Darling critical values by a "
+    citation="Hydrolog (2026). Anderson-Darling critical values by a "
     "parametric bootstrap",
     locator="decision 1: A² keeps its form, F clipped to [1e-10, 1 - 1e-10]",
     url="https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/"
@@ -3303,7 +3304,7 @@ ANDERSON_DARLING: Final = FormulaSpec(
         "here at the parameters estimated from the same sample: its critical values "
         "are not case 0's",
         "the critical values FrequencyAnalysis gives a fit by L-moments are "
-        "those of a parametric bootstrap of that fit (ADR-0048): 999 samples of n "
+        "those of a parametric bootstrap of that fit: 999 samples of n "
         "values drawn from it with the seed 20261118, each refitted by L-moments; a "
         "fit by another method has none",
         "F clipped to [cdf_clip, 1 - cdf_clip], so a value outside the support of the "
@@ -3576,14 +3577,14 @@ AKAIKE: Final = FormulaSpec(
     ),
     validation="none: a criterion for comparing fits; WMO-No. 168 finds it alone not "
     "appropriate for choosing one",
-    formula_version=1,
+    formula_version=2,
     status="referenced",
     conventions=(
         "the likelihood at the parameters of the method that fitted them, the "
-        "maximum only for maximum likelihood (ADR-0021, point 7): a ranking by AIC "
+        "maximum only for maximum likelihood: a ranking by AIC "
         "compares the likelihood of each fit's parameters",
-        "k counts the parameters fitted: 2 for the log-normal, whose location is fixed "
-        "at 0, 3 for the others",
+        "k counts the parameters fitted: 2 for the log-normal of location 0, the one "
+        "Statystyk fits, 3 for one of another location and for the others",
         "a fit that leaves a value outside its support has no finite AIC: "
         "FrequencyAnalysis gives it an infinite AIC without the formula, with "
         "the notice outside_support, and ranks it last",
@@ -3648,7 +3649,9 @@ def akaike_information_criterion(
         loc=loc,
         scale=scale,
     )
-    parameters = _PARAMETER_COUNTS[x.choice("distribution")]
+    # a log-normal shifted from 0 has its location for a third parameter
+    shifted = x.choice("distribution") == "log_normal" and x.real("loc") != 0.0
+    parameters = _PARAMETER_COUNTS[x.choice("distribution")] + shifted
     aic = 2.0 * parameters - 2.0 * math.fsum(_log_densities(x))
     return checked_outputs(AKAIKE, {"aic": aic}).real("aic")
 

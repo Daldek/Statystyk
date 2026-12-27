@@ -409,3 +409,19 @@ def test_the_json_of_a_fit_carries_its_intervals_with_null_bounds():
     ] * 2
     assert entries[0]["ci_lower"][-1] is None
     assert entries[1]["ci_samples"] is None
+
+
+def test_one_value_far_above_a_heavy_tail_leaves_the_information_regular():
+    """xi = 0.86 is regular (Smith 1985, xi > -0.5); the standardised scale is 0.001."""
+    sample = genextreme.rvs(-0.85, 10.0, 1.0, size=50, random_state=3)
+    sample[sample.argmax()] = 5000.0
+    fit = fit_maximum_likelihood(sample, "gev")
+    found = quantile_interval_delta(
+        sample, "gev", fit.shape, fit.loc, fit.scale, [10.0], [0.95], "stage", "maxima"
+    )
+    assert np.isfinite(found.upper).all()
+
+
+def test_too_few_refits_give_no_critical_values_of_a_squared():
+    """A Weibull whose L-moments many of its samples cannot be refitted by."""
+    assert _ad_critical_values("weibull", (20.0, 0.0, 100.0), 15) is None
