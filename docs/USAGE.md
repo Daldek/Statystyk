@@ -108,8 +108,7 @@ statystyk series seasonality --half-year-file /data/q_half_years.csv --parameter
 A dated series is read by hydrological years: 1 November to 31 October, named after
 the year in which they end (the year 2024 runs from 1 November 2023). `years`
 chooses the period, one range: `1991-2020`, `1991-`, `-2020` or `2024`; by default every
-year with a value. `series homogeneity` still takes `first_year` and `last_year`, since
-its old option `years` were the years of the values. A reference period shorter than 30 years adds the notice
+year with a value. A reference period shorter than 30 years adds the notice
 `short_reference_period`.
 
 **Which years have annual values** ([ADR-005](decisions/005-how-complete-a-year-must-be-to-count.md)).
@@ -353,7 +352,9 @@ the hydrological year over all years; `aggregate monthly` the minimum, mean, med
 maximum, standard deviation, coefficient of variation and skewness of each calendar
 month, with the confidence interval of the long-term mean of the month at
 `confidence_level` (a Student t interval on the yearly means of the month, Hydrolog's
-ADR-0049). Every month needs values, else `calculation_error`; a month with one value
+ADR-0049). A year whose month lacks 11 or more days, or 5 or more in a row, has no mean
+there (WMO-No. 1203, 4.4.1) and is left out of the interval, with the notice
+`short_months_left_out`; its values enter the other statistics. Every month needs values, else `calculation_error`; a month with one value
 or values of one year leaves its spread or interval `null` with a notice.
 
 ```bash

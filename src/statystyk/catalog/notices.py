@@ -94,6 +94,21 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ),
     ),
     NoticeSpec(
+        "short_months_left_out",
+        "warning",
+        "The confidence interval of the mean of month(s) {months} leaves out "
+        "{left_out} month(s) of single years that lack 11 or more days, or 5 or more "
+        "in a row (WMO-No. 1203, 4.4.1); with fewer than two years left it is "
+        "undefined (null). The other statistics count every value",
+        ("months", "left_out", "without_interval"),
+        template_pl=(
+            "Przedział ufności średniej miesięcy {months} pomija miesiące pojedynczych "
+            "lat ({left_out}), w których brakuje co najmniej 11 dni albo 5 kolejnych "
+            "(WMO-No. 1203, 4.4.1); gdy zostaje mniej niż dwa lata, jest nieokreślony "
+            "(null). Pozostałe statystyki liczą każdą wartość"
+        ),
+    ),
+    NoticeSpec(
         "homogeneity_rejected",
         "warning",
         "Homogeneity of the series rejected at alpha = {alpha:g} by: {tests}",

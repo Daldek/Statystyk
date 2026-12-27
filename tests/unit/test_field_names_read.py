@@ -3,11 +3,8 @@
 from __future__ import annotations
 
 import json
-from importlib import resources
 
-import numpy as np
 import pytest
-from jsonschema import Draft202012Validator
 
 from statystyk import InputDataError
 from statystyk.catalog.inputs import read_table
@@ -105,42 +102,3 @@ def test_an_unknown_field_of_a_handoff_is_passed_over_in_silence(tmp_path):
     result = _trend(tmp_path, _handoff({**SERIES, "added_later": 1}))
 
     assert "unknown_field" not in [n.code for n in result.notices]
-
-
-@pytest.fixture(scope="module")
-def validator():
-    name = "statystyk-series-duration-curve-1.schema.json"
-    text = (resources.files("statystyk") / "schemas" / name).read_text("utf-8")
-    return Draft202012Validator(json.loads(text))
-
-
-@pytest.fixture(scope="module")
-def written():
-    days = np.arange("2022-11-01", "2023-11-01", dtype="datetime64[D]")
-    options = {
-        "dates": days.astype(str).tolist(),
-        "values": [1.0 + day % 40 for day in range(days.size)],
-    }
-    return TOOL.run_command("series duration-curve", options).to_dict()["result"]
-
-
-class TestTheSchemaOfTheDurationCurve:
-    RENAMED = {
-        "exceedance_percents": "exceedances_percent",
-        "curve_exceedance_percents": "curve_exceedances_percent",
-    }
-
-    def test_what_is_written_today_has_the_old_names(self, validator, written):
-        assert set(self.RENAMED) <= set(written)
-        validator.validate(written)
-
-    def test_the_present_names_are_accepted_too(self, validator, written):
-        present = {self.RENAMED.get(k, k): value for k, value in written.items()}
-
-        validator.validate(present)
-        validator.validate({**written, **present})
-
-    def test_a_document_with_neither_is_refused(self, validator, written):
-        neither = {k: v for k, v in written.items() if k not in self.RENAMED}
-
-        assert not validator.is_valid(neither)

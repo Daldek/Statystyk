@@ -16,7 +16,6 @@ from szkarpawa import CONFIG_GROUP, META_GROUP, Tool
 
 from statystyk import __version__
 from statystyk._attribution import Attribution
-from statystyk._former_names import REMOVED_IN
 from statystyk._formulas import FORMULA_MODULES
 from statystyk._polish import ERROR_TEXTS_PL
 from statystyk._ranges import TYPICAL_RANGES
@@ -55,7 +54,7 @@ TOOL: Final = Tool(
     attribution=Attribution.from_lines,
     port=8071,
     # the options renamed under Nogat AGI §3 keep their old names for one minor
-    removed_in=REMOVED_IN,
+    removed_in="0.7.0",
     error_texts_pl=ERROR_TEXTS_PL,
     guide=GUIDE,
     # The command line shows the bounds of the first level of `intervals` beside the

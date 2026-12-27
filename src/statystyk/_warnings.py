@@ -210,7 +210,8 @@ class IntervalNotComputed(SzkarpawaWarning):
         "bootstrap_failures": (
             "Too few bootstrap samples of the {distribution} distribution fitted by "
             "{fit_method} could be refitted: its intervals at confidence level(s) "
-            "{confidence_levels} are not computed (null)."
+            "{confidence_levels} and the critical values of its A² are not computed "
+            "(null)."
         ),
         "nonregular_fit": (
             "The likelihood of the {distribution} distribution fitted by {fit_method} "
@@ -241,7 +242,7 @@ class IntervalNotComputed(SzkarpawaWarning):
         "bootstrap_failures": (
             "Zbyt mało prób bootstrapowych rozkładu {distribution} dopasowanego metodą "
             "{fit_method} dało się dopasować ponownie: jego przedziałów na poziomach "
-            "{confidence_levels} nie obliczono (null)."
+            "{confidence_levels} ani wartości krytycznych A² nie obliczono (null)."
         ),
         "nonregular_fit": (
             "Wiarygodność rozkładu {distribution} dopasowanego metodą {fit_method} nie "

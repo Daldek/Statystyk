@@ -179,16 +179,6 @@ class TestFrequency:
         assert result.distributions[0].distribution_name == "gev"
         assert isinstance(result.empirical, EmpiricalFrequency)
 
-    def test_series_frequency_takes_its_former_names_and_warns(self):
-        with pytest.warns(DeprecationWarning, match="return_periods_years"):
-            former = series_frequency(
-                values=MAXIMA, distribution="gev", return_periods=[2.0, 100.0]
-            )
-        current = series_frequency(
-            values=MAXIMA, distribution="gev", return_periods_years=[2.0, 100.0]
-        )
-        assert former.result.to_dict() == current.result.to_dict()
-
 
 class TestYears:
     def test_the_years_that_count_and_their_extremes(self):

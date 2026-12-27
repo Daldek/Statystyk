@@ -12,6 +12,8 @@ This module is not a command group: the tool does not list it
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from szkarpawa import MergedOptions, Option, year_range
 
 from statystyk._hydrological_year import MIN_YEAR_DAYS
@@ -175,14 +177,15 @@ YEARS = Option(
         "they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year "
         "with a value. At least 30 years are recommended."
     ),
-    merges=MergedOptions((FIRST_YEAR, LAST_YEAR), year_range),
 )
 """The reference period of a dated series: hydrological years, the whole record by
 default."""
 
-PERIOD_BOUNDS: tuple[Option, ...] = (FIRST_YEAR, LAST_YEAR)
-"""The period of `series homogeneity`, whose `years` still are the years of its values:
-one option for both would change what a stored call means (Nogat AGI-3.20)."""
+HOMOGENEITY_YEARS = replace(
+    YEARS, merges=MergedOptions((FIRST_YEAR, LAST_YEAR), year_range)
+)
+"""The period of `series homogeneity`, which was `first_year` and `last_year` for one
+version longer than elsewhere: its `years` were the years of its values."""
 
 HALF_YEAR_FILE = Option(
     name="half_year_file",

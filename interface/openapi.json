@@ -26,6 +26,9 @@
             },
             "type": "array"
           },
+          "provenance": {
+            "type": "object"
+          },
           "result": {},
           "schema": {
             "const": "statystyk-result/1"
@@ -233,7 +236,7 @@
     "description": "The REST interface of Statystyk's command catalog: every command with a route is served at /api/v1/<group>/<verb> (GET for options a URL carries, POST with a JSON object of the options otherwise) and answers the statystyk-result/1 envelope, as `statystyk <group> <verb> --json` prints it; an error is application/problem+json with the fields of statystyk-error/1. The server takes no file path: an option with a path_role is refused (forbidden, reason local_option) and its inline form is used instead. A long command (`long` in the catalog) also runs as a job, nogat-job/1, at POST /api/v1/jobs. A command whose rest.key is true needs the server's run key in X-API-Key. A server with a file of its clients' keys asks every request for one of them (Authorization: Bearer) and runs none of those commands. Each client has a limit of requests and of active jobs.",
     "summary": "General statistics of a series: frequency of annual maxima, trend, homogeneity, harmonics, seasonality, threshold events, duration curves, daily and monthly statistics, direction roses, mean vectors and joint frequency tables.",
     "title": "Statystyk",
-    "version": "0.5.2"
+    "version": "0.6.0.dev0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -390,7 +393,7 @@
     },
     "/aggregate/monthly": {
       "post": {
-        "description": "For months 1–12: maximum, mean, median, minimum, standard deviation, variation coefficient, skewness and the confidence interval of the long-term mean from the yearly means of the month. The variation coefficient is null for a month with a value below 0 or all 0. Use for monthly regime tables; for daily values use `aggregate daily`.\n\nRules: Give values for all 12 months, else calculation_error. Check `notices` for `single_value_month` and `single_year_month` (null spread or interval). Results are in the unit of the series.\n\nExample: statystyk aggregate monthly --input-file tests/fixtures/daily_flows_3y.csv --value-column Q --date-column date --confidence-level 0.9",
+        "description": "For months 1–12: maximum, mean, median, minimum, standard deviation, variation coefficient, skewness and the confidence interval of the long-term mean from the yearly means of the month. The variation coefficient is null for a month with a value below 0 or all 0. Use for monthly regime tables; for daily values use `aggregate daily`.\n\nRules: Give values for all 12 months, else calculation_error. Check `notices`: `single_value_month`, `single_year_month`, `short_months_left_out`. Results are in the unit of the series.\n\nExample: statystyk aggregate monthly --input-file tests/fixtures/daily_flows_3y.csv --value-column Q --date-column date --confidence-level 0.9",
         "operationId": "statystyk_aggregate_monthly",
         "requestBody": {
           "content": {
@@ -2256,11 +2259,6 @@
                     "minItems": 1,
                     "type": "array"
                   },
-                  "first_year": {
-                    "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-                    "minimum": 1,
-                    "type": "integer"
-                  },
                   "half_years": {
                     "description": "The records of a JSON `half_year_file` given inline, instead of it: objects with `year`, `period` (winter, summer, annual) and `<P>_min`, `<P>_mean`, `<P>_max`, optionally with the dates `<P>_min_start`, `<P>_max_start`, of the variable `parameter`; the result is the file's.",
                     "items": {
@@ -2268,11 +2266,6 @@
                     },
                     "minItems": 1,
                     "type": "array"
-                  },
-                  "last_year": {
-                    "description": "Last hydrological year of the period; by default the last year with a value.",
-                    "minimum": 1,
-                    "type": "integer"
                   },
                   "min_year_days": {
                     "default": 300,
@@ -2318,6 +2311,11 @@
                   "year_column": {
                     "description": "Name of the column with the years of the annual maxima in `input_file` (e.g. `year`); needed for `split_year`. Not with `date_column`.",
                     "minLength": 1,
+                    "type": "string"
+                  },
+                  "years": {
+                    "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+                    "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
                     "type": "string"
                   }
                 },

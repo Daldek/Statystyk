@@ -15,7 +15,9 @@
     "max",
     "mean",
     "median",
+    "exceedances_percent",
     "values",
+    "curve_exceedances_percent",
     "curve_values",
     "bin_method",
     "bin_width",
@@ -62,21 +64,11 @@
     "exceedances_percent": {
       "type": "array"
     },
-    "exceedance_percents": {
-      "type": "array",
-      "deprecated": true,
-      "description": "The old name of `exceedances_percent`"
-    },
     "values": {
       "type": "array"
     },
     "curve_exceedances_percent": {
       "type": "array"
-    },
-    "curve_exceedance_percents": {
-      "type": "array",
-      "deprecated": true,
-      "description": "The old name of `curve_exceedances_percent`"
     },
     "curve_values": {
       "type": "array"
@@ -108,35 +100,5 @@
     "intervals": {
       "type": "array"
     }
-  },
-  "allOf": [
-    {
-      "anyOf": [
-        {
-          "required": [
-            "exceedances_percent"
-          ]
-        },
-        {
-          "required": [
-            "exceedance_percents"
-          ]
-        }
-      ]
-    },
-    {
-      "anyOf": [
-        {
-          "required": [
-            "curve_exceedances_percent"
-          ]
-        },
-        {
-          "required": [
-            "curve_exceedance_percents"
-          ]
-        }
-      ]
-    }
-  ]
+  }
 }

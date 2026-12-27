@@ -1,6 +1,6 @@
 {
   "command": "series duration-curve",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -23,7 +23,7 @@
           "max": 329.0,
           "mean": 77.18829376035339,
           "median": 75.0,
-          "exceedance_percents": [
+          "exceedances_percent": [
             1.0,
             5.0,
             10.0,
@@ -45,7 +45,7 @@
             51.0,
             48.0
           ],
-          "curve_exceedance_percents": [
+          "curve_exceedances_percent": [
             0.1,
             0.2,
             0.5,
@@ -1064,7 +1064,7 @@
           }
         ]
       },
-      "sha256": "88a4295cf7c33936cbc66b93e0e8f201cbe4f572172a02ce6558eb7302f494d8"
+      "sha256": "b2bbabda713d2f8c7ab141d6646e0b342a13e2f91c923985f91c7c9e98cdc436"
     },
     {
       "name": "example-2",
@@ -1094,7 +1094,7 @@
           "max": 70.88,
           "mean": 2.822133333333334,
           "median": 1.335,
-          "exceedance_percents": [
+          "exceedances_percent": [
             50.0,
             70.0,
             90.0
@@ -1104,7 +1104,7 @@
             0.61,
             0.58
           ],
-          "curve_exceedance_percents": [
+          "curve_exceedances_percent": [
             0.1,
             0.2,
             0.5,
@@ -1925,7 +1925,7 @@
           }
         ]
       },
-      "sha256": "44fccda0b576cd67a88ac1ccb4a8931d50946430f577f51bf251145c255cf0b1"
+      "sha256": "00d30d40b1e7054f46a703cc0cec864992bb869eb78a539701dae8ad760d9aa3"
     },
     {
       "name": "example-3",
@@ -1952,7 +1952,7 @@
           "max": 42.67,
           "mean": 3.348378970427163,
           "median": 3.07,
-          "exceedance_percents": [
+          "exceedances_percent": [
             1.0,
             5.0,
             10.0,
@@ -1974,7 +1974,7 @@
             1.14,
             0.87
           ],
-          "curve_exceedance_percents": [
+          "curve_exceedances_percent": [
             0.1,
             0.2,
             0.5,
@@ -3640,7 +3640,7 @@
           }
         ]
       },
-      "sha256": "492a01c464a4de833ade4fea01e46fd4f432afabb33e10ccc3dcb13994494225"
+      "sha256": "5b782b4758745a8d45a97b0ce6411e59acb438437908eb69c4cd461393ea77bf"
     },
     {
       "name": "branch-1",
@@ -3670,7 +3670,7 @@
           "max": 18.98,
           "mean": 4.447247311827956,
           "median": 3.98,
-          "exceedance_percents": [
+          "exceedances_percent": [
             10.0,
             50.0,
             90.0
@@ -3680,7 +3680,7 @@
             3.98,
             3.286
           ],
-          "curve_exceedance_percents": [
+          "curve_exceedances_percent": [
             0.1,
             0.2,
             0.5,
@@ -4401,7 +4401,7 @@
           }
         ]
       },
-      "sha256": "92fbd50d21347a0078777b8ec5ea92edbcb70ec4a3fcf797f478182f00b80b2c"
+      "sha256": "348c3902d9331ecefdbfd38371d1c17284d9d19aeb7de48678ac18c933afdbda"
     },
     {
       "name": "branch-2",
@@ -4423,7 +4423,7 @@
           "max": 329.0,
           "mean": 77.18829376035339,
           "median": 75.0,
-          "exceedance_percents": [
+          "exceedances_percent": [
             1.0,
             5.0,
             10.0,
@@ -4445,7 +4445,7 @@
             51.0,
             48.0
           ],
-          "curve_exceedance_percents": [
+          "curve_exceedances_percent": [
             0.1,
             0.2,
             0.5,
@@ -5464,7 +5464,7 @@
           }
         ]
       },
-      "sha256": "88a4295cf7c33936cbc66b93e0e8f201cbe4f572172a02ce6558eb7302f494d8"
+      "sha256": "b2bbabda713d2f8c7ab141d6646e0b342a13e2f91c923985f91c7c9e98cdc436"
     },
     {
       "name": "inline-exceedance",
@@ -5615,7 +5615,7 @@
           "max": 1.24,
           "mean": 1.002950819672131,
           "median": 1.0,
-          "exceedance_percents": [
+          "exceedances_percent": [
             10.0,
             50.0,
             90.0
@@ -5625,7 +5625,7 @@
             1.0,
             0.86
           ],
-          "curve_exceedance_percents": [
+          "curve_exceedances_percent": [
             0.1,
             0.2,
             0.5,
@@ -6041,7 +6041,7 @@
           }
         ]
       },
-      "sha256": "3e161eb61e143b6339ed296b1203a961efc221e824aac79c9e43853691085f29"
+      "sha256": "b033562e456a94141e6623bd009befff9f0f12fdcd20f3e45a8dd03c24c302cd"
     },
     {
       "name": "period-bin-width",
@@ -6065,7 +6065,7 @@
           "max": 122.34,
           "mean": 5.63449583718779,
           "median": 4.36,
-          "exceedance_percents": [
+          "exceedances_percent": [
             1.0,
             5.0,
             10.0,
@@ -6087,7 +6087,7 @@
             0.66099999999999,
             0.57
           ],
-          "curve_exceedance_percents": [
+          "curve_exceedances_percent": [
             0.1,
             0.2,
             0.5,
@@ -7018,7 +7018,7 @@
           }
         ]
       },
-      "sha256": "eaf5d7922892d5d49bf0d8b20acedaff83699748ec1da151a29fb45b2e25ab6e"
+      "sha256": "ce304ffa8c0c3d72390c7a3e269c914aa8f1f253887ede195e95e6999bd7725e"
     },
     {
       "name": "error-month-without-values",

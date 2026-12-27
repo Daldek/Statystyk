@@ -385,7 +385,7 @@
         "readOnlyHint": true,
         "title": "Compute monthly statistics with a t-Student confidence interval of the mean"
       },
-      "description": "Compute monthly statistics with a t-Student confidence interval of the mean\n\nFor months 1–12: maximum, mean, median, minimum, standard deviation, variation coefficient, skewness and the confidence interval of the long-term mean from the yearly means of the month. The variation coefficient is null for a month with a value below 0 or all 0. Use for monthly regime tables; for daily values use `aggregate daily`.\n\nGive values for all 12 months, else calculation_error. Check `notices` for `single_value_month` and `single_year_month` (null spread or interval). Results are in the unit of the series.",
+      "description": "Compute monthly statistics with a t-Student confidence interval of the mean\n\nFor months 1–12: maximum, mean, median, minimum, standard deviation, variation coefficient, skewness and the confidence interval of the long-term mean from the yearly means of the month. The variation coefficient is null for a month with a value below 0 or all 0. Use for monthly regime tables; for daily values use `aggregate daily`.\n\nGive values for all 12 months, else calculation_error. Check `notices`: `single_value_month`, `single_year_month`, `short_months_left_out`. Results are in the unit of the series.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -3978,11 +3978,6 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "half_year_file": {
             "description": "Obserwator's export of IMGW-PIB's half-year and annual characteristics (`pl.imgw.hydro_semiannual`, CSV or JSON) instead of a daily series: the columns `year`, `period` (winter, summer, annual) and `<P>_min`, `<P>_mean`, `<P>_max` with the dates `<P>_min_start`, `<P>_max_start` of the variable `parameter`. Give exactly one of these alternatives: `values` or `input_file` + `value_column` or `half_year_file` or `half_years`.",
             "minLength": 1,
@@ -4002,11 +3997,6 @@
             "minLength": 1,
             "type": "string",
             "x-statystyk-type": "path"
-          },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "min_year_days": {
             "default": 300,
@@ -4052,6 +4042,11 @@
           "year_column": {
             "description": "Name of the column with the years of the annual maxima in `input_file` (e.g. `year`); needed for `split_year`. Not with `date_column`.",
             "minLength": 1,
+            "type": "string"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
             "type": "string"
           }
         },
