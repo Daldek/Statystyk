@@ -511,10 +511,10 @@ The operation ids and result schemas of the other commands follow the same patte
 
 Statystyk is not on PyPI; install it from its tag.
 It needs Python 3.12 or newer. For a Python project use
-`uv add "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.6.0"`;
+`uv add "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.6.1"`;
 for the CLI with MCP and REST dependencies use
-`uv tool install "statystyk[all] @ git+https://github.com/Daldek/Statystyk.git@v0.6.0"`.
-With pip: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.6.0"`.
+`uv tool install "statystyk[all] @ git+https://github.com/Daldek/Statystyk.git@v0.6.1"`.
+With pip: `pip install "statystyk @ git+https://github.com/Daldek/Statystyk.git@v0.6.1"`.
 The optional extras are `mcp` (MCP SDK), `server` (Starlette and uvicorn), and `all`
 (both); the ordinary install runs every analysis without them.
 
@@ -544,7 +544,7 @@ by its `operation_id`, with its input schema and the envelope as output. Replace
 Claude Code:
 
 ```sh
-claude mcp add statystyk -- uvx --from "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.6.0" statystyk mcp --allow-dir /path/to/data
+claude mcp add statystyk -- uvx --from "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.6.1" statystyk mcp --allow-dir /path/to/data
 ```
 
 Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` and
@@ -556,7 +556,7 @@ Cursor (`.cursor/mcp.json`; VS Code's `.vscode/mcp.json` has the key `servers` a
     "statystyk": {
       "command": "uvx",
       "args": [
-        "--from", "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.6.0",
+        "--from", "statystyk[mcp] @ git+https://github.com/Daldek/Statystyk.git@v0.6.1",
         "statystyk", "mcp", "--allow-dir", "/path/to/data"
       ]
     }
