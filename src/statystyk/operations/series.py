@@ -46,6 +46,7 @@ from szkarpawa import (
     OperationOutput,
     SzkarpawaError,
     capture_warnings,
+    check_work,
     cite,
     year_bounds,
 )
@@ -170,6 +171,13 @@ _TREND_METHODS: tuple[str, ...] = ("mann_kendall",)  # series trend, option meth
 _NUMERIC_WARNINGS: tuple[type[Warning], ...] = (UserWarning, RuntimeWarning)
 _DEFAULT_BIN_WIDTH = 10.0  # series duration-curve, bin_method "width"
 _DEFAULT_BIN_COUNT = 40  # series duration-curve, bin_method "log"
+# What a client of a server may ask for (szkarpawa.check_work)
+_MAX_DAYS = 500_000  # series threshold-events: the longest daily series has 92,000
+_MAX_BINS = 100_000  # series duration-curve: a bin of 0.01 cm for 10 m of levels
+_MAX_CELLS = 100_000  # a table of 300 by 300 classes, or 277 classes in 360 sectors
+_MAX_ANNUAL_VALUES = 5_000  # the 999 bootstrap samples of a fit are as long as it
+_MAX_RETURN_PERIODS = 1_000  # each has a quantile in each of the 999 samples
+_MAX_TREND_VALUES = 5_000  # the pairs of values grow with their square (ADR-0063)
 
 
 # --- results --------------------------------------------------------------------------
@@ -600,6 +608,9 @@ def series_frequency(
     check_choice("fit_method", fit_method, _FIT_METHOD_CHOICES)
     check_choice("parameter", parameter, _FREQUENCY_PARAMETERS)
     periods = _return_periods(return_periods_years)
+    check_work(
+        "return_periods_years", len(periods), _MAX_RETURN_PERIODS, "return periods"
+    )
     levels = confidence_levels(confidence_level)
     notices: list[Notice] = []
     hydrological_years: list[int] | None = None
@@ -655,6 +666,7 @@ def series_frequency(
                 "Flood frequency analysis",
                 unit="annual maxima",
             )
+            check_work("values", len(maxima), _MAX_ANNUAL_VALUES, "annual maxima")
         else:
             extremes, year_notices = extremes_of_years(
                 series,
@@ -830,9 +842,13 @@ def series_threshold_events(
         )
     )
     series = select_years(series, first_year, last_year)
+    days = dates_of(series)
+    if days.size:
+        span = int((days[-1] - days[0]) // np.timedelta64(1, "D")) + 1
+        check_work("dates", span, _MAX_DAYS, "days from the first to the last")
     result: ThresholdEvents = threshold_events(
         series.values,
-        dates_of(series),
+        days,
         threshold=threshold,
         direction=direction,
         min_duration_days=min_duration_days,
@@ -980,6 +996,12 @@ def series_duration_curve(
                 details={"reason": "no_values_in_month", "month": month},
                 hint="Choose another month or a longer period.",
             )
+    if bin_method == "width":
+        span = float(np.max(series.values) - np.min(series.values))
+        bins = min(span / bin_width, 1e18)
+        check_work("bin_width", math.ceil(bins), _MAX_BINS, "classes")
+    else:
+        check_work("bin_count", bin_count, _MAX_BINS, "classes")
     with capture_warnings() as computed:
         result: DurationCurve = duration_curve(
             series.values,
@@ -1434,6 +1456,7 @@ def series_trend(
     times = steps[~np.isnan(series.values)].astype(np.float64)
     series, notices = drop_missing(series)
     require_count(len(series), _MIN_TREND_VALUES, "The Mann-Kendall test")
+    check_work("values", len(series), _MAX_TREND_VALUES, "values")
     result: MannKendallResult = mann_kendall_test(
         series.values, alpha=level, times=times
     )
@@ -1801,6 +1824,7 @@ def series_rose(
         magnitude_column,
         magnitudes_optional=False,
     )
+    check_work("bounds", sectors * len(bounds), _MAX_CELLS, "classes in all sectors")
     try:
         result: Rose = rose(
             loaded.values["directions_deg"],
@@ -1963,6 +1987,8 @@ def series_joint_frequency(
             "y_values": ("y_column", y_column),
         },
     )
+    cells = len(x_bounds) * len(y_bounds)
+    check_work("x_bounds", cells, _MAX_CELLS, "cells of the table")
     try:
         result: JointFrequency = joint_frequency(
             loaded.values["x_values"],
