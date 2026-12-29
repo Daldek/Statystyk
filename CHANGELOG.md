@@ -4,6 +4,24 @@ All notable changes to Statystyk. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [Unreleased]
+
+### Fixed
+
+- The REST server bounds the work of a call. A client that asks for far more than any
+  use of a command gets a `validation_error`, `too_much_work`, with the `count` and the
+  `maximum`:
+
+  | Command | Limit on the server |
+  |---|---|
+  | `series frequency` | 5,000 annual maxima, 1,000 return periods |
+  | `series trend` | 5,000 values; it refused more before too, after minutes of computing |
+  | `series duration-curve` | 100,000 classes |
+  | `series rose`, `series joint-frequency` | 100,000 cells of the table |
+  | `series threshold-events` | 500,000 days from the first date to the last |
+
+  The command line, Python and MCP over stdio have no such limit, and no result changes.
+
 ## [0.6.0] - 2026-12-27
 
 ### Fixed
